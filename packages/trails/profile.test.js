@@ -75,6 +75,17 @@ test("3 m hysteresis retains slow climbs and discards small reversals", () => {
   assert.deepEqual([flat.ascentM, flat.descentM], [0, 0]);
 });
 
+test("the 3 m threshold is stable across a 10 cm shift in elevation", () => {
+  for (const [low, high, expected] of [
+    [1022, 1025, 150],
+    [1022.1, 1025.1, 150],
+    [1022.1, 1025.099, 0],
+  ]) {
+    const p = elevations(Array.from({ length: 101 }, (_, i) => i % 2 ? high : low));
+    assert.deepEqual([p.ascentM, p.descentM], [expected, expected]);
+  }
+});
+
 test("gaps in elevation reset the trend and leave measured extrema intact", () => {
   const p = elevations([100, 103, null, 200, 195]);
   assert.deepEqual([p.ascentM, p.descentM, p.minElevationM, p.maxElevationM], [3, 5, 100, 200]);
@@ -103,6 +114,17 @@ test("the same meridian at -180 and 180 has zero horizontal distance", () => {
     <rtept lat="12" lon="180"><ele>6</ele></rtept>
   </rte></gpx>`));
   assert.deepEqual(p.segments, [{ fromKm: 0, toKm: 0, gradePct: 0 }]);
+});
+
+test("changing longitude at either pole adds no distance or grade", () => {
+  for (const lat of [-90, 90]) {
+    const p = buildProfile(parseGpx(`<gpx><rte>
+      <rtept lat="${lat}" lon="0"><ele>1</ele></rtept>
+      <rtept lat="${lat}" lon="120"><ele>5</ele></rtept>
+    </rte></gpx>`));
+    assert.equal(p.distanceKm, 0);
+    assert.deepEqual(p.segments, [{ fromKm: 0, toKm: 0, gradePct: 0 }]);
+  }
 });
 
 test("unrepresentable elevation never makes profile metrics infinite", () => {

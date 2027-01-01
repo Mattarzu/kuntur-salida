@@ -21,18 +21,27 @@ function decimal(value) {
 
 function coordinate(value, key, limit) {
   const number = decimal(value);
-  if (!Number.isFinite(number) || Math.abs(number) > limit) {
+  // At the boundary, Number can round an out-of-range fraction back to the limit.
+  let outside = !Number.isFinite(number) || Math.abs(number) > limit;
+  if (Math.abs(number) === limit) {
+    const [whole, fraction = ""] = value.split(".");
+    outside = Math.abs(Number(whole)) === limit && /[1-9]/.test(fraction);
+  }
+  if (outside) {
     throw new TrailError("INVALID_COORDINATE", `Expected ${key} between -${limit} and ${limit}.`);
   }
   return number;
 }
 
 function timestamp(text) {
-  const match = /^(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(Z|[+-]\d\d:\d\d)?$/.exec(text);
+  const match = /^(\d{4}-\d\d-\d\d)T(\d\d:[0-5]\d:[0-5]\d(?:\.\d+)?)(Z|[+-]\d\d:[0-5]\d)?$/.exec(text);
   if (!match) return null;
-  const day = new Date(match[1]);
-  if (!Number.isFinite(+day) || !day.toISOString().startsWith(match[1])) return null;
-  const date = new Date(match[3] ? text : text + "Z");
+  const [, calendar, clock, zone = "Z"] = match;
+  if (zone !== "Z" && zone.slice(1) > "14:00") return null;
+  if (clock.slice(0, 2) >= "24" && !/^24:00:00(?:\.0+)?$/.test(clock)) return null;
+  const day = new Date(calendar);
+  if (!Number.isFinite(+day) || !day.toISOString().startsWith(calendar)) return null;
+  const date = new Date(calendar + "T" + clock + zone);
   return Number.isFinite(+date) ? date.toISOString() : null;
 }
 

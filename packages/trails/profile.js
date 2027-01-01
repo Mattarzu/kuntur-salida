@@ -3,8 +3,10 @@ import { TrailError } from "./error.js";
 const RAD = Math.PI / 180;
 const EARTH_KM = 6371.0088;
 const NOISE_M = 3;
+const TOLERANCE_M = 1e-9;
 
 function distance(a, b) {
+  if (a.lat === b.lat && Math.abs(a.lat) === 90) return 0;
   const deltaLon = Math.abs(b.lon - a.lon);
   const lon = Math.min(deltaLon, 360 - deltaLon);
   const h = Math.sin((b.lat - a.lat) * RAD / 2) ** 2 +
@@ -50,7 +52,11 @@ export function buildProfile(track) {
         // Accumulate small steps until a trend is established. Follow its
         // extreme until a reversal reaches the same noise threshold.
         if (anchor === null) anchor = ele;
-        const delta = ele - anchor;
+        let delta = ele - anchor;
+        // Snap subtraction noise at the threshold before counting repeated reversals.
+        if (Math.abs(Math.abs(delta) - NOISE_M) <= TOLERANCE_M) {
+          delta = Math.sign(delta) * NOISE_M;
+        }
         if (Math.abs(delta) >= NOISE_M || delta * direction > 0) {
           if (delta > 0) ascentM += delta;
           else descentM -= delta;

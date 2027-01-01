@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { parseGpx, TrailError } from "@kuntur/trails";
+import { buildProfile, parseGpx, TrailError } from "@kuntur/trails";
 
 function rejects(xml, code) {
   assert.throws(() => parseGpx(xml), error =>
@@ -51,6 +51,30 @@ test("normalizes optional fields consistently, preserving genuine zero", () => {
   ]);
 });
 
+function startTime(clock) {
+  const track = parseGpx(`<gpx><rte><rtept lat="0" lon="0">
+    <time>2027-12-31T${clock}</time>
+  </rtept></rte></gpx>`);
+  return buildProfile(track).startTime;
+}
+
+test("startTime accepts offsets only through ±14:00", () => {
+  assert.equal(startTime("12:00:00+14:00"), "2027-12-30T22:00:00.000Z");
+  assert.equal(startTime("12:00:00-14:00"), "2028-01-01T02:00:00.000Z");
+  for (const offset of ["+23:59", "-15:00", "+14:01", "-14:01", "+13:60"]) {
+    assert.equal(startTime("12:00:00" + offset), null, offset);
+  }
+});
+
+test("startTime treats 24:00:00 as midnight on the following day", () => {
+  assert.equal(startTime("24:00:00Z"), "2028-01-01T00:00:00.000Z");
+  assert.equal(startTime("24:00:00.000+01:00"), "2027-12-31T23:00:00.000Z");
+  assert.equal(startTime("24:00:00"), "2028-01-01T00:00:00.000Z");
+  for (const clock of ["24:01:00Z", "24:00:01Z", "24:00:00.0001Z", "25:00:00Z"]) {
+    assert.equal(startTime(clock), null, clock);
+  }
+});
+
 test("distinguishes wrong root, empty trails and invalid coordinates", () => {
   rejects("<xml/>", "INVALID_GPX");
   for (const body of ["", "<wpt lat='0' lon='0'/>", "<trk><trkseg/></trk>", "<rte/>"]) {
@@ -62,6 +86,24 @@ test("distinguishes wrong root, empty trails and invalid coordinates", () => {
   for (const attrs of ["lon='0'", "lat='1'", "lat='0' lon='-181'", "lat='0' lon='180.1'"]) {
     rejects(`<gpx><rte><rtept ${attrs}/></rte></gpx>`, "INVALID_COORDINATE");
   }
+});
+
+test("coordinate limits apply before decimal rounding", () => {
+  const route = (lat, lon) => `<gpx><rte><rtept lat="${lat}" lon="${lon}"/></rte></gpx>`;
+  for (const sign of ["", "-"]) {
+    rejects(route(sign + "90.000000000000001", "0"), "INVALID_COORDINATE");
+    rejects(route("0", sign + "180.000000000000001"), "INVALID_COORDINATE");
+  }
+  parseGpx(route("+090.000", "-0180.000"));
+  parseGpx(route("89.999999999999999", "-179.999999999999999"));
+});
+
+test("XML declarations allow only XML 1.0 whitespace", () => {
+  const gpx = "<gpx><rte><rtept lat='0' lon='0'/></rte></gpx>";
+  parseGpx("<?xml\tversion\r=\n'1.0' ?>" + gpx);
+  rejects("<?xml\u00a0version='1.0'?>" + gpx, "INVALID_XML");
+  rejects("<?xml version='1.0' encoding=\u00a0'UTF-8'?>" + gpx, "INVALID_XML");
+  rejects("<?xml version='1.0' standalone='yes'\u2003?>" + gpx, "INVALID_XML");
 });
 
 test("malformed documents fail even after a valid point", () => {
