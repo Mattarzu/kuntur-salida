@@ -1,0 +1,40 @@
+import { budget, loadNetwork, forecast, renderForecast } from "./runtime.js";
+
+const status = document.querySelector("#status");
+const output = document.querySelector("#data");
+const form = document.querySelector("form");
+form.onsubmit = async (event) => {
+  event.preventDefault();
+  const { lat, lon, ele } = form.elements;
+  const run = budget();
+  const button = form.querySelector("button");
+  button.disabled = true;
+  status.textContent = "Consultando Open-Meteo…";
+  output.replaceChildren();
+  try {
+    const graph = await loadNetwork(run, new URL(".", location.href), "kuntur_weather_peer");
+    const data = await forecast(run, graph, {
+      lat: lat.valueAsNumber,
+      lon: lon.valueAsNumber,
+      ele: ele.value ? ele.valueAsNumber : null,
+    });
+    renderForecast(output, data);
+    status.textContent =
+      "Pronóstico de " +
+      data.hours[0].time.replace("T", " ") +
+      " para " +
+      lat.value +
+      "°, " +
+      lon.value +
+      "°";
+  } catch (error) {
+    status.textContent =
+      error instanceof TypeError
+        ? "No se pudo consultar la red."
+        : error.name === "TimeoutError"
+          ? "Tiempo de espera agotado."
+          : error.message;
+  } finally {
+    button.disabled = false;
+  }
+};

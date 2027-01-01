@@ -1,0 +1,19 @@
+{
+  "brand": "Kuntur Salida",
+  "networks": [{
+    "name": "kuntur_salida",
+    "front_man": "planificar",
+    "hocon": "./kuntur_salida.network.json",
+    "description": "Informe de senderismo con terreno, clima horario y equipo."
+  }],
+  "llm_router": {
+    "base_url": "/api/v1",
+    "model": "gemini",
+    "publisher_funded": true,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": ["https://kuntur-weather-peer.pages.dev"],
+  "peer_policy": {"mode": "closed", "deny_origins": []},
+  "actions": {"version": 1, "agentTools": ["perfil"]},
+  "deployment": {"mode": "static", "direct_byok": true}
+}

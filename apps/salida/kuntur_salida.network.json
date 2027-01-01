@@ -1,0 +1,38 @@
+{
+  "metadata": {
+    "name": "kuntur_salida",
+    "description": "Planificación de una salida con el perfil local y el pronóstico horario.",
+    "front_man": "planificar"
+  },
+  "link_slots": {"clima": {"description": "Condiciones horarias de montaña"}},
+  "max_steps": 8,
+  "tools": [
+    {
+      "name": "planificar",
+      "function": {
+        "description": "Combina el terreno y las condiciones de las próximas horas.",
+        "parameters": {
+          "type": "object",
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}},
+          "required": ["lat", "lon"]
+        }
+      },
+      "instructions": "Consultá terreno y clima. Prepará en español un informe de salida prudente. Nunca inventes tiempos, datos o garantías. Ante datos insuficientes indicá precaución y horarios nulos.",
+      "tools": ["terreno", "clima"]
+    },
+    {
+      "name": "terreno",
+      "function": {
+        "description": "Obtiene las métricas disponibles del sendero elegido.",
+        "parameters": {
+          "type": "object",
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}},
+          "required": ["lat", "lon"]
+        }
+      },
+      "instructions": "Leé el perfil del sitio, omitiendo muestras de demostración.",
+      "tools": ["website_perfil"]
+    },
+    {"name": "website_perfil", "toolbox": "website_perfil"}
+  ]
+}
