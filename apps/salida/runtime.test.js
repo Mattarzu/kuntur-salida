@@ -107,7 +107,12 @@ test("per-request call and fetch limits", async () => {
 });
 
 test("section B vision, chat and browser provider use separate payloads", async () => {
-  const reply = { ...demo, safeWindow: { start: null, turnaround: null }, readAloud: "Prueba" };
+  const reply = {
+    ...demo,
+    reasons: ["Ráfagas"],
+    safeWindow: { start: null, turnaround: null },
+    readAloud: "Prueba",
+  };
   const base = "https://router.example/api/v1";
   let sent;
   const run = {
@@ -295,6 +300,92 @@ test("reject the entire briefing when a proposed window cannot be kept", async (
   const none = { start: null, turnaround: null };
   assert.deepEqual((await personalBriefing({ safeWindow: none })).safeWindow, none);
   assert.deepEqual(await personalBriefing({}), sample);
+});
+
+test("every time in every field requires matching, covered endpoints", async () => {
+  const none = { start: null, turnaround: null };
+  for (const safeWindow of [none, sample.safeWindow]) {
+    for (const patch of [
+      { summary: "2027-01-01. Ventana segura de 03:00 a 04:00." },
+      { reasons: ["Ráfagas", "Partir a las 3:00."] },
+      { hazards: ["Tormentas a las 3 am."] },
+      { gearChecklist: ["Linterna", "Preparar de 3 a 4"] },
+      { readAloud: "Entre las 3 y las 4 de la mañana." },
+      { summary: "2027-01-01. Entre 3 y 4." },
+      { reasons: ["Salida 3 a. m."] },
+      { summary: "2027-01-01. Salir a las 3." },
+      { hazards: ["Ventana 03–04 h"] },
+      { readAloud: "Salir 3 h" },
+      { gearChecklist: ["Mapa", "Partida ３：００"] },
+      { reasons: ["Lluvia", "Entre 3 am y 4 am"] },
+      { readAloud: "Entre las tres y las cuatro de la mañana." },
+      { summary: "2027-01-01. De tres a cuatro." },
+    ])
+      await assert.rejects(personalBriefing({ safeWindow, ...patch }), /ventana/i);
+  }
+  for (const readAloud of [
+    "Salir a las 20:00. Volver a las 22:00. Alternativa 21:00.",
+    "Salida a las 22:00.",
+    "Volver a las 20:00.",
+    "De 20 a 21",
+    "Entre 22 y 20",
+    "22:00–20:00",
+    "De 20:00 a 22:01",
+    "2027-01-02 a las 20:00",
+    "Salir a las 8 AM",
+    "20:60",
+    "03:00–04:00",
+  ])
+    await assert.rejects(personalBriefing({ readAloud }), /ventana/i);
+  await assert.rejects(
+    personalBriefing({ safeWindow: none, readAloud: "Hay una ventana segura." }),
+    /ventana/i,
+  );
+});
+
+test("matching times, dates, weather quantities and durations are allowed", async () => {
+  for (const readAloud of [
+    "Entre las ocho y las diez de la noche.",
+    "De 20:00 a 22:00",
+    "Entre las 20 y las 22",
+    "8 pm a 10 p. m.",
+    "De 8 a 10 pm",
+    "Salida 20:00, retorno a las 22.",
+    "20:00–22:00",
+    "20 h a 22 h",
+  ])
+    assert.equal((await personalBriefing({ readAloud })).readAloud, readAloud);
+  const safeWindow = { start: null, turnaround: null };
+  const reasons = [
+    "Sin ventana segura. Pronóstico de 24 h.",
+    "Ventana segura: sin definir. Lluvia de 0,3 a 0,8 mm.",
+    "No se pudo definir una ventana segura. Entre 3 y 4 horas de insolación.",
+    "Lluvia durante 3 h y ráfagas en las próximas 6 horas.",
+    "De 3 a 4 mm y entre 8 y 12 °C.",
+    "Ráfagas de 20 a 30 km/h. Presión atmosférica de 1013 hPa.",
+    "Alta presión, depresión barométrica y descenso de la presión en Villa Dolores.",
+  ];
+  assert.deepEqual((await personalBriefing({ safeWindow, reasons })).reasons, reasons);
+});
+
+test("reject prohibited vocabulary in isolation", async () => {
+  for (const readAloud of [
+    "El paciente presenta hipertensión arterial.",
+    "Pacientes",
+    "HIPERTENSIÓN",
+    "Diabetes",
+    "Presión arterial",
+    "GLUCEMIA",
+    "Glucosa en sangre",
+    "Síntomas",
+    "Enfermedades",
+    "Medicación",
+    "Hipotensión",
+    "Hypertension",
+    "Patient",
+    "Blood glucose",
+  ])
+    await assert.rejects(personalBriefing({ readAloud }), /contenido/i);
 });
 
 test("screen all personal provider text, preserving weather and place names", async () => {

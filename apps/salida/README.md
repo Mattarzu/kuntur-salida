@@ -19,18 +19,9 @@ advertencia para leerlos sin conexión. La impresión permite guardar un PDF.
 
 Con Chromium y `playwright-core` disponible para Node, ejecutá desde la raíz
 `node apps/salida/browser-check.cjs`. Podés indicar la ruta del navegador con
-`CHROMIUM`. La rama ya incluye A. Para probar B sin incorporarlo a la rama de C,
-partí de los cambios confirmados y actualizá la referencia remota.
-
-```sh
-git fetch origin feat/gemini-proxy
-check_dir=$(mktemp -d)/integration
-git worktree add --detach "$check_dir" HEAD
-git -C "$check_dir" merge --no-commit --no-ff origin/feat/gemini-proxy
-(cd "$check_dir" && NODE_PATH="$OLDPWD/node_modules" node apps/salida/browser-check.cjs)
-git -C "$check_dir" merge --abort
-git worktree remove "$check_dir"
-```
+`CHROMIUM`. La rama ya incluye A y B desde main. Para ejecutar en conjunto
+las pruebas de los paquetes, el Worker y la aplicación, usá
+`node --test "packages/**/*.test.js" "workers/**/*.test.js" apps/salida/*.test.js`.
 
 El navegador carga el parser real, prueba también la vista previa sin el paquete y
 ejecuta las rutas HTTP de chat y visión con el Worker de B en Node. Las respuestas
@@ -63,9 +54,11 @@ durante una consulta, los errores de esquema y las fechas inválidas.
   recargar o con **Borrar**. Se envía exclusivamente en la cabecera de autorización
   del proveedor seleccionado. Este modo no envía la foto. No guardes claves en archivos.
   El navegador comprueba el esquema y filtra el resumen, los motivos, los riesgos,
-  el equipo y `readAloud` antes de publicar el informe. El filtro local en
-  `js/content.js` usa los mismos patrones de contenido que el Worker de B.
-  Al cambiar esos patrones, actualizá ambas copias y repetí la regresión.
+  el equipo y `readAloud` antes de publicar el informe, tanto con BYOK como
+  con el Worker. El filtro local de contenido de `js/content.js` amplía el
+  vocabulario cubierto por el Worker. Es de mejor esfuerzo. Normaliza tildes,
+  espacios y caracteres invisibles, pero puede omitir expresiones desconocidas
+  o rechazar términos ambiguos. Solo protege lo que publica Salida.
 - El adaptador busca `../../packages/trails/index.js` desde el documento. Al servir
   solo Salida, incluí los módulos de A en `/packages/trails/` o ajustá
   `window.KUNTUR_CONFIG.trailsUrl` a su ruta en el mismo origen. Sin ellos queda la
@@ -100,7 +93,14 @@ una hora local, el pronóstico se rechaza porque las muestras no traen el
 desplazamiento horario individual. El contrato B solo expresa horas en
 `safeWindow`. Para mostrar una ventana, el resumen debe identificar la fecha
 de la primera muestra como AAAA-MM-DD y las dos horas deben caer dentro del
-intervalo de datos de ese día. Se admiten dos horas nulas si no se propone una ventana.
+intervalo de datos de ese día. En los cinco campos de texto, `js/schedule.js`
+contrasta cada hora con los extremos verificados y exige que los rangos los
+repitan en orden. Reconoce formatos como `3:00`, `03:00`, `3 am`, `de 3 a 4`
+y `entre las 3 y las 4`. Una hora de la madrugada no se traslada al día siguiente
+para hacerla encajar. Con dos horas nulas se admite un informe sin propuesta
+horaria. La detección usa patrones de lenguaje y unidades para distinguir
+horarios de cantidades y duraciones. Las frases ambiguas pueden clasificarse mal.
+
 Si la propuesta es incompleta, incompatible con la decisión o imposible de verificar,
 se descarta el informe entero. Lo mismo ocurre ante contenido no permitido.
 La tarjeta “Solo clima” conserva el pronóstico y muestra “Sin definir”.

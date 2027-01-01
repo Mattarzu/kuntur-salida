@@ -1,4 +1,5 @@
 import { hasHealthContent } from "./content.js";
+import { matchesSchedule } from "./schedule.js";
 
 const disclaimer = "Informational only. Check official forecasts and local advice.";
 export const demo = {
@@ -33,6 +34,10 @@ const schema = closed({
   disclaimer: { type: "string", enum: [disclaimer] },
 });
 
+function freeText(b) {
+  return [b.summary, ...b.reasons, ...b.hazards, ...b.gearChecklist, b.readAloud];
+}
+
 export function validateBriefing(b) {
   const knownFields = (obj, shape) =>
     obj &&
@@ -58,8 +63,7 @@ export function validateBriefing(b) {
   ) {
     throw new Error("Informe incompleto o inválido.");
   }
-  const prose = [b.summary, ...b.reasons, ...b.hazards, ...b.gearChecklist, b.readAloud];
-  if (prose.some(hasHealthContent)) {
+  if (freeText(b).some(hasHealthContent)) {
     throw new Error("Informe descartado por contenido no permitido. Podés consultar el pronóstico horario.");
   }
   return b;
@@ -110,6 +114,7 @@ export async function briefing(run, router, instructions, results, photo) {
     instructions,
     "No incluyas contenido médico ni consejos de salud en ningún campo.",
     "Usá solo los datos meteorológicos, el terreno y el equipo. Incluí en summary únicamente la fecha local de la primera muestra en formato AAAA-MM-DD. Limitá safeWindow a ese día y al intervalo observado. Si no hay ventana verificable usá null en ambas horas. No asumas que el perfil es completo.",
+    "En los textos solo podés repetir las horas exactas de safeWindow. Con horas nulas no sugieras una ventana ni menciones horarios.",
     "Devolvé solo JSON con estos tipos: decision (go, caution o no-go), summary y readAloud (texto), reasons, hazards y gearChecklist (listas de texto), safeWindow con start y turnaround (HH:MM o null), disclaimer con el valor literal " +
       disclaimer,
     JSON.stringify(results),
@@ -144,8 +149,14 @@ export async function briefing(run, router, instructions, results, photo) {
   }
   const result = validateBriefing(data);
   const { start, turnaround } = result.safeWindow;
-  // La propuesta también puede estar en cualquier texto libre del informe.
-  if ((start || turnaround) && !coveredWindow(result, results.clima?.hours).start) {
+  const hours = results.clima?.hours;
+  const verified = coveredWindow(result, hours);
+  const date = hours?.[0]?.time.slice(0, 10);
+  if (
+    start !== verified.start ||
+    turnaround !== verified.turnaround ||
+    !freeText(result).every((text) => matchesSchedule(text, verified, date))
+  ) {
     throw new Error(
       "Informe descartado. No se pudo verificar la ventana propuesta con el pronóstico horario.",
     );

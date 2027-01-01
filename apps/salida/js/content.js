@@ -1,6 +1,10 @@
-// Misma regla que workers/gemini-proxy/schema.js. BYOK debe poder
-// comprobar el texto localmente, sin enviar la respuesta al Worker.
+// Filtro local de mejor esfuerzo para todos los proveedores. Extiende los
+// patrones del Worker sin enviarle las respuestas de BYOK.
 const healthTerms = [
+  /\b(?:pacientes?|patients?|enferm[oa]s?|patolog\w*|patholog\w*|padecimientos?|dolencias?)\b/,
+  /\b(?:(?:hiper|hipo|hyper|hypo)tens\w*|tension arterial|presion sanguinea|arterial pressure)\b/,
+  /\b(?:(?:hiper|hipo|hyper|hypo)?(?:glucemia|glicemia|glyc[ae]?emia)\w*|glucosa|blood (?:glucose|sugar))\b/,
+  /\b(?:cardiac\w*|cardiovascular\w*|arritmia\w*|infartos?|infeccion\w*|infection\w*|alerg\w*|allerg\w*)\b/,
   /\b(?:medic(?:[ao]\w*|in\w*|s)?|clinic\w*|doctor\w*|hospital\w*|salud|health\w*)\b/,
   /\b(?:diagnos\w*|tratamiento\w*|treatment\w*|enfermedad\w*|illness\w*|disease\w*)\b/,
   /\b(?:(?:fisio|quimio)?terap\w*|(?:physio|chemo)?therap\w*|rehab(?:ilit\w*)?)\b/,
@@ -32,7 +36,7 @@ export function hasHealthContent(value) {
     .normalize("NFKD")
     .toLowerCase()
     .replace(/[\p{M}\p{Cf}]/gu, "")
-    .replace(/\s+/g, " ")
+    .replace(/[\s\p{Pd}_]+/gu, " ")
     .replace(/\bvilla dolores\b/g, " ");
   return healthTerms.some((pattern) => pattern.test(normalized));
 }

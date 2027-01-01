@@ -63,3 +63,33 @@ apps/salida/*.test.js`, `node apps/salida/browser-check.cjs` con B, capturas a 1
   390 px sin infracciones detectadas en las vistas probadas. Open-Meteo real entregó
   24 horas al peer en una comprobación adicional. Capturas en /tmp/ks-C-shots/
   e informe por SHA en /tmp/ks-C-fix2.md. Sin inferencia de pago ni despliegue.
+
+## Enmienda C · tercera QA de msimatt · fix3
+
+Matt, PR 4 en borrador, sobre 93642f1. Sigue el contrato original de cuatro rondas
+y bloqueo Medium+. Cambios propios solo en apps/**. Integrar main e40b7f1 y validar
+los cinco campos de texto frente a la ventana verificada, incluso con horas nulas.
+Cubrir formatos de 12 y 24 horas, rangos, datos meteorológicos y vocabulario prohibido.
+Comprobar “Solo clima”, 24 filas, voz y TXT con Worker y BYOK, más controles válidos.
+Repetir `npm test`, `node --test apps/salida/*.test.js`, `node apps/salida/browser-check.cjs`,
+capturas, sumas, diff y Gitleaks. Entrega por SHA sin desplegar ni cambiar main.
+
+- Merge normal 6a00017 sin conflictos. Referencia con A y B de main, 227/227 en
+  la raíz y 17/17 en Salida.
+- Las nuevas pruebas reprodujeron ambos hallazgos en Node. Chromium aceptó la
+  propuesta con horas nulas antes del cambio. Ahora se comprueba el texto antes
+  de reemplazar la tarjeta común a pantalla, impresión, voz y TXT.
+- Con la serie UTC del 01/01/2027 desde las 20:00, chat y visión de B y BYOK
+  descartaron 03:00–04:00 tanto con horas nulas como con 20:00–22:00. Quedaron
+  “Solo clima”, 24 filas y un TXT idéntico al texto de voz simulada. El control
+  sin propuesta horaria pasó. También se rechazó la frase prohibida de QA.
+- El filtro ampliado se aplica en Salida a las tres vías. Es de mejor esfuerzo.
+  Los patrones admiten cantidades con unidades y expresiones meteorológicas.
+  No se modificó el Worker.
+- Node pasó 20/20 en Salida, 227/227 en la raíz y 247/247 en conjunto.
+  Chromium pasó la demo sin conexión y la integración con respuestas simuladas.
+  Axe no detectó infracciones en las vistas revisadas a 1280 y 390 px. El peer
+  también recibió 24 filas en la consulta adicional a Open-Meteo. Capturas en
+  /tmp/ks-C-shots/ e informe por SHA en /tmp/ks-C-fix3.md.
+- La verificación adicional con D 0f3d782 en una copia temporal marcó el título
+  de una prueba. Se corrigió el título y se repitió el control de terminología.

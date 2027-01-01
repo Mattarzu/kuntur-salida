@@ -1,0 +1,89 @@
+// Los números sin minutos también pueden ser medidas. Interpretarlos como
+// horas solo con una indicación horaria o dentro de un rango sin unidades.
+const candidate =
+  /(?<!\d)(?<hour>\d{1,2})(?:\s*:\s*(?<minutes>\d+))?(?:\s*(?:(?<period>[ap])\.?\s*m\b\.?|(?<unit>hs?|hrs?|horas?)\b))?(?!\d)/g;
+const measure =
+  /^(?:[.,]\d+)?\s*(?:[°º%]|(?:mm|cm|m|km|hpa|mb|j|grados?|metros?|kilómetros?|milímetros?|minutos?|litros?|nudos?)\b)/;
+const cue = /\b(?:las?|hora|horario|ventana(?: segura)?)\s*:?\s*$/;
+const separator = /^\s*(?:[-–—−]|(?:a|hasta|y|al)\s*(?:las?\s+)?)\s*$/;
+const departure = /\b(?:salir|salida|partir|partida|inicio)(?: a)?(?: las?)?[ :] *$/;
+const returning = /\b(?:regresar|regreso|volver|retorno|vuelta)(?: a)?(?: las?)?[ :] *$/;
+const iso = /\d{4}-\d{2}-\d{2}/g;
+
+// También se reciben horas dictadas, en especial en readAloud.
+const words = "cero una dos tres cuatro cinco seis siete ocho nueve diez once doce".split(" ");
+const wordHour = new RegExp("\\b(" + words.join("|") + ")\\b", "g");
+
+function clock({ hour, minutes = "00", period }, sharedPeriod) {
+  period ??= sharedPeriod;
+  if (period) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (period === "p" ? 12 : 0);
+  }
+  return String(hour).padStart(2, "0") + ":" + minutes;
+}
+
+function proposesWindow(text) {
+  // Admitir «sin ventana segura» y «no se pudo definir una ventana».
+  const claims = text
+    .replace(
+      /\bventana(?: segura)?[: ]+(?:sin definir|no definida|indefinida|ninguna|no disponible|nula)\b/g,
+      "",
+    )
+    .replace(/\b(?:sin|ninguna|no(?: [a-záéíóúñ]+){0,6}) (?:una )?ventana\b/g, "");
+  return /\b(?:ventana (?:segura|recomendada|de salida|favorable|disponible|de tiempo)|hay (?:una )?ventana)\b|\bventana: (?!sin definir|ninguna|no )/.test(
+    claims,
+  );
+}
+
+export function matchesSchedule(value, { start, turnaround }, date) {
+  const text = value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\p{Cf}/gu, "")
+    .replace(/\s+/g, " ");
+  if (!start && proposesWindow(text)) return false;
+  if (start && text.match(iso)?.some((day) => day !== date)) return false;
+
+  // No interpretar los guiones de una fecha como separadores de horas.
+  const prose = text
+    .replace(iso, " ")
+    .replace(wordHour, (word) => words.indexOf(word))
+    .replace(
+      /(\d)(?: h(?:s|oras?)?)? de la (mañana|madrugada|tarde|noche)\b/g,
+      (_, digit, part) => digit + (["mañana", "madrugada"].includes(part) ? " am" : " pm"),
+    );
+  const tokens = [...prose.matchAll(candidate)];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i];
+    const next = tokens[i + 1];
+    const before = prose.slice(0, token.index);
+    const end = token.index + token[0].length;
+    const { minutes, period, unit } = token.groups;
+    const leaving = departure.test(before);
+    const comingBack = returning.test(before);
+    const explicit = minutes || period || cue.test(before) || leaving || comingBack;
+    if (next && separator.test(prose.slice(end, next.index))) {
+      const after = prose.slice(next.index + next[0].length);
+      const quantity = measure.test(after) || (next.groups.unit && /^ de\b/.test(after));
+      if (!explicit && !next.groups.minutes && !next.groups.period && quantity) {
+        i++;
+        continue;
+      }
+      // En «de 8 a 10 pm» el sufijo se aplica a ambos extremos.
+      if (!start || clock(token.groups, next.groups.period) !== start || clock(next.groups) !== turnaround)
+        return false;
+      i++;
+    } else {
+      const duration =
+        /\b(?:en|durante|por|próximas|últimas|duración de|dentro de)\s*$/.test(before) ||
+        /^ de\b/.test(prose.slice(end)) ||
+        token.groups.hour === "24";
+      if (!explicit && (!unit || duration)) continue;
+      const time = clock(token.groups);
+      if (!start || (time !== start && time !== turnaround)) return false;
+      if ((leaving && time !== start) || (comingBack && time !== turnaround)) return false;
+    }
+  }
+  return true;
+}

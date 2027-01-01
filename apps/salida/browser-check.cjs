@@ -206,7 +206,7 @@ async function check(page) {
     assert.equal(await page.locator("#forecast tbody tr").count(), 24);
     assert.equal(await text("summary"), await page.textContent("#forecast p"));
     const forbidden =
-      /03:00|04:00|médico|diagnóstico|esguince|salud|hipotermia|ibuprofeno|therapy|kinesiología|Viento en la cumbre/i;
+      /03:00|04:00|médico|diagnóstico|esguince|salud|hipotermia|ibuprofeno|therapy|kinesiología|paciente|hipertensión|Viento en la cumbre/i;
     assert.doesNotMatch(await text("card"), forbidden);
     assert.doesNotMatch(await text("status"), forbidden);
     await page.evaluate(() => {
@@ -232,6 +232,31 @@ async function check(page) {
   }
   console.log("PASS ventana descartada en resumen, motivos y readAloud, voz y TXT con pronóstico");
 
+  const checkProse = async () => {
+    const none = { start: null, turnaround: null };
+    for (const safeWindow of [none, valid.safeWindow]) {
+      reply = { ...valid, safeWindow, summary: recommendation };
+      await checkRejection(/descartado.*ventana/i);
+    }
+    reply = { ...valid, safeWindow: none, summary: "El paciente presenta hipertensión arterial." };
+    await checkRejection(/descartado.*contenido/i);
+    reply = { ...valid, safeWindow: none };
+    await consent("allow");
+    assert.equal(await text("status"), "Informe actualizado.");
+    assert.equal(await text("summary"), valid.summary);
+    assert.equal(await text("window"), "Sin definir");
+    assert.equal(await page.locator("#forecast tbody tr").count(), 24);
+  };
+  await checkProse();
+  await page.click("#remove");
+  await checkProse();
+  assert.deepEqual(endpoints.at(-1), ["/api/v1/chat/completions", 200]);
+  await page.setInputFiles("#photo", "apps/salida/sierras.webp");
+  await page.waitForSelector("#attachment:not([hidden])");
+  console.log(
+    "PASS Worker chat y visión, texto incompatible con ventana nula o válida, filtro local y control sin horas",
+  );
+
   await page.click("#settings");
   await page.fill("[name=base]", provider + "/v1");
   await page.fill("[name=model]", "test");
@@ -243,6 +268,7 @@ async function check(page) {
   await consent("allow");
   assert.equal(await text("mode"), "BYOK");
   assert.equal(await text("summary"), valid.summary);
+  await checkProse();
   for (const patch of [
     { summary: "Diagnóstico médico de prueba 2027-01-01. Esguince." },
     { reasons: ["Niebla", "SALUD"] },
