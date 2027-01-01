@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { parseGpx, TrailError } from "@kuntur/trails";
+
+function rejects(xml, code) {
+  assert.throws(() => parseGpx(xml), error =>
+    error instanceof TrailError && error.code === code && Boolean(error.message));
+}
+
+test("reads only GPX fields in their proper namespace and parent", () => {
+  const track = parseGpx(`\uFEFF<?xml version='1.0' standalone='yes'?>
+    <?sample ignore?>
+    <gpx xmlns="urn:gpx" xmlns:g="urn:gpx" xmlns:x="urn:other">
+      <metadata><name>Fallback</name></metadata>
+      <!-- <trk/> -->
+      <g:trk>
+        <g:name><![CDATA[Cerro <A>]]> &amp; Pe&#241;a &#x26; &quot;B&quot;</g:name>
+        <trkseg>
+          <x:trkpt lat="50" lon="50" />
+          <extensions><trkpt lat="10" lon="20"/></extensions>
+          <trkpt xmlns="urn:other" lat="20" lon="30"/>
+          <g:trkpt lon='-180' lat = '90' x:label=">">
+            <x:ele>999</x:ele>
+            <g:ele>-12.5</g:ele>
+            <time>2027-01-01T01:02:03.456-03:00</time>
+          </g:trkpt>
+        </trkseg>
+        <trkseg/>
+      </g:trk>
+      <rte><rtept lat="-90" lon="180" /></rte>
+    </gpx>`);
+  assert.deepEqual(track, {
+    name: 'Cerro <A> & Peña & "B"',
+    segments: [
+      [{ lat: 90, lon: -180, ele: -12.5, time: "2027-01-01T04:02:03.456Z" }],
+      [{ lat: -90, lon: 180, ele: null, time: null }],
+    ],
+  });
+});
+
+test("normalizes optional fields consistently, preserving genuine zero", () => {
+  const track = parseGpx(`<gpx><metadata><name>Sample</name></metadata><rte>
+    <rtept lat=".5" lon="+0"><ele>0</ele><time>2027-01-01T00:00:00</time></rtept>
+    <rtept lat="1" lon="2"><ele>3m</ele><time>2027-02-29T00:00:00Z</time></rtept>
+  </rte></gpx>`);
+  assert.equal(track.name, "Sample");
+  assert.deepEqual(track.segments[0], [
+    { lat: 0.5, lon: 0, ele: 0, time: "2027-01-01T00:00:00.000Z" },
+    { lat: 1, lon: 2, ele: null, time: null },
+  ]);
+});
+
+test("distinguishes wrong root, empty trails and invalid coordinates", () => {
+  rejects("<xml/>", "INVALID_GPX");
+  for (const body of ["", "<wpt lat='0' lon='0'/>", "<trk><trkseg/></trk>", "<rte/>"]) {
+    rejects(`<gpx>${body}</gpx>`, "NO_POINTS");
+  }
+  for (const lat of ["", " ", "NaN", "0x10", "1e1", "1m", "-90.01", "91"]) {
+    rejects(`<gpx><trk><trkseg><trkpt lat="${lat}" lon="0"/></trkseg></trk></gpx>`, "INVALID_COORDINATE");
+  }
+  for (const attrs of ["lon='0'", "lat='1'", "lat='0' lon='-181'", "lat='0' lon='180.1'"]) {
+    rejects(`<gpx><rte><rtept ${attrs}/></rte></gpx>`, "INVALID_COORDINATE");
+  }
+});
+
+test("malformed documents fail even after a valid point", () => {
+  const invalid = readFileSync(new URL("../../fixtures/gpx/invalid.gpx", import.meta.url), "utf8");
+  const start = "<gpx><rte><rtept lat='0' lon='0'/></rte>";
+  for (const xml of [
+    invalid, null, "", "<gpx>", "extra<gpx/>", "<gpx/>extra", "<gpx/><gpx/>",
+    "<?xml broken?><gpx/>", "<gpx a='1'a='2'/>", "<gpx a=2/>", "<gpx a='<'/>",
+    "<gpx a='1' a='2'/>", "<x:gpx/>", "<gpx xmlns:a='u' xmlns:b='u' a:n='1' b:n='2'/>",
+    start + "<name>unterminated</gpx>", start + "<!-- a--b --></gpx>",
+    start + "<![CDATA[broken</gpx>", start + "]]></gpx>", start + "\0</gpx>",
+    start + "&unknown;</gpx>", start + "&#xD800;</gpx>", start + "&#1114112;</gpx>",
+    start + "&</gpx>",
+  ]) rejects(xml, "INVALID_XML");
+});
+
+test("rejects DTDs and custom entities, including external references", () => {
+  for (const declaration of [
+    '<!DOCTYPE gpx SYSTEM "https://example.invalid/gpx.dtd">',
+    '<!DOCTYPE gpx [<!ENTITY sample "text">]>',
+    '<!DOCTYPE gpx [<!ENTITY sample SYSTEM "https://example.invalid/sample">]>',
+  ]) rejects(declaration + "<gpx><name>&sample;</name></gpx>", "INVALID_XML");
+});
+
+test("limits UTF-8 size, depth, attributes and point count", () => {
+  rejects("<gpx>" + "é".repeat(2621440) + "</gpx>", "TOO_LARGE");
+  rejects("<gpx>" + "<x>".repeat(64), "TOO_LARGE");
+  rejects("<gpx" + Array.from({ length: 129 }, (_, i) => ` a${i}=""`).join("") + "/>", "TOO_LARGE");
+  rejects("<gpx><rte>" + '<rtept lat="0" lon="0"/>'.repeat(100001) + "</rte></gpx>", "TOO_LARGE");
+});

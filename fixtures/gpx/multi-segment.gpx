@@ -1,0 +1,13 @@
+<g:gpx xmlns:g="http://www.topografix.com/GPX/1/1" version="1.1" creator="Kuntur Salida">
+  <g:trk>
+    <g:name>Two short recordings</g:name>
+    <g:trkseg>
+      <g:trkpt lat="0" lon="0"><g:ele>10</g:ele></g:trkpt>
+      <g:trkpt lat="0.001" lon="0"><g:ele>15</g:ele></g:trkpt>
+    </g:trkseg>
+    <g:trkseg>
+      <g:trkpt lat="1" lon="0"><g:ele>800</g:ele></g:trkpt>
+      <g:trkpt lat="1.002" lon="0"><g:ele>790</g:ele></g:trkpt>
+    </g:trkseg>
+  </g:trk>
+</g:gpx>
