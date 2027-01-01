@@ -16,7 +16,8 @@ export function createRouter(origin) {
       credentials: "omit", redirect: "error", signal
     })
     if (!response.ok) {
-      const { error } = await response.json().catch(() => ({}))
+      const payload = await response.json().catch(() => null)
+      const error = payload?.error
       throw Object.assign(new Error(error?.message ?? "Router request failed"), {
         status: response.status, code: error?.code, retryAfter: response.headers.get("Retry-After")
       })

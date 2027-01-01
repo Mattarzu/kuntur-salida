@@ -2,8 +2,9 @@
 
 Dependency-free Cloudflare module Worker. It calls Gemini
 [`generateContent`](https://ai.google.dev/api/generate-content) over REST with a
-server-side `x-goog-api-key` header and a 30-second timeout. The client never needs
-a provider key. This configuration has not been deployed.
+server-side `x-goog-api-key` header and a 30-second timeout. The Worker rejects
+upstream redirects with 502 without following them. The client never needs a
+provider key. This configuration has not been deployed.
 
 ## Local setup
 
@@ -11,6 +12,14 @@ From the repository root, run the offline tests with Node.js 20+.
 
 ```sh
 node --test workers/gemini-proxy/proxy.test.js
+```
+
+To check both POST routes in workerd with the configured compatibility date,
+run the optional smoke test with Miniflare available to Node. It intercepts
+all outbound fetches locally and uses a random test value for the key.
+
+```sh
+node workers/gemini-proxy/workerd-smoke.js
 ```
 
 For a local Worker, change into this directory and run `wrangler dev` with
@@ -71,6 +80,8 @@ and [Open Agentic Web](https://github.com/cognizant-ai-labs/agentic-web).
   token cap (`max_tokens` or `max_completion_tokens`, 1–8192, default 4096).
 - Up to 32 function tools with automatic choice are supported separately from
   structured output. Preserve tool call IDs and `extra_content` across turns.
+  Return each result with its matching `tool_call_id`, even for parallel calls
+  to the same function. Missing arguments become `{}` if the schema allows it.
   The host must approve, validate and execute calls. The Worker only maps them.
 - `stream: true` returns one buffered SSE delta after validation, then `[DONE]`.
   There is no incremental token delivery. Unsupported fields return 400.
@@ -86,8 +97,11 @@ Large bodies also have a 65,536 character cap on commas, braces and brackets.
 Without `schema`, the response is the [section B briefing](../../docs/CONTRACTS.md)
 as a JSON object. The Worker checks all fields, the three decision values,
 24-hour times or null, and the exact disclaimer. The system instruction forbids
-medical advice and requires a reminder to check official forecasts. Schema checks
-cannot establish whether generated statements are correct.
+medical advice and requires a reminder to check official forecasts. Before sending
+a structured briefing, the Worker checks the summary, spoken text and each list
+entry for Spanish and English health terms. A match rejects the entire response
+with 502. This vocabulary filter can miss paraphrases or flag benign wording.
+Schema checks cannot establish whether generated statements are correct.
 
 With `schema`, the response is the validated object. The shared JSON Schema
 subset uses an object root, typed properties, arrays with items, scalar enums,

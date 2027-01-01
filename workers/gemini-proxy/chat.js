@@ -47,7 +47,7 @@ function history(messages) {
       const called = pending.get(tool_call_id)
       check(called && (!name || name === called) && string(content, 131072))
       pending.delete(tool_call_id)
-      const part = { functionResponse: { name: called, response: { result: content } } }
+      const part = { functionResponse: { id: tool_call_id, name: called, response: { result: content } } }
       if (contents.at(-1)?.parts[0].functionResponse) contents.at(-1).parts.push(part)
       else contents.push({ role: "user", parts: [part] })
       continue
@@ -72,7 +72,7 @@ function history(messages) {
           fields(call.extra_content.google, ["thought_signature"])
           check(string(thoughtSignature, 65536))
         }
-        parts.push({ functionCall: { name, args }, thoughtSignature })
+        parts.push({ functionCall: { id: call.id, name, args }, thoughtSignature })
         pending.set(call.id, name)
       }
       contents.push({ role: "model", parts })
@@ -117,12 +117,15 @@ export function completion(parts, text, input, model) {
   const calls = []
   for (const { functionCall: call, thoughtSignature } of parts) {
     if (!call) continue
+    check(calls.length < 32)
     const declaration = input.functions.find(fn => fn.name === call.name)
-    if (!declaration || !object(call.args)) throw new Error()
-    if (declaration.parametersJsonSchema && !matches(call.args, declaration.parametersJsonSchema)) throw new Error()
+    const { id = "call_" + crypto.randomUUID(), args = {} } = call
+    check(string(id, 128) && !calls.some(item => item.id === id))
+    check(declaration && object(args))
+    if (declaration.parametersJsonSchema) check(matches(args, declaration.parametersJsonSchema))
     const item = {
-      id: "call_" + crypto.randomUUID(), type: "function",
-      function: { name: call.name, arguments: JSON.stringify(call.args) }
+      id, type: "function",
+      function: { name: call.name, arguments: JSON.stringify(args) }
     }
     if (thoughtSignature) {
       if (!string(thoughtSignature, 65536)) throw new Error()
@@ -131,7 +134,7 @@ export function completion(parts, text, input, model) {
     if (input.stream) item.index = calls.length
     calls.push(item)
   }
-  if ((!calls.length && !text.trim()) || calls.length > 32) throw new Error()
+  if (!calls.length && !text.trim()) throw new Error()
   const message = {
     role: "assistant",
     content: input.schema ? JSON.stringify(output(text, input.schema)) : text || null,

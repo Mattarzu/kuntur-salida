@@ -96,7 +96,9 @@ async function generate(input, key, model, headers, fail) {
   }
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"
   const response = await fetch(url, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(30000),
+    // This workerd compatibility date supports manual redirects. Never follow
+    // Location with the provider key. All 3xx fail the response.ok check below.
+    method: "POST", redirect: "manual", signal: AbortSignal.timeout(30000),
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
       systemInstruction: { parts: [...instructions, { text: policy }] },

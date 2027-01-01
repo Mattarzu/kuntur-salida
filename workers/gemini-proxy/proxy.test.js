@@ -101,7 +101,7 @@ test("OpenAI messages map to REST without forwarding any client headers", async 
   const [call] = calls
   assert.equal(call.url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent")
   assert.equal(call.method, "POST")
-  assert.equal(call.redirect, "error")
+  assert.equal(call.redirect, "manual")
   assert.equal(call.headers["x-goog-api-key"], key)
   assert.ok(!new Headers(call.headers).has("Authorization"))
   assert.ok(!JSON.stringify(call.body).includes(key))
@@ -111,6 +111,18 @@ test("OpenAI messages map to REST without forwarding any client headers", async 
   assert.match(instruction, /Never provide medical/)
   assert.match(instruction, /official forecasts/)
   assert.match(instruction, /Use English/)
+})
+
+test("upstream 3xx never return a redirect, its body or its headers", async () => {
+  for (const status of [300, 301, 302, 303, 304, 307, 308, 399]) {
+    answer = () => new Response(status === 304 ? null : key, {
+      status, headers: { Location: "https://other.invalid/" }
+    })
+    const { headers, data } = await send(chat, { messages }, { status: 502 })
+    assert.equal(calls.at(-1).redirect, "manual")
+    assert.equal(headers.has("Location"), false)
+    assert.equal(data.error.code, "upstream_failure")
+  }
 })
 
 test("Open Agentic Web buffered SSE, function call and signed result round trip", async () => {
@@ -123,6 +135,7 @@ test("Open Agentic Web buffered SSE, function call and signed result round trip"
   assert.equal(choice.finish_reason, "tool_calls")
   const [{ index, ...call }] = choice.delta.tool_calls
   assert.equal(index, 0)
+  assert.match(call.id, /^call_/)
   assert.equal(call.function.arguments, '{"cloud":true}')
   assert.deepEqual(calls[0].body.tools[0].functionDeclarations[0].parametersJsonSchema, schema)
   answer = () => reply({ text: "Clouds" })
@@ -130,7 +143,48 @@ test("Open Agentic Web buffered SSE, function call and signed result round trip"
     { role: "tool", name: "sky", tool_call_id: call.id, content: "observed" }] })
   const history = calls[1].body.contents
   assert.equal(history[1].parts[0].thoughtSignature, "YQ==")
+  assert.equal(history[1].parts[0].functionCall.id, call.id)
+  assert.equal(history[2].parts[0].functionResponse.id, call.id)
   assert.equal(history[2].parts[0].functionResponse.response.result, "observed")
+})
+
+test("parallel calls to the same function retain Gemini IDs with reversed tool results", async () => {
+  const tools = [{ type: "function", function: { name: "sky", parameters: schema } }]
+  const parts = [true, false].map((cloud, i) => ({
+    functionCall: { id: "sky-" + i, name: "sky", args: { cloud } }
+  }))
+  answer = () => reply(...parts)
+  const { data } = await send(chat, { messages, tools })
+  const assistant = data.choices[0].message
+  assert.deepEqual(assistant.tool_calls.map(call => call.id), ["sky-0", "sky-1"])
+  answer = () => reply({ text: "Done" })
+  await send(chat, { tools, messages: [...messages, assistant,
+    { role: "tool", tool_call_id: "sky-1", content: "Clear" },
+    { role: "tool", tool_call_id: "sky-0", content: "Cloudy" }] })
+  const history = calls[1].body.contents
+  assert.deepEqual(history[1].parts, parts)
+  assert.deepEqual(history[2].parts, [
+    { functionResponse: { id: "sky-1", name: "sky", response: { result: "Clear" } } },
+    { functionResponse: { id: "sky-0", name: "sky", response: { result: "Cloudy" } } }
+  ])
+  answer = () => reply(parts[0], parts[0])
+  await send(chat, { messages, tools }, { status: 502 })
+  answer = () => reply({ functionCall: { ...parts[0].functionCall, id: "" } })
+  await send(chat, { messages, tools }, { status: 502 })
+})
+
+test("omitted args become an empty object only if allowed by the declaration", async () => {
+  const tools = [{ type: "function", function: { name: "sky" } }]
+  answer = () => reply({ functionCall: { name: "sky" } })
+  const { data } = await send(chat, { messages, tools })
+  assert.equal(data.choices[0].message.tool_calls[0].function.arguments, "{}")
+  tools[0].function.parameters = { type: "object", properties: {}, additionalProperties: false }
+  await send(chat, { messages, tools })
+  tools[0].function.parameters = schema
+  await send(chat, { messages, tools }, { status: 502 })
+  answer = () => reply({ functionCall: { name: "sky", args: null } })
+  delete tools[0].function.parameters
+  await send(chat, { messages, tools }, { status: 502 })
 })
 
 test("default vision briefing, three image types and no-photo route", async () => {
@@ -162,6 +216,40 @@ test("vision and chat support custom structured output and reject schema violati
   answer = () => reply({ text: '{"cloud":1}' })
   await send(chat, { messages, response_format }, { status: 502 })
   await send("/vision", { ...vision, schema }, { status: 502 })
+})
+
+test("screen every briefing text field before returning vision JSON or chat SSE", async () => {
+  const response_format = { type: "json_object" }
+  for (const patch of [
+    { readAloud: "Recomiendo un tratamiento médico." },
+    { summary: "Mental health advice" },
+    { reasons: ["Niebla", "Riesgo para la SALUD"] },
+    { hazards: ["Ráfagas", "Síntomas de hipotermia"] },
+    { gearChecklist: ["Campera", "Ibuprofeno"] }
+  ]) {
+    answer = () => reply({ text: JSON.stringify({ ...result, ...patch }) })
+    for (const res of [await send("/vision", vision, { status: 502 }),
+      await send(chat, { messages, response_format, stream: true }, { status: 502 })]) {
+      assert.deepEqual(res.data.error, { code: "upstream_failure", message: "No valid model response." })
+    }
+  }
+  const weather = {
+    ...result, summary: "Mediciones de presión atmosférica", reasons: ["Niebla y lluvia", "Depresión tropical"],
+    hazards: ["Viento fuerte"], gearChecklist: ["Campera impermeable"], readAloud: "Hay ráfagas en la cima."
+  }
+  answer = () => reply({ text: JSON.stringify(weather) })
+  assert.deepEqual((await send("/vision", vision)).data, weather)
+  const { data } = await send(chat, { messages, response_format })
+  assert.deepEqual(JSON.parse(data.choices[0].message.content), weather)
+})
+
+test("custom briefing schemas cannot bypass screening with escaped or invisible characters", async () => {
+  const schema = { type: "object", properties: { readAloud: { type: "string" } } }
+  answer = () => reply({ text: '{"readAloud":"Consejo M\\u00c9\\u200bDICO"}' })
+  await send("/vision", { ...vision, schema }, { status: 502 })
+  await send(chat, { messages, response_format: {
+    type: "json_schema", json_schema: { name: "spoken", schema }
+  } }, { status: 502 })
 })
 
 test("invalid briefing fields, times and extra data fail closed", async () => {
@@ -283,6 +371,12 @@ test("unknown functions and invalid arguments never reach a tool consumer", asyn
     answer = () => reply({ functionCall })
     await send(chat, { messages, tools, stream: true }, { status: 502 })
   }
+})
+
+test("client keeps status and Retry-After when HTTP error JSON is null", async () => {
+  const router = createRouter("https://proxy.example")
+  globalThis.fetch = async () => Response.json(null, { status: 429, headers: { "Retry-After": "17" } })
+  await assert.rejects(router.vision(vision), { status: 429, retryAfter: "17", message: "Router request failed" })
 })
 
 test("client defaults to loopback or HTTPS and supports cancellation", async () => {

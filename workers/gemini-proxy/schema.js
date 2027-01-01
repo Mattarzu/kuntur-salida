@@ -79,10 +79,40 @@ export function matches(value, schema) {
   return types.includes(typeof value) || (types.includes("integer") && Number.isInteger(value))
 }
 
+// Screen decoded prose, including accented Spanish and invisible formatting.
+// Keep weather terms like atmospheric pressure distinct from blood pressure.
+const healthTerms = [
+  /\b(?:medic(?:[ao]\w*|in\w*|s)?|clinic\w*|doctor\w*|hospital\w*|salud|health\w*)\b/,
+  /\b(?:diagnos\w*|tratamiento\w*|treatment\w*|terapia\w*|therapy|enfermedad\w*|illness\w*|disease\w*)\b/,
+  /\b(?:psiq\w*|psico\w*|psych\w*|ansiedad|anxiety|panico|panic|suicid\w*)\b/,
+  /\b(?:depresion(?! (?:atmosferica|tropical))|(?<!tropical |atmospheric )depression)\b/,
+  /\b(?:dosis|dosage\w*|doses?|pastilla\w*|pills?|farmac\w*|prescri\w*|inhalador\w*|inhalers?)\b|\d\s*mg\b/,
+  /\b(?:ibuprofen\w*|paracetamol|acetaminophen|aspirin\w*|analges\w*|antibiot\w*|antihistamin\w*)\b/,
+  /\b(?:sintoma\w*|symptom\w*|dolor\w*|pain|painful|painkiller\w*|headache\w*|fiebre|fever|mareo\w*|dizz\w*)\b/,
+  /\b(?:nause\w*|vomit\w*|asma|asthma|diabet\w*|lesion\w*|injur\w*|herida\w*|wounds?|sangrado|bleeding)\b/,
+  /\b(?:hipotermia|hypothermia|insolacion|heat ?stroke|golpe de calor|deshidrat\w*|dehydrat\w*)\b/,
+  /\b(?:mal de (?:altura|montana)|(?:altitude|mountain) sickness|presion arterial|blood pressure)\b/,
+  /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/
+]
+
+function checkBriefingText(result) {
+  // Also cover partial briefings requested via a custom schema.
+  for (const field of ["summary", "readAloud", "reasons", "hazards", "gearChecklist"]) {
+    const value = result[field]
+    for (const entry of Array.isArray(value) ? value : [value]) {
+      if (typeof entry !== "string") continue
+      const normalized = entry.normalize("NFKD").toLowerCase().replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/g, " ")
+      check(!healthTerms.some(pattern => pattern.test(normalized)))
+    }
+  }
+}
+
 export function output(text, schema) {
   const result = JSON.parse(text)
   if (!matches(result, schema)) throw new Error()
-  if (schema.properties?.decision && schema.properties?.safeWindow) {
+  checkBriefingText(result)
+  if ((schema.properties?.decision && schema.properties?.safeWindow) ||
+      ("decision" in result && "safeWindow" in result)) {
     if (schema !== briefing && !matches(result, briefing)) throw new Error()
     if (!string(result.summary) || !string(result.readAloud)) throw new Error()
     for (const t of Object.values(result.safeWindow)) {
