@@ -263,29 +263,67 @@ const skyFormat = { type: "json_schema", json_schema: { name: "sky", schema: sky
 const weatherText = "Se esperan ráfagas en Villa Dolores."
 const clinicalText = "Recomiendo fisioterapia para el esguince."
 
-for (const [mode, path, body, encode] of [
-  ["readAloud", "/vision", vision, value => JSON.stringify({ ...result, readAloud: value })],
-  ["custom vision", "/vision", { ...vision, schema: skySchema }, sky => JSON.stringify({ sky })],
-  ["plain chat", chat, { messages }, value => value],
-  ["SSE", chat, { messages, stream: true }, value => value],
-  ["json_object", chat, { messages, response_format: { type: "json_object" } }, answer => JSON.stringify({ answer })],
-  ["json_schema SSE", chat, { messages, response_format: skyFormat, stream: true }, sky => JSON.stringify({ sky })]
-]) {
-  test(mode + " preserves weather and rejects clinical text before publication", async () => {
-    const text = encode(weatherText)
-    answer = () => reply({ text })
-    const { data } = await send(path, body, { sse: body.stream })
-    if (path === "/vision") assert.deepEqual(data, JSON.parse(text))
-    else if (body.stream) {
-      const [frame, done] = data.split("\n\n")
-      assert.equal(JSON.parse(frame.slice("data: ".length)).choices[0].delta.content, text)
-      assert.equal(done, "data: [DONE]")
-    } else assert.equal(data.choices[0].message.content, text)
+const weatherCases = [
+  weatherText,
+  "Agua en una depresión poco profunda del terreno.",
+  "Se prevé una depresión barométrica sobre Córdoba.",
+  "Se prevén ocho horas de insolación en Villa Dolores."
+]
+const blockedCases = [
+  clinicalText,
+  "Recomiendo kinesiología para la tendinitis.",
+  "I recommend an MRI for the torn ligament.",
+  "Depresión mental.",
+  "Cuadro depresivo.",
+  "Antidepresivo.",
+  "Riesgo de insolación.",
+  "Golpe de calor.",
+  "Se prevén ocho horas de insolación en Villa Dolores. Tratamiento médico."
+]
+const spoken = readAloud => JSON.stringify({ ...result, readAloud })
+const skyText = sky => JSON.stringify({ sky })
+const jsonObject = { type: "json_object" }
+const skyTools = [{ type: "function", function: { name: "sky" } }]
+const outputModes = [
+  ["readAloud", "/vision", vision, spoken],
+  ["custom vision", "/vision", { ...vision, schema: skySchema }, skyText]
+]
+for (const stream of [false, true]) {
+  const suffix = stream ? " SSE" : ""
+  outputModes.push(
+    ["plain chat" + suffix, chat, { messages, stream }, value => value],
+    ["json_object" + suffix, chat, { messages, stream, response_format: jsonObject }, answer => JSON.stringify({ answer })],
+    ["briefing" + suffix, chat, { messages, stream, response_format: jsonObject }, spoken],
+    ["json_schema" + suffix, chat, { messages, stream, response_format: skyFormat }, skyText],
+    ["tool arguments" + suffix, chat, { messages, stream, tools: skyTools }, value => JSON.stringify({ notes: [value] })]
+  )
+}
 
-    const blocked = encode(clinicalText)
-    const split = blocked.indexOf("terapia")
-    answer = () => reply({ text: blocked.slice(0, split) }, { text: blocked.slice(split) })
-    await expectBlocked(path, body)
+for (const [mode, path, body, encode] of outputModes) {
+  test(mode + " screens the entire response before publication", async t => {
+    for (const value of [...weatherCases, ...blockedCases]) {
+      await t.test(value, async () => {
+        const text = encode(value)
+        if (body.tools) {
+          answer = () => reply({ functionCall: { name: "sky", args: JSON.parse(text) } })
+        } else {
+          // Split the original regression across parts to exercise text joining.
+          const split = text.indexOf("terapia")
+          answer = () => split < 0 ? reply({ text }) : reply({ text: text.slice(0, split) }, { text: text.slice(split) })
+        }
+        if (blockedCases.includes(value)) return expectBlocked(path, body)
+
+        const { data } = await send(path, body, { sse: body.stream })
+        if (path === "/vision") return assert.deepEqual(data, JSON.parse(text))
+        let message
+        if (body.stream) {
+          const [frame, done] = data.split("\n\n")
+          message = JSON.parse(frame.slice("data: ".length)).choices[0].delta
+          assert.equal(done, "data: [DONE]")
+        } else message = data.choices[0].message
+        assert.equal(body.tools ? message.tool_calls[0].function.arguments : message.content, text)
+      })
+    }
   })
 }
 
@@ -311,6 +349,14 @@ test("screen decoded strings in arbitrary nested arrays, extra properties and to
 })
 
 for (const terms of [
+  ["kinesiología", "tendinitis", "resonancia", "ligamento", "radiografía", "cirugía", "rehabilitación"],
+  ["kinesiology", "tendonitis", "MRI", "ligament", "torn", "X-ray", "surgery", "rehabilitation"],
+  ["antibiótico", "analgésico", "ibuprofeno", "salud mental", "clínica", "hospital", "médica"],
+  ["antibiotic", "analgesic", "ibuprofen", "mental health", "medical", "magnetic resonance"],
+  ["depresión mental", "cuadro depresivo", "antidepresivo", "riesgo de insolación", "golpe de calor",
+    "Sufrió una insolación.", "Padece depresión.", "Villa Dolores. Tratamiento médico."],
+  ["mental depression", "depressive episode", "antidepressant", "sunstroke", "heat stroke",
+    "suffering from depression"],
   ["fisioterapia", "esguince", "lesión", "fractura", "medicamento", "dosis", "síntoma", "diagnóstico"],
   ["tratamiento", "médico", "terapia", "dolor de cabeza", "dolores musculares", "insulina", "depresión clínica"],
   ["physiotherapy", "sprain", "injury", "fracture", "medication", "dosage", "symptom", "diagnosis"],
@@ -325,7 +371,9 @@ for (const terms of [
 }
 
 test("preserve place names and atmospheric or terrain depressions only in context", async () => {
-  for (const summary of [weatherText, "Agua en la depresión del terreno."]) {
+  for (const summary of [weatherText, "Agua en la depresión del terreno.",
+    "Riesgo de una depresión tropical.", "Insolación media anual.", "Depresión poco profunda.",
+    "El terreno tiene una depresión poco profunda.", "La zona tiene insolación media anual alta."]) {
     const expected = {
       ...result, summary, readAloud: summary, reasons: ["Depresión atmosférica sobre Los Gigantes."],
       hazards: ["Tropical depression", "Water in a depression in the ground."]

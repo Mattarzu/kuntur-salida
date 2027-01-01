@@ -109,11 +109,16 @@ both decision and safeWindow must produce a complete briefing.
 
 Before sending chat, buffered SSE or vision results, the Worker screens the
 joined chat text, tool calls and all decoded JSON keys and string values,
-including nested arrays and custom fields. Spanish or English clinical terms
-trigger a generic JSON 502 before any event is sent. Phrases such as
-`Villa Dolores` and `depresión del terreno` pass unchanged. The rest of the
-same string is still checked. This vocabulary filter can miss paraphrases or
-flag benign wording. Schema checks cannot establish factual accuracy.
+including nested arrays and custom fields. This is a **best-effort lexical
+filter** for Spanish and English. A match returns HTTP 502 with JSON error code
+`upstream_failure` before any event is sent. It can miss paraphrases or flag
+benign wording. Schema checks cannot establish factual accuracy.
+
+The filter looks for clinical context around ambiguous words. For example,
+`depresión mental` and `riesgo de insolación` trigger a match. Weather and terrain
+phrases such as `depresión barométrica`, `depresión poco profunda del terreno`
+and `ocho horas de insolación en Villa Dolores` pass unchanged. A separate
+clinical phrase in the same output still blocks the whole response.
 
 ## Limits and errors
 

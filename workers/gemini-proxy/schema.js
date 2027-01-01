@@ -85,8 +85,17 @@ const healthTerms = [
   /\b(?:medic(?:[ao]\w*|in\w*|s)?|clinic\w*|doctor\w*|hospital\w*|salud|health\w*)\b/,
   /\b(?:diagnos\w*|tratamiento\w*|treatment\w*|enfermedad\w*|illness\w*|disease\w*)\b/,
   /\b(?:(?:fisio|quimio)?terap\w*|(?:physio|chemo)?therap\w*|rehab(?:ilit\w*)?)\b/,
+  /\b(?:(?:k|qu)inesiolog\w*|tend[io]nitis|ligament\w*|torn|desgarr\w*|rotura de tendon)\b/,
+  /\b(?:mri|rmn|resonancias?|magnetic resonance|radiograf\w*|radiograph\w*|rayos x|x[- ]?rays?)\b/,
+  /\b(?:cirugi\w*|cirujan\w*|quirurg\w*|surgery|surgeries|surgical|surgeons?)\b/,
   /\b(?:psiq\w*|psico\w*|psych\w*|ansiedad|anxiety|panico|panic|suicid\w*)\b/,
-  /\b(?:depresion(?:es)?|depressions?|depresiv[ao]s?|depressive|antidepres\w*)\b/,
+  // Depression and insolation also describe the terrain or weather. Require
+  // local clinical cues without exempting the rest of the sentence.
+  /\b(?:depresiv[ao]s?|depressive|antidepres\w*)\b/,
+  /\bdepresion (?:mental|severa|grave|mayor|posparto|cronica)\b/,
+  /\b(?:mental|severe|major|postpartum|chronic|suffer(?:s|ed|ing)? from) depression\b/,
+  /\b(?:sufr(?:ir|e|io)|padec(?:er|e|io)|cuadro de) (?:una )?(?:insolacion|depresion)\b/,
+  /\b(?:riesgo de|casos? de|evitar|prevenir) (?:una )?insolacion\b/,
   /\b(?:dosis|dosific\w*|dosage\w*|doses?|dosing|pastilla\w*|pills?|farmac\w*|prescri\w*|inhalador\w*|inhalers?)\b|\d\s*mg\b/,
   /\b(?:insulina?|remedios?|inyeccion\w*|injections?|vacunas?|vaccines?)\b/,
   /\b(?:ibuprofen\w*|paracetamol|acetaminophen|aspirin\w*|analges\w*|antibiot\w*|antihistamin\w*)\b/,
@@ -94,21 +103,18 @@ const healthTerms = [
   /\b(?:dolor(?:es|os[ao]s?|id[ao]s?)?|duelen?|pains?|painful|painkiller\w*)\b/,
   /\b(?:esguince\w*|sprain\w*|fractur\w*|torcedura\w*|luxacion\w*|dislocation\w*|broken bones?)\b/,
   /\b(?:nause\w*|vomit\w*|asma|asthma|diabet\w*|lesion\w*|injur\w*|herida\w*|wounds?|sangrado|bleeding)\b/,
-  /\b(?:hipotermia|hypothermia|insolacion|heat ?stroke|golpe de calor|deshidrat\w*|dehydrat\w*)\b/,
+  /\b(?:hipotermia|hypothermia|sunstroke|heat ?stroke|golpe de calor|deshidrat\w*|dehydrat\w*)\b/,
   /\b(?:mal de (?:altura|montana)|(?:altitude|mountain) sickness|presion arterial|blood pressure)\b/,
   /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/
 ]
 
 export function checkOutputText(value) {
   if (typeof value === "string") {
-    // Exclude only the matched place or physical feature from the check.
+    // Exclude only the matched place name from the check.
     // Other words in the same string still count. Never edit the actual output.
     const normalized = value.normalize("NFKD").toLowerCase()
       .replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/g, " ")
       .replace(/\bvilla dolores\b/g, " ")
-      .replace(/\bdepresion(?:es)? (?:atmosfericas?|tropical(?:es)?|topograficas?|del terreno|en el terreno)\b/g, " ")
-      .replace(/\b(?:atmospheric|tropical|topographic|terrain) depressions?\b/g, " ")
-      .replace(/\bdepressions? in the (?:ground|terrain)\b/g, " ")
     check(!healthTerms.some(pattern => pattern.test(normalized)))
   } else if (Array.isArray(value)) {
     value.forEach(checkOutputText)

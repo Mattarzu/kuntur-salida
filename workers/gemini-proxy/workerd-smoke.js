@@ -10,9 +10,10 @@ const config = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8")
 const compatibilityDate = config.match(/^compatibility_date\s*=\s*"([\d-]+)"/m)[1]
 const key = crypto.randomUUID()
 const briefing = {
-  decision: "caution", summary: "Se esperan ráfagas en Villa Dolores.", reasons: ["Low visibility"],
-  safeWindow: { start: null, turnaround: null }, hazards: ["Fog"],
-  gearChecklist: ["Jacket"], readAloud: "Agua en la depresión del terreno.", disclaimer
+  decision: "caution", summary: "Se esperan ráfagas en Villa Dolores.",
+  reasons: ["Se prevé una depresión barométrica sobre Córdoba.", "Agua en la depresión del terreno."],
+  safeWindow: { start: null, turnaround: null }, hazards: ["Agua en una depresión poco profunda del terreno."],
+  gearChecklist: ["Jacket"], readAloud: "Se prevén ocho horas de insolación en Villa Dolores.", disclaimer
 }
 const requests = []
 let redirect = false
@@ -45,6 +46,7 @@ async function post(route, body, expected) {
   const scenario = redirect ? "redirect" : blockedText ? "blocked" : "success"
   console.log(compatibilityDate, route, scenario, res.status, "upstream calls", requests.length - count)
   assert.equal(res.status, expected)
+  assert.match(res.headers.get("Content-Type"), /^application\/json/)
   assert.deepEqual(requests.slice(count), [{ host: "generativelanguage.googleapis.com", keyed: true }])
   assert.equal(res.headers.get("Location"), null)
   return res.json()
@@ -61,7 +63,10 @@ try {
     ["chat/completions", { ...chat, stream: true }, clinical],
     ["chat/completions", { ...chat, response_format: { type: "json_object" } }, JSON.stringify({ answer: clinical })],
     ["vision", vision, JSON.stringify({ ...briefing, readAloud: clinical })],
-    ["vision", { ...vision, schema }, JSON.stringify({ sky: clinical })]
+    ["vision", { ...vision, schema }, JSON.stringify({ sky: clinical })],
+    ["vision", vision, JSON.stringify({ ...briefing, readAloud: "Recomiendo kinesiología para la tendinitis." })],
+    ["chat/completions", { ...chat, stream: true }, "I recommend an MRI for the torn ligament."],
+    ["vision", vision, JSON.stringify({ ...briefing, readAloud: briefing.readAloud + " Tratamiento médico." })]
   ]) {
     blockedText = text
     assert.deepEqual(await post(route, body, 502), {

@@ -57,3 +57,25 @@ within four rounds. Record the tested SHA in the local report and draft PR.
   without clinical text. Both valid briefings return 200 unchanged.
 - Miniflare 5.20261217.1 / workerd 1.20261217.1 passed 9/9 with intercepted
   upstream, including all five blocked outputs. No live calls, merge or deploy.
+
+## B fix 3 · QA on 7e7bff1 · Matt · draft PR 3
+
+Merge origin/main normally into B. Keep the same paths and exclusions. Block
+ES/EN clinical recommendations in all output modes with JSON 502 upstream_failure
+before any SSE event. Preserve weather, terrain and sunshine duration verbatim,
+including Villa Dolores, and reject mixed clinical text. Document lexical limits.
+Compare with 34 Worker tests and 59 total after the merge. Run
+`node --test workers/gemini-proxy/proxy.test.js`, `npm test`,
+`node workers/gemini-proxy/workerd-smoke.js` (stub only),
+`sha256sum -c workers/gemini-proxy/SHA256SUMS` and Gitleaks.
+Resolve Medium+ within four rounds. Record the tested SHA in the report and PR.
+
+- Merged 26a8ff4 in 28bc8f2 without conflicts. Baseline tests and 9/9 smoke
+  checks passed with the original Worker.
+- Reproduced each of the two clinical 200s and three weather 502s across
+  twelve modes. Added ES/EN terms and required context for ambiguous words.
+  A further regression caught a terrain phrase with "tiene una depresión".
+- All twelve modes preserve the weather cases and reject clinical and mixed
+  text with JSON 502 before publishing. Worker 202/202, repository 227/227
+  including subtests. Miniflare 5.20261217.1 / workerd 1.20261217.1 passed
+  12/12 with intercepted requests. No live inference or deployment.
