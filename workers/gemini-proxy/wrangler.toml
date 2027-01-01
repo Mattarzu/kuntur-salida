@@ -1,0 +1,8 @@
+name = "kuntur-salida-gemini-proxy"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Planned Pages origins. Replace with confirmed URLs before enabling traffic.
+ALLOWED_ORIGINS = "https://kuntur-salida.pages.dev,https://kuntur-weather-peer.pages.dev"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
