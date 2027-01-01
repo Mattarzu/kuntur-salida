@@ -6,6 +6,11 @@ const form = document.querySelector("form");
 form.onsubmit = async (event) => {
   event.preventDefault();
   const { lat, lon, ele } = form.elements;
+  const point = {
+    lat: lat.valueAsNumber,
+    lon: lon.valueAsNumber,
+    ele: ele.value ? ele.valueAsNumber : null,
+  };
   const run = budget();
   const button = form.querySelector("button");
   button.disabled = true;
@@ -13,20 +18,17 @@ form.onsubmit = async (event) => {
   output.replaceChildren();
   try {
     const graph = await loadNetwork(run, new URL(".", location.href), "kuntur_weather_peer");
-    const data = await forecast(run, graph, {
-      lat: lat.valueAsNumber,
-      lon: lon.valueAsNumber,
-      ele: ele.value ? ele.valueAsNumber : null,
-    });
+    const data = await forecast(run, graph, point);
     renderForecast(output, data);
     status.textContent =
       "Pronóstico de " +
       data.hours[0].time.replace("T", " ") +
       " para " +
-      lat.value +
+      point.lat +
       "°, " +
-      lon.value +
-      "°";
+      point.lon +
+      "°" +
+      (point.ele == null ? " · Altura automática" : " · " + point.ele + " m");
   } catch (error) {
     status.textContent =
       error instanceof TypeError

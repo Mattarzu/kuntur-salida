@@ -13,7 +13,7 @@
         "description": "Combina el terreno y las condiciones de las próximas horas.",
         "parameters": {
           "type": "object",
-          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}},
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}, "ele": {"type": "number"}},
           "required": ["lat", "lon"]
         }
       },
@@ -26,7 +26,7 @@
         "description": "Obtiene las métricas disponibles del sendero elegido.",
         "parameters": {
           "type": "object",
-          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}},
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}, "ele": {"type": "number"}},
           "required": ["lat", "lon"]
         }
       },

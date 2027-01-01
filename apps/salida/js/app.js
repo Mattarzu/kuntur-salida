@@ -1,4 +1,4 @@
-import { loadProfile } from "./trails-adapter.js";
+import { loadProfile, terrain } from "./trails-adapter.js";
 import { presets, draw, drawMap } from "./route.js";
 import { budget, loadNetwork, peerBase, execute, readAction, forecast, renderForecast } from "./runtime.js";
 import { demo, briefing, routerURL } from "./model.js";
@@ -122,7 +122,7 @@ $("read").onclick = () => {
 function resetReport() {
   $("consent").close();
   request?.abort();
-  $("ask").disabled = false;
+  $("ask").removeAttribute("aria-disabled");
   put("status", "");
   $("forecast").replaceChildren();
   $("forecast").removeAttribute("tabindex");
@@ -159,8 +159,8 @@ function choose(r) {
       (r.estimatedHours && r.estimatedHours.low.toFixed(1) + "–" + r.estimatedHours.high.toFixed(1));
     for (const [title, value, unit] of [
       ["Distancia", +r.distanceKm.toFixed(2), "km"],
-      ["Desnivel", "+" + Math.round(r.ascentM), "m"],
-      ["Duración", hours || "—", "h"],
+      ["Desnivel", r.ascentM == null ? "—" : "+" + Math.round(r.ascentM), r.ascentM == null ? "" : "m"],
+      ["Duración", hours || "—", hours ? "h" : ""],
     ]) {
       const group = document.createElement("div"),
         dt = document.createElement("dt"),
@@ -267,7 +267,7 @@ $("remove").onclick = () => {
 
 async function networks() {
   const run = budget();
-  local = await loadNetwork(run, site, "kuntur_salida");
+  local = await loadNetwork(run, site, "kuntur_salida", route);
   const links = await run.json(new URL("links.json", site));
   peer = peerBase(links.networks.kuntur_salida.clima, local.manifest);
 }
@@ -308,8 +308,12 @@ $("clear").onclick = () => {
   resetReport();
   put("status", "Configuración personal borrada.");
 };
+// El botón sigue en el orden de foco durante la consulta. Un botón
+// disabled perdería el foco al cerrar el diálogo y al empezar el fetch.
+$("consent").onclose = () => $("ask").focus();
 $("ask").onclick = async () => {
-  $("ask").disabled = true;
+  if ($("ask").hasAttribute("aria-disabled")) return;
+  $("ask").setAttribute("aria-disabled", "true");
   try {
     await networks();
     if (document.querySelector("dialog[open]")) return;
@@ -330,7 +334,7 @@ $("ask").onclick = async () => {
   } catch (err) {
     error(err);
   } finally {
-    $("ask").disabled = false;
+    $("ask").removeAttribute("aria-disabled");
   }
 };
 $("deny").addEventListener("click", () => put("status", "Permiso denegado. No se contactó al peer."));
@@ -340,27 +344,23 @@ $("allow").onclick = async () => {
   const controller = (request = new AbortController());
   const run = budget(controller.signal);
   const model = router();
-  const { distanceKm, ascentM, descentM, minElevationM, maxElevationM, estimatedHours, preset } = route;
-  $("ask").disabled = true;
+  $("ask").setAttribute("aria-disabled", "true");
   put("status", "Consultando el clima…");
   try {
     const result = await execute(run, local, route, {
-      website_perfil: readAction("website_perfil", "Métricas del recorrido", () =>
-        preset ? {} : { distanceKm, ascentM, descentM, minElevationM, maxElevationM, estimatedHours },
-      ),
-      terreno: ({ website_perfil }) => website_perfil,
+      website_perfil: readAction("website_perfil", "Métricas del recorrido", () => terrain(route)),
+      reader: ({ website_perfil }) => website_perfil,
       clima: readAction("clima", "Serie horaria", async (point) => {
         const graph = await loadNetwork(run, peer, "kuntur_weather_peer");
         return forecast(run, graph, point);
       }),
-      planificar: async (results, instructions) => {
+      front: async ({ reader, clima }, instructions) => {
         if (controller.signal.aborted) return;
-        const data = results.clima;
-        renderForecast($("forecast"), data);
+        renderForecast($("forecast"), clima);
         if (!model) return;
         put("status", "Generando informe…");
-        const b = await briefing(run, model, instructions, results, photo);
-        return { b, zone: data.hours[0].time.slice(0, 10) + " · " + data.timezone };
+        const b = await briefing(run, model, instructions, { terreno: reader, clima }, photo);
+        return { b, zone: clima.hours[0].time.slice(0, 10) + " · " + clima.timezone };
       },
     });
     if (controller.signal.aborted) return;
@@ -374,6 +374,6 @@ $("allow").onclick = async () => {
   } catch (err) {
     if (!controller.signal.aborted) error(err);
   } finally {
-    if (!controller.signal.aborted) $("ask").disabled = false;
+    if (!controller.signal.aborted) $("ask").removeAttribute("aria-disabled");
   }
 };

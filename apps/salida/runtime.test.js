@@ -1,8 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { budget, execute, forecast, hourly, loadNetwork, peerBase, point, validate } from "./js/runtime.js";
-import { briefing, demo, routerURL, validateBriefing } from "./js/model.js";
+import {
+  budget,
+  execute,
+  forecast,
+  hourly,
+  loadNetwork,
+  peerBase,
+  point,
+  readAction,
+  validate,
+} from "./js/runtime.js";
+import { briefing, coveredWindow, demo, routerURL, validateBriefing } from "./js/model.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const json = (path) => JSON.parse(read(path));
@@ -121,4 +131,134 @@ test("section B vision, chat and browser provider use separate payloads", async 
   assert.equal(sent.body.images, undefined);
   for (const decision of ["go", "no-go", "caution"]) validateBriefing({ ...reply, decision });
   assert.throws(() => validateBriefing({ ...reply, safeWindow: { start: "29:00" } }));
+});
+
+test("invalid and incompatible schemas stop both agents before any action", async () => {
+  for (const index of [0, 1]) {
+    for (const change of [
+      (s) => (s.type = "invalid_type"),
+      (s) => (s.properties.ele.type = "invalid_type"),
+      (s) => (s.properties.ele.type = "string"),
+      (s) => (s.properties.other = { type: "invalid_type" }),
+      (s) => (s.properties.lon.minimum = "0"),
+      (s) => (s.required = ["lat", "lon", "lon"]),
+      (s) => (s.additionalProperties = "false"),
+      (s) => (s.anyOf = []),
+      (s) => (s.properties.ele.maximum = 100),
+      (s) => (s.properties.lat.enum = [0]),
+      (s) => {
+        delete s.properties.ele;
+        s.additionalProperties = false;
+      },
+    ]) {
+      const copy = structuredClone(graph);
+      change(copy.tools[index].function.parameters);
+      let reads = 0;
+      const run = budget();
+      run.json = async () => {
+        reads++;
+        return [{ networks: [weather] }, copy, data][reads - 1];
+      };
+      await assert.rejects(async () => {
+        const network = await loadNetwork(run, peer, weather.name);
+        await forecast(run, network, at);
+      }, /esquema/i);
+      assert.equal(reads, 2);
+    }
+  }
+});
+
+test("preflight checks sibling and registered action schemas before dispatch", async () => {
+  const local = json("kuntur_salida.network.json");
+  const entry = manifest.networks[0];
+  local.tools[0].tools.reverse();
+  const network = { nodes: validate(local, entry), front: entry.front_man, limit: local.max_steps };
+  let calls = 0;
+  const actions = {
+    clima: readAction("clima", "Clima", () => calls++),
+    website_perfil: readAction("website_perfil", "Perfil", () => calls++),
+  };
+  actions.website_perfil.schema.properties.lon.minimum = 0;
+  await assert.rejects(execute(budget(), network, at, actions), /esquema/);
+  delete actions.website_perfil.schema.properties.lon.minimum;
+  local.tools[1].function.parameters.properties.ele.minimum = 3000;
+  await assert.rejects(execute(budget(), network, at, actions), /esquema/);
+  assert.equal(calls, 0);
+});
+
+test("the graph resolves aliases, including the front and local action reference", async () => {
+  const copy = structuredClone(graph);
+  const [front, reader, action] = copy.tools;
+  front.name = copy.metadata.front_man = "reporte";
+  front.tools = [(reader.name = "lector")];
+  reader.tools = [(action.name = "medir")];
+  copy.tools.reverse();
+  const run = budget();
+  const responses = [{ networks: [{ ...weather, front_man: "reporte" }] }, copy, data];
+  run.json = async () => responses.shift();
+  const network = await loadNetwork(run, peer, weather.name);
+  assert.equal((await forecast(run, network, at)).peakCape, 23);
+  action.toolbox = "website_unknown";
+  assert.throws(() => validate(copy, { ...weather, front_man: "reporte" }));
+});
+
+test("Open-Meteo distinguishes a missing elevation and a measured zero", async () => {
+  for (const ele of [null, undefined, 0]) {
+    const run = budget();
+    let params;
+    run.json = async (url) => {
+      params = url.searchParams;
+      return data;
+    };
+    await forecast(run, net, { ...at, ele });
+    assert.equal(params.get("elevation"), ele == null ? null : "0");
+  }
+});
+
+function times(start) {
+  return values.map((i) => new Date(Date.parse(start) + i * 3600000).toISOString().slice(0, 16));
+}
+
+test("24 consecutive local hours across midnight, leap days and year boundaries", () => {
+  for (const start of ["2028-02-28T20:00Z", "2027-12-31T20:00Z"]) {
+    const time = times(start);
+    assert.equal(hourly({ ...data, hourly: { ...data.hourly, time } }).length, 24);
+  }
+  for (const invalid of [
+    "2027-99-55T33:99",
+    "2027-02-29T01:00",
+    "2027-01-01T24:00",
+    "2027-01-01T01:60",
+    "2027-01-01T00:00",
+    "2027-01-01T02:00",
+    "2026-12-31T23:00",
+  ]) {
+    const copy = structuredClone(data);
+    copy.hourly.time[1] = invalid;
+    assert.throws(() => hourly(copy));
+  }
+  const impossible = structuredClone(data);
+  impossible.hourly.time = data.hourly.time.map((t) => t.replace("01-01", "02-30"));
+  assert.throws(() => hourly(impossible));
+});
+
+test("a window needs an unambiguous date and coverage by the forecast", () => {
+  const hours = times("2027-01-01T20:00Z").map((time) => ({ time }));
+  const report = {
+    ...demo,
+    summary: "Salida del 2027-01-01.",
+    safeWindow: { start: "20:00", turnaround: "22:30" },
+  };
+  assert.deepEqual(coveredWindow(report, hours), report.safeWindow);
+  for (const change of [
+    { summary: "Sin fecha." },
+    { summary: "2027-01-01 o 2027-01-02" },
+    { summary: "2027-01-02" },
+    { decision: "no-go" },
+    { safeWindow: { start: "03:00", turnaround: "04:00" } },
+    { safeWindow: { start: "22:00", turnaround: "01:00" } },
+    { safeWindow: { start: "19:59", turnaround: "21:00" } },
+  ])
+    assert.deepEqual(coveredWindow({ ...report, ...change }, hours), { start: null, turnaround: null });
+  assert.equal(coveredWindow(report, hours.slice(0, 3)).start, null);
 });

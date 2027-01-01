@@ -1,17 +1,9 @@
 // Runtime de solo lectura. Las dos publicaciones sirven una copia local idéntica.
 // El grafo elige dependencias, nunca código, destinos de red ni credenciales.
 const weather = "kuntur_weather_peer";
-const graphs = {
-  kuntur_salida: {
-    front: "planificar",
-    action: "website_perfil",
-    agents: { planificar: ["terreno", "clima"], terreno: ["website_perfil"] },
-  },
-  kuntur_weather_peer: {
-    front: "pronostico",
-    action: "website_open_meteo",
-    agents: { pronostico: ["observador"], observador: ["website_open_meteo"] },
-  },
+const capabilities = {
+  kuntur_salida: "website_perfil",
+  kuntur_weather_peer: "website_open_meteo",
 };
 
 function check(ok, message = "Red de agentes inválida.") {
@@ -54,70 +46,129 @@ export function budget(signal) {
   };
 }
 
-export function validate(network, entry) {
+// Subconjunto cerrado de JSON Schema para puntos geográficos. No ignorar
+// restricciones desconocidas: un argumento podría violarlas sin advertencia.
+function validatePointSchema(schema, args) {
+  const valid = (ok) => check(ok, "Esquema de punto inválido o incompatible.");
+  const record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  function keywords(node, allowed) {
+    valid(
+      record(node) &&
+        Object.keys(node).every(
+          (key) =>
+            allowed.includes(key) ||
+            (["description", "title"].includes(key) && typeof node[key] === "string"),
+        ),
+    );
+  }
+  keywords(schema, ["type", "properties", "required", "additionalProperties"]);
+  const { properties, required, additionalProperties } = schema;
+  valid(schema.type === "object" && record(properties));
+  valid(additionalProperties === undefined || typeof additionalProperties === "boolean");
+  valid(
+    Array.isArray(required) &&
+      required.length === 2 &&
+      ["lat", "lon"].every((key) => required.includes(key) && Object.hasOwn(properties, key)),
+  );
+  for (const [name, rule] of Object.entries(properties)) {
+    valid(["lat", "lon", "ele"].includes(name));
+    keywords(rule, ["type", "minimum", "maximum", "enum"]);
+    valid(rule.type === "number");
+    for (const bound of ["minimum", "maximum"]) {
+      if (Object.hasOwn(rule, bound)) valid(Number.isFinite(rule[bound]));
+    }
+    const { minimum = -Infinity, maximum = Infinity, enum: choices } = rule;
+    valid(minimum <= maximum);
+    if (choices !== undefined) {
+      valid(
+        Array.isArray(choices) &&
+          choices.length &&
+          choices.every(Number.isFinite) &&
+          new Set(choices).size === choices.length,
+      );
+    }
+    if (args && Object.hasOwn(args, name)) {
+      const value = args[name];
+      check(
+        Number.isFinite(value) &&
+          value >= minimum &&
+          value <= maximum &&
+          (!choices || choices.includes(value)),
+        "El punto no cumple el esquema de la red.",
+      );
+    }
+  }
+  if (args && additionalProperties === false) {
+    check(
+      Object.keys(args).every((key) => Object.hasOwn(properties, key)),
+      "El punto no cumple el esquema de la red.",
+    );
+  }
+}
+
+export function validate(network, entry, input) {
   const { name, front_man } = entry;
-  const graph = graphs[name];
+  const args = input == null ? undefined : point(input);
+  const action = capabilities[name];
+  const linked = name === "kuntur_salida";
+  const label = (v) => typeof v === "string" && v.trim();
   check(
-    Object.hasOwn(graphs, name) &&
-      network.metadata?.name === name &&
+    Object.hasOwn(capabilities, name) &&
+      network?.metadata?.name === name &&
       network.metadata.front_man === front_man &&
-      front_man === graph.front &&
-      network.metadata.description &&
+      label(network.metadata.description) &&
       Array.isArray(network.tools) &&
-      network.tools.length === 3,
+      network.tools.length === 3 &&
+      network.tools.every((node) => label(node?.name) && (!linked || node.name !== "clima")),
   );
   check(Object.keys(network).every((k) => ["metadata", "tools", "max_steps", "link_slots"].includes(k)));
-  const expected = graph.agents;
+  check(
+    linked
+      ? network.link_slots?.clima && Object.keys(network.link_slots).length === 1
+      : !network.link_slots || !Object.keys(network.link_slots).length,
+  );
   const nodes = new Map(network.tools.map((node) => [node.name, node]));
   check(nodes.size === network.tools.length);
   const visiting = new Set();
-  function visit(id) {
+  function visit(id, depth) {
     check(!visiting.has(id), "Ciclo en la red de agentes.");
     const node = nodes.get(id);
     check(node);
-    if (node.toolbox) {
-      check(id === graph.action && node.toolbox === id && Object.keys(node).length === 2);
+    if (depth === 2) {
+      check(node.toolbox === action && Object.keys(node).length === 2);
       return;
     }
-    const schema = node.function?.parameters;
     check(
-      Object.hasOwn(expected, id) &&
-        typeof node.instructions === "string" &&
-        node.instructions.trim() &&
-        typeof node.function?.description === "string" &&
-        schema?.type === "object" &&
-        Array.isArray(schema.required) &&
-        ["lat", "lon"].every(
-          (k) => schema.properties?.[k]?.type === "number" && schema.required?.includes(k),
-        ) &&
+      label(node.instructions) &&
+        label(node.function?.description) &&
         Object.keys(node).every((k) => ["name", "function", "instructions", "tools"].includes(k)) &&
         Array.isArray(node.tools),
     );
-    check(node.tools.length === expected[id].length && schema.required.length === 2);
+    validatePointSchema(node.function.parameters, args);
+    // Frente → agente interno → acción registrada. Sólo el frente local
+    // tiene además el enlace autorizado al peer. Los nombres son del grafo.
+    const refs = node.tools.filter((ref) => !linked || ref !== "clima");
+    check(refs.length === 1 && node.tools.length === (linked && depth === 0 ? 2 : 1));
     visiting.add(id);
-    for (const ref of node.tools) {
-      if (ref === "clima" && name === "kuntur_salida") continue;
-      visit(ref);
-    }
+    visit(refs[0], depth + 1);
     visiting.delete(id);
-    check(JSON.stringify(node.tools) === JSON.stringify(expected[id]));
   }
-  visit(front_man);
+  visit(front_man, 0);
   check(
-    Number.isInteger(network.max_steps) && network.max_steps >= 3 && network.max_steps <= 10,
+    Number.isInteger(network.max_steps) && network.max_steps >= (linked ? 4 : 3) && network.max_steps <= 10,
     "Presupuesto de la red inválido.",
   );
   return nodes;
 }
 
-export async function loadNetwork(run, base, name) {
+export async function loadNetwork(run, base, name, input) {
   const manifest = await run.json(new URL("agent-manifest.json", base));
   const entries = manifest.networks?.filter((e) => e.name === name);
   check(entries?.length === 1 && typeof entries[0].hocon === "string", "No se publicó la red solicitada.");
   const url = new URL(entries[0].hocon, base);
   check(url.origin === base.origin && !url.username && !url.password, "Origen de la red denegado.");
   const network = await run.json(url);
-  const nodes = validate(network, entries[0]);
+  const nodes = validate(network, entries[0], input);
   return { nodes, manifest, front: entries[0].front_man, limit: network.max_steps };
 }
 
@@ -151,19 +202,38 @@ export function point({ lat, lon, ele }) {
 
 export async function execute(run, graph, input, handlers) {
   const args = point(input);
+  check(graph.limit >= graph.nodes.size, "Presupuesto de agentes agotado.");
+  // Verificar todos los contratos antes de la primera acción, incluso si
+  // el enlace figura antes que el agente interno en la lista de herramientas.
+  const actions = new Map();
+  for (const node of graph.nodes.values()) {
+    if (node.toolbox) actions.set(node.name, node.toolbox);
+    else {
+      validatePointSchema(node.function.parameters, args);
+      if (node.tools.includes("clima") && !graph.nodes.has("clima")) actions.set("clima", "clima");
+    }
+  }
+  for (const name of actions.values()) {
+    const action = handlers[name];
+    check(
+      action?.effect === "read" && action.name === name && typeof action.handler === "function",
+      "Acción no registrada.",
+    );
+    validatePointSchema(action.schema, args);
+  }
   let left = graph.limit;
   async function invoke(id) {
     run.step();
     check(--left >= 0, "Presupuesto de agentes agotado.");
-    const agent = graph.nodes.get(id);
-    if (agent?.toolbox || id === "clima") {
-      const action = handlers[id];
-      check(action?.effect === "read" && action.name === id, "Acción no registrada.");
-      return action.handler(point(args));
-    }
+    if (actions.has(id)) return handlers[actions.get(id)].handler({ ...args });
+    const node = graph.nodes.get(id);
     const results = {};
-    for (const ref of agent.tools) results[ref] = await invoke(ref);
-    return handlers[id](results, agent.instructions);
+    for (const ref of node.tools) {
+      const key = actions.get(ref) ?? "reader";
+      results[key] = await invoke(ref);
+    }
+    const handler = id === graph.front ? handlers.front : handlers.reader;
+    return handler(results, node.instructions);
   }
   return invoke(graph.front);
 }
@@ -187,17 +257,32 @@ export function readAction(name, purpose, handler) {
 }
 
 export function hourly(data) {
-  const { hourly: h, timezone, elevation } = data;
+  const { hourly: h, timezone, elevation } = data ?? {};
+  const series = ["time", "cape", "wind_gusts_10m", "precipitation", "temperature_2m"];
   check(
     typeof timezone === "string" &&
+      timezone.trim() &&
       Number.isFinite(elevation) &&
-      Array.isArray(h?.time) &&
-      h.time.length === 24,
+      series.every((key) => Array.isArray(h?.[key]) && h[key].length === 24),
     "Pronóstico incompleto.",
   );
-  return h.time.map((time, i) => {
-    const nums = [h.cape?.[i], h.wind_gusts_10m?.[i], h.precipitation?.[i], h.temperature_2m?.[i]];
-    check(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(time) && nums.every(Number.isFinite), "Faltan datos horarios.");
+  let previous;
+  return Array.from(h.time, (time, i) => {
+    const nums = [h.cape[i], h.wind_gusts_10m[i], h.precipitation[i], h.temperature_2m[i]];
+    check(
+      typeof time === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(time) && nums.every(Number.isFinite),
+      "Datos horarios inválidos.",
+    );
+    // Open-Meteo entrega horas civiles sin offset. Comparar el calendario
+    // sin que intervenga el huso horario del dispositivo.
+    const stamp = Date.parse(time + "Z");
+    check(
+      Number.isFinite(stamp) &&
+        new Date(stamp).toISOString().startsWith(time) &&
+        (!i || stamp - previous === 3600000),
+      "Serie horaria inválida o discontinua.",
+    );
+    previous = stamp;
     const [capeJkg, gustKmh, rainMm, tempC] = nums;
     return { time, capeJkg, gustKmh, rainMm, tempC };
   });
@@ -217,12 +302,12 @@ export async function forecast(run, graph, input) {
       if (ele != null) url.searchParams.set("elevation", ele);
       return run.json(url);
     }),
-    observador: ({ website_open_meteo: data }) => ({
+    reader: ({ website_open_meteo: data }) => ({
       hours: hourly(data),
       timezone: data.timezone,
       elevation: data.elevation,
     }),
-    pronostico: ({ observador: data }) => {
+    front: ({ reader: data }) => {
       const values = (key) => data.hours.map((h) => h[key]);
       const max = (key) => Math.max(...values(key));
       return {

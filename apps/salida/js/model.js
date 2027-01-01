@@ -10,6 +10,27 @@ export const demo = {
   disclaimer,
 };
 
+// Contrato B para chat estructurado. Visión lo aplica por defecto en el Worker.
+const prose = { type: "string" };
+const items = { type: "array", items: prose };
+const clock = { type: ["string", "null"], description: "HH:MM local o null" };
+const closed = (properties) => ({
+  type: "object",
+  properties,
+  required: Object.keys(properties),
+  additionalProperties: false,
+});
+const schema = closed({
+  decision: { type: "string", enum: ["go", "caution", "no-go"] },
+  summary: prose,
+  reasons: items,
+  safeWindow: closed({ start: clock, turnaround: clock }),
+  hazards: items,
+  gearChecklist: items,
+  readAloud: prose,
+  disclaimer: { type: "string", enum: [disclaimer] },
+});
+
 export function validateBriefing(b) {
   const text = (v) => typeof v === "string" && v.trim() && v.length <= 1800;
   const list = (v) => Array.isArray(v) && v.length <= 30 && v.every(text);
@@ -31,6 +52,30 @@ export function validateBriefing(b) {
   return b;
 }
 
+// El contrato B sólo incluye HH:MM. Nunca trasladar una hora al día
+// siguiente para que encaje en el pronóstico.
+export function coveredWindow(report, hours) {
+  const { start, turnaround } = report.safeWindow;
+  const first = hours?.[0]?.time;
+  const last = hours?.at(-1)?.time;
+  const dates = report.summary.match(/\b\d{4}-\d{2}-\d{2}\b/g);
+  if (
+    report.decision !== "no-go" &&
+    first &&
+    last &&
+    start &&
+    turnaround &&
+    start < turnaround &&
+    dates?.length &&
+    dates.every((date) => date === first.slice(0, 10)) &&
+    first <= dates[0] + "T" + start &&
+    dates[0] + "T" + turnaround <= last
+  ) {
+    return report.safeWindow;
+  }
+  return { start: null, turnaround: null };
+}
+
 export function routerURL(value, peer) {
   const url = new URL(value);
   if (
@@ -50,7 +95,7 @@ export function routerURL(value, peer) {
 export async function briefing(run, router, instructions, results, photo) {
   const prompt = [
     instructions,
-    "Usá solo los datos meteorológicos, el terreno y el equipo. Indicá horas locales del primer día con fecha en el resumen. No asumas que el perfil es completo.",
+    "Usá solo los datos meteorológicos, el terreno y el equipo. Incluí en summary únicamente la fecha local de la primera muestra en formato AAAA-MM-DD. Limitá safeWindow a ese día y al intervalo observado. Si no hay ventana verificable usá null en ambas horas. No asumas que el perfil es completo.",
     "Devolvé solo JSON con estos tipos: decision (go, caution o no-go), summary y readAloud (texto), reasons, hazards y gearChecklist (listas de texto), safeWindow con start y turnaround (HH:MM o null), disclaimer con el valor literal " +
       disclaimer,
     JSON.stringify(results),
@@ -68,7 +113,9 @@ export async function briefing(run, router, instructions, results, photo) {
     const body = {
       model: router.model,
       messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
+      response_format: router.credential
+        ? { type: "json_object" }
+        : { type: "json_schema", json_schema: { name: "briefing", strict: true, schema } },
     };
     const response = await run.json(router.base + "/chat/completions", {
       method: "POST",
@@ -81,5 +128,6 @@ export async function briefing(run, router, instructions, results, photo) {
       throw new Error("El modelo no devolvió un informe JSON.");
     }
   }
-  return validateBriefing(data);
+  const result = validateBriefing(data);
+  return { ...result, safeWindow: coveredWindow(result, results.clima?.hours) };
 }

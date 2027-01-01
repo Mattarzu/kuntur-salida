@@ -27,9 +27,25 @@ export const presets = [
   return { name, lat, lon, ele, distanceKm, ascentM, hours, samples, preset: true };
 });
 
+// Índices sobre la serie original para conservar el eje aun con huecos.
+export function runs(points, elevations = false) {
+  const spans = [];
+  points.forEach((p, i) => {
+    if (elevations && !Number.isFinite(p.ele)) return;
+    if (spans.at(-1)?.[1] === i - 1 && points[i - 1].section === p.section) spans.at(-1)[1] = i;
+    else spans.push([i, i]);
+  });
+  return spans;
+}
+
 export function draw(plot, route) {
   const points = route.samples || route.points;
-  if (!points || !points.every((p) => Number.isFinite(p.ele))) {
+  if (points?.length === 1) {
+    plot.textContent = "Hacen falta al menos dos puntos para el perfil. Consultá el inicio en el mapa.";
+    return;
+  }
+  const measured = points?.filter((p) => Number.isFinite(p.ele));
+  if (!measured?.length) {
     plot.textContent = "Sin elevaciones. Consultá el mapa o cargá un GPX con alturas.";
     return;
   }
@@ -39,21 +55,29 @@ export function draw(plot, route) {
     top = unit * 2.3,
     right = w - 1.5 * unit;
   const bottom = (document.documentElement.classList.contains("large") ? 15 : 11.75) * unit;
-  const peak = points.reduce((a, b) => (a.ele > b.ele ? a : b));
-  const low = points.reduce((a, b) => Math.min(a, b.ele), peak.ele);
+  const peak = measured.reduce((a, b) => (a.ele > b.ele ? a : b));
+  const low = measured.reduce((a, b) => Math.min(a, b.ele), peak.ele);
   const span = Math.max(1, peak.ele - low);
   const x = (p, i) =>
     left + (right - left) * (route.distanceKm ? p.distKm / route.distanceKm : i / (points.length - 1));
   const y = (p) => top + ((peak.ele - p.ele) / span) * (bottom - top) * 0.93;
   const peakX = x(peak, points.indexOf(peak));
   const stride = Math.ceil(points.length / 2000);
-  const line = points
-    .map((p, i) =>
-      i % stride && p !== peak && i !== points.length - 1
-        ? ""
-        : (i ? "L" : "M") + x(p, i).toFixed(1) + " " + y(p).toFixed(1),
-    )
-    .join("");
+  const lines = [],
+    areas = [];
+  for (const [first, last] of runs(points, true)) {
+    let line = "";
+    for (let i = first; i <= last; i++) {
+      const p = points[i];
+      if (i !== first && i !== last && i % stride && p !== peak) continue;
+      line += (i === first ? "M" : "L") + x(p, i).toFixed(1) + " " + y(p).toFixed(1);
+    }
+    // Una muestra aislada se dibuja como punto, sin interpolar la altura.
+    lines.push(first === last ? line + "h0" : line);
+    if (first !== last) {
+      areas.push(line + "L" + x(points[last], last) + " " + bottom + "H" + x(points[first], first) + "Z");
+    }
+  }
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("role", "img");
   svg.setAttribute(
@@ -63,7 +87,8 @@ export function draw(plot, route) {
       " a " +
       peak.ele +
       " metros. Eje horizontal en " +
-      (route.distanceKm ? "kilómetros" : "puntos"),
+      (route.distanceKm ? (route.distanceKm < 1 ? "metros" : "kilómetros") : "puntos") +
+      (lines.length > 1 ? ". " + lines.length + " tramos separados." : "."),
   );
   function shape(tag, attrs, text) {
     const el = document.createElementNS(svg.namespaceURI, tag);
@@ -72,9 +97,11 @@ export function draw(plot, route) {
     svg.append(el);
   }
   shape("path", {
-    d: line + "L" + right + " " + bottom + "H" + left + "Z",
+    d: areas.join(""),
     fill: "var(--yellow)",
     "fill-opacity": ".55",
+    stroke: lines.length > 1 ? "var(--paper)" : "none",
+    "stroke-width": 5,
   });
   const steps = w < 430 ? 2 : 4;
   for (let i = 0; i <= steps; i++) {
@@ -90,16 +117,25 @@ export function draw(plot, route) {
       Math.round(peak.ele - (span * i) / steps / 0.93) + " m",
     );
     const label = route.distanceKm
-      ? +((route.distanceKm * i) / steps).toFixed(1) + " km"
+      ? route.distanceKm < 1
+        ? Math.round((route.distanceKm * 1000 * i) / steps) + " m"
+        : +((route.distanceKm * i) / steps).toFixed(1) + " km"
       : "#" + Math.round(1 + ((points.length - 1) * i) / steps);
     shape("text", { x: cx, y: bottom + unit * 1.35, "text-anchor": "middle" }, label);
   }
-  shape("path", { d: line, fill: "none", stroke: "currentColor", "stroke-width": 2.4 });
   shape("path", {
-    d: "M" + peakX + " " + top + "V" + bottom,
+    d: lines.join(""),
+    fill: "none",
+    "stroke-linecap": "round",
     stroke: "currentColor",
-    "stroke-dasharray": "4 4",
+    "stroke-width": 2.4,
   });
+  if (lines.length === 1)
+    shape("path", {
+      d: "M" + peakX + " " + top + "V" + bottom,
+      stroke: "currentColor",
+      "stroke-dasharray": "4 4",
+    });
   shape("circle", {
     cx: peakX,
     cy: top,
@@ -163,10 +199,13 @@ export async function drawMap(container, status, route) {
       })
       .addTo(map);
     if (route.points) {
-      const track = L.polyline(
-        route.points.map((p) => [p.lat, p.lon]),
-        { color: "#a32800" },
-      ).addTo(map);
+      const sections = runs(route.points).map(([first, last]) =>
+        route.points.slice(first, last + 1).map((p) => [p.lat, p.lon]),
+      );
+      const track = L.polyline(sections, { color: "#a32800" }).addTo(map);
+      for (const section of sections) {
+        if (section.length === 1) L.circleMarker(section[0], { color: "#a32800", radius: 4 }).addTo(map);
+      }
       map.fitBounds(track.getBounds(), { padding: [18, 18], maxZoom: 16 });
     } else map.setView([route.lat, route.lon], 12);
     L.circleMarker([route.lat, route.lon], { color: "black", fillColor: "#ffcc15", fillOpacity: 1 }).addTo(

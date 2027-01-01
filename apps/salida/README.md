@@ -15,6 +15,27 @@ solo el punto o los datos del GPX. El informe de demo sigue siendo ficticio aunq
 actualicen las observaciones. La descarga de texto guarda el estado del equipo y la
 advertencia para leerlos sin conexión. La impresión permite guardar un PDF.
 
+## Regresión con A y B
+
+Con Chromium y `playwright-core` disponible para Node, ejecutá desde la raíz
+`node apps/salida/browser-check.cjs`. Podés indicar la ruta del navegador con
+`CHROMIUM`. Si los PR de A y B siguen separados, prepará una copia temporal desde
+la rama de C, con las referencias de Git actualizadas y los cambios confirmados.
+
+```sh
+check_dir=$(mktemp -d)
+git archive HEAD apps package.json | tar -xC "$check_dir"
+git archive origin/feat/trails-gpx packages/trails fixtures/gpx | tar -xC "$check_dir"
+git archive origin/feat/gemini-proxy workers/gemini-proxy | tar -xC "$check_dir"
+(cd "$check_dir" && NODE_PATH="$OLDPWD/node_modules" node apps/salida/browser-check.cjs)
+```
+
+El navegador carga el parser real, prueba también la vista previa sin el paquete y
+ejecuta las rutas HTTP de chat y visión con el Worker de B en Node. Las respuestas
+de Open-Meteo y Gemini son locales y controladas. No requiere credenciales.
+La prueba también cubre el consentimiento, la edición del formulario durante
+una consulta y los errores visibles de esquema y de fechas.
+
 ## Dos orígenes y configuración
 
 - Las direcciones previstas son **ejemplos**. Reemplazá `https://kuntur-salida.pages.dev`
@@ -43,6 +64,10 @@ advertencia para leerlos sin conexión. La impresión permite guardar un PDF.
   `window.KUNTUR_CONFIG.trailsUrl` a su ruta en el mismo origen. Sin ellos queda la
   previsualización de puntos y elevaciones, sin calcular tiempos ni desnivel.
   Los errores del parser instalado no activan el modo de vista previa.
+  El adaptador usa las grabaciones de `parseGpx` para distinguir un cero medido
+  de una altura ausente y recuperar los cortes en los puntos de `buildProfile`.
+  Con alturas parciales solo se muestran los valores medidos, sin desnivel total
+  ni duración. La consulta usa el primer punto y omite `elevation` si falta su altura.
 
 ## Ejecución en el navegador
 
@@ -55,7 +80,18 @@ para servir cada raíz por separado. La API `loadNetwork` selecciona por nombre 
 planificar combina terreno → website_perfil con la red del clima. La síntesis con
 modelo está en Salida. El peer siempre es determinístico. El adaptador admite estos
 grafos y sus esquemas numéricos, sin MCP, streaming, escrituras ni ejecución de código
-remoto. No es un motor universal de Neuro SAN.
+remoto. Los nombres de agentes y las referencias internas se resuelven desde el
+grafo. Las capacidades locales se seleccionan por `toolbox`. Se exige un objeto
+con `lat` y `lon` numéricos obligatorios y `ele` opcional. Se validan también
+`minimum`, `maximum`, `enum` y `additionalProperties` booleano. Otros operadores
+se rechazan antes de ejecutar acciones.
+
+La serie debe tener 24 horas locales consecutivas. Si se repite o se salta
+una hora local, el pronóstico se rechaza porque las muestras no traen el
+desplazamiento horario individual. El contrato B solo expresa horas en
+`safeWindow`. Para mostrar una ventana, el resumen debe identificar la fecha
+de la primera muestra como AAAA-MM-DD y las dos horas deben caer dentro del
+intervalo de datos de ese día. En caso de duda la tarjeta indica “Sin definir”.
 
 Se autoriza un solo salto, con consentimiento por consulta. Las operaciones son
 secuenciales, con límites por grafo y máximos de 10 invocaciones, 10 solicitudes
