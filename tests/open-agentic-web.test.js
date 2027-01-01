@@ -36,11 +36,14 @@ function manifest(data) {
 
 function localNetworkPath(path, hocon) {
   // The synthetic base resolves paths only. No deployment origin is mapped to this checkout.
-  const base = new URL('https://site.invalid/' + path.split(sep).join('/'));
+  const base = new URL('https://site.invalid/' + path.split(sep).map(encodeURIComponent).join('/'));
   const target = new URL(hocon, base);
   assert.ok(['http:', 'https:'].includes(target.protocol), 'Expected a web network location');
   if (target.origin !== base.origin || URL.canParse(hocon) || hocon.startsWith('//')) return null;
-  return target.pathname.slice(1).split('/').join(sep);
+  // Compare against readdirSync names without turning encoded separators into directories.
+  const parts = target.pathname.slice(1).split('/').map(decodeURIComponent);
+  assert.ok(parts.every(part => !/[/\\]/.test(part)), 'Encoded separator in network path');
+  return parts.join(sep);
 }
 
 function webUrl(target) {
@@ -152,6 +155,17 @@ test('Only local hocon references resolve to files beside the manifest or under 
   assert.equal(localNetworkPath(path, '/ridge.network.json'), 'ridge.network.json');
   assert.equal(localNetworkPath(path, 'https://elsewhere.invalid/ridge.network.json'), null);
   assert.equal(localNetworkPath(path, '//elsewhere.invalid/ridge.network.json'), null);
+});
+
+test('Unicode hocon paths match local filenames only for local references', () => {
+  const path = join('Área', 'agent-manifest.json');
+  const file = join('Área', 'Cañada.network.json');
+  assert.equal(localNetworkPath(path, './Cañada.network.json'), file);
+  assert.equal(localNetworkPath(path, './Ca%C3%B1ada.network.json'), file);
+  assert.equal(localNetworkPath(path, '/Área/Cañada.network.json'), file);
+  assert.throws(() => localNetworkPath(path, './dir%2FCañada.network.json'), /separator/);
+  assert.equal(localNetworkPath(path, 'https://site.invalid/Área/Cañada.network.json'), null);
+  assert.equal(localNetworkPath(path, '//site.invalid/Área/Ca%C3%B1ada.network.json'), null);
 });
 
 function readJson(path) {

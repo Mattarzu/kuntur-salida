@@ -21,7 +21,9 @@ function strings(list) {
 }
 
 function timestamp(value) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return false;
+  // Date.parse can ignore a NUL and everything after it.
+  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
+  if (typeof value !== 'string' || !iso.test(value)) return false;
   // Check the written day before applying the offset. Date.parse rolls February 30 into March.
   const day = value.slice(0, 10);
   return Number.isFinite(Date.parse(value)) && new Date(day).toISOString().startsWith(day);
@@ -70,6 +72,15 @@ test('Contract A requires a real calendar day in the given time zone', () => {
   profile({ ...p, startTime: '2000-02-29T00:15:00+02:00' });
   for (const day of ['2027-02-30', '2027-02-29', '2027-04-31', '2100-02-29']) {
     assert.throws(() => profile({ ...p, startTime: day + 'T08:00:00Z' }), /Invalid startTime/);
+  }
+});
+
+test('Contract A validates the entire startTime including any suffix', () => {
+  const p = example('A');
+  profile({ ...p, startTime: '2027-01-01T00:00:00.123Z' });
+  for (const suffix of ['\u0000x', '\u0000', '\n', ' extra']) {
+    const startTime = '2027-01-01T00:00:00Z' + suffix;
+    assert.throws(() => profile({ ...p, startTime }), /Invalid startTime/);
   }
 });
 

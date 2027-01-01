@@ -23,17 +23,21 @@ const prohibitedWords = new Set([
   'diagnostico', 'diagnosticos', 'diagnostica', 'diagnosticas', 'diagnosis', 'diagnoses',
   'medication', 'medications', 'medicamento', 'medicamentos', 'tratamiento', 'tratamientos',
   'treatment', 'treatments', 'clinical', 'clinico', 'clinica', 'medical', 'medico', 'medica',
-  'salud', 'health',
+  'salud', 'health', 'healthcheck', 'healthchecks',
 ]);
 
 function prohibited(text) {
   const folded = text.normalize('NFD').replace(/\p{M}/gu, '')
-    // Exempt only the route, callable name or check, never the surrounding text.
+    // Allow standalone check labels, never a substring of prose such as "mental health check".
+    .replace(/^[ \t]*(?:(?:proxy|server|worker|api) )?health[ -]?checks?[ \t]*$/gim, ' ')
     .replace(/(^|[\s"'`(=]|https?:\/\/[^/\s]+)(?:\/api\/v1)?\/health(?=$|[\s"'`?#),;]|\.(?:\s|$))/g, '$1 ')
-    .replace(/\bhealth(?=\s*\(\s*\)|\s*:\s*\([^()\n]*\)\s*=>)/g, ' ')
-    .replace(/\bhealth[ -]?checks?\b/gi, ' ')
-    .replace(/([a-z])([A-Z])/g, '$1 $2');
-  return folded.toLowerCase().split(/[^a-z]+/).some(word => prohibitedWords.has(word));
+    .replace(/\bhealth(?=\s*\(\s*\)|\s*:\s*\([^()\n]*\)\s*=>)/g, ' ');
+  for (const word of folded.match(/[a-z]+/gi) ?? []) {
+    if (prohibitedWords.has(word.toLowerCase())) return true;
+    const parts = word.split(/(?<=[a-z])(?=[A-Z])/);
+    if (parts.some(part => prohibitedWords.has(part.toLowerCase()))) return true;
+  }
+  return false;
 }
 
 test('Repository guards detect representative inputs without credential fixtures', () => {
@@ -49,15 +53,24 @@ test('Repository guards detect representative inputs without credential fixtures
   assert.ok(!prohibited('Accessible trail guide, altitude and wind speed'));
 });
 
+test('Terminology checks cover whole words before splitting camelCase identifiers', () => {
+  for (const source of ['DiAgNóStIcO', 'DoSis', 'Do\u0301SiS', 'trailDiagnosis', 'dosisTotal']) {
+    assert.equal(prohibited(source), true, source);
+  }
+});
+
 test('Technical health checks do not hide clinical wording', () => {
   for (const source of [
     'GET /api/v1/health', 'request("/health", signal)', 'router.health()', '`health()`',
     'health: ({ signal } = {}) => request("/health", undefined, signal)',
-    'Health check', 'health-checks', 'healthCheck', 'GET https://proxy.example/api/v1/health.',
+    'Health check', 'health-checks', 'healthCheck', 'Proxy health check',
+    'GET https://proxy.example/api/v1/health.',
   ]) assert.equal(prohibited(source), false, source);
   for (const source of [
     'health', 'mental health', 'healthAdvice', 'health: "poor"', 'patient/health', '/health-care',
     'GET /api/v1/healthAdvice', 'health() and health data', 'health check: diagnóstico',
+    'mental health check', 'Mental HEALTH-CHECKS', 'mental healthCheck', 'patient health check',
+    'mental healthcheck', 'mentalHealthCheck', 'Proxy health check\nDoSis',
     '/health and medical treatment', 'https://medical.example/health', 'salud',
   ]) assert.equal(prohibited(source), true, source);
 });

@@ -91,17 +91,19 @@ sh scripts/setup-hooks.sh
 npm test
 ```
 
-Once both site directories contain their entry pages, run these commands from the repository
-root in separate terminals with Python 3. Each server listens only on the local machine.
+Once the site entry pages are present, serve the **repository root** with Python 3.
+Salida imports the GPX module from `/packages/trails/index.js`. Serving only `apps/salida/`
+makes that request return 404.
 
 ```sh
-python3 -m http.server 8000 --bind 127.0.0.1 --directory apps/salida
-python3 -m http.server 8001 --bind 127.0.0.1 --directory apps/weather-peer
+python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open [Salida](http://127.0.0.1:8000/) and the [weather peer](http://127.0.0.1:8001/).
-These commands preview static files. Cross-origin loading needs matching peer URLs and CORS
-headers, and live briefings need a configured proxy.
+Open [Salida](http://127.0.0.1:8080/apps/salida/) and the
+[weather peer](http://127.0.0.1:8080/apps/weather-peer/) for a static preview.
+To test different origins, serve the peer separately in a second terminal with
+`python3 -m http.server 8001 --bind 127.0.0.1 --directory apps/weather-peer`
+and configure matching peer URLs and CORS headers. Live briefings need a configured proxy.
 
 ## Tests
 
