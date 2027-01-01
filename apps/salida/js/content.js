@@ -42,6 +42,8 @@ export function hasHealthContent(value) {
     .replace(/[\s\p{Pd}_]+/gu, " ")
     .replace(/\bvilla dolores\b/g, " ")
     .replace(/\b(?:alimentos?|comida|frutas?|frutos) deshidratad[oa]s?\b/g, " ")
-    .replace(/\bdehydrated (?:food|foods|meals?|fruit)\b/g, " ");
+    .replace(/\bdehydrated (?:food|foods|meals?|fruit)\b/g, " ")
+    .replace(/\btorn (?:straps?|seams?|fabric|clothing|clothes|gear|laces|soles?)\b/g, " ")
+    .replace(/\b(?:correas?|costuras?|cordones|tela) (?:rot[oa]s?|desgarrad[oa]s?)\b/g, " ");
   return healthTerms.some((pattern) => pattern.test(normalized));
 }
