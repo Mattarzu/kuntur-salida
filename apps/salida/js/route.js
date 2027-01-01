@@ -119,7 +119,7 @@ export function draw(plot, route) {
     const label = route.distanceKm
       ? route.distanceKm < 1
         ? Math.round((route.distanceKm * 1000 * i) / steps) + " m"
-        : +((route.distanceKm * i) / steps).toFixed(1) + " km"
+        : ((route.distanceKm * i) / steps).toFixed(1).replace(".", ",") + " km"
       : "#" + Math.round(1 + ((points.length - 1) * i) / steps);
     shape("text", { x: cx, y: bottom + unit * 1.35, "text-anchor": "middle" }, label);
   }

@@ -66,7 +66,7 @@ async function check(page) {
       const response = await worker.fetch(
         new Request(req.url(), {
           method: req.method(),
-          headers: req.headers(),
+          headers: { ...req.headers(), "cf-connecting-ip": "check-" + endpoints.length },
           body: req.postData(),
         }),
         { ALLOWED_ORIGINS: site, GEMINI_API_KEY: crypto.randomUUID() },

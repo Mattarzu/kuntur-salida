@@ -144,3 +144,7 @@ th:first-child {
 #status:empty {
   display: none;
 }
+
+.nowrap { white-space: nowrap; }
+header .wrap { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+header .back { margin-left: auto; color: var(--yellow, #ffd800); font-weight: 700; }

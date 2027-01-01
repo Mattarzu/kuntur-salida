@@ -27,6 +27,9 @@ const healthTerms = [
   /\b(?:nause\w*|vomit\w*|asma|asthma|diabet\w*|lesion\w*|injur\w*|herida\w*|wounds?|sangrado|bleeding)\b/,
   /\b(?:hipotermia|hypothermia|sunstroke|heat ?stroke|golpe de calor|deshidrat\w*|dehydrat\w*)\b/,
   /\b(?:mal de (?:altura|montana)|(?:altitude|mountain) sickness|presion arterial|blood pressure)\b/,
+  /\b(?:neumon\w*|pneumon\w*|bronquit\w*|bronchit\w*|gripe|influenza|flu|covid\w*|amigdalitis|otitis|sinusitis|gastroenteritis|apendicitis|trombosis|thrombosis|embolia|acv|derrame cerebral|stroke|convulsi\w*|seizure\w*|epilep\w*)\b/,
+  /\b(?:ecograf\w*|ultrasound|tomograf\w*|tac|ct scan|analisis de (?:sangre|orina)|blood test|biopsia|biopsy)\b/,
+  /\b(?:presenta|padece|sufre|tiene) (?:una |un )?(?:cuadro|afeccion|infeccion|enfermedad)\b/,
   /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/,
 ];
 
@@ -37,6 +40,8 @@ export function hasHealthContent(value) {
     .toLowerCase()
     .replace(/[\p{M}\p{Cf}]/gu, "")
     .replace(/[\s\p{Pd}_]+/gu, " ")
-    .replace(/\bvilla dolores\b/g, " ");
+    .replace(/\bvilla dolores\b/g, " ")
+    .replace(/\b(?:alimentos?|comida|frutas?|frutos) deshidratad[oa]s?\b/g, " ")
+    .replace(/\bdehydrated (?:food|foods|meals?|fruit)\b/g, " ");
   return healthTerms.some((pattern) => pattern.test(normalized));
 }

@@ -715,3 +715,33 @@ dialog input {
     min-height: 1.8rem;
   }
 }
+
+/* El título de la decisión no se parte dentro de la palabra, tampoco en modo accesible. */
+#decision {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  font-size: clamp(2rem, 6.4vw, 3.45rem);
+}
+.large #decision {
+  font-size: clamp(2rem, 6vw, 3.6rem);
+}
+#card input[type="checkbox"] {
+  appearance: none;
+  border: 2px solid #d4d5cd;
+  border-radius: 0.2rem;
+  background: transparent;
+}
+#card input[type="checkbox"]:checked {
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+#settings .settings-label {
+  margin-left: 0.35rem;
+  font-size: 0.85rem;
+}
+@media (max-width: 30rem) {
+  #access span {
+    display: inline;
+  }
+}

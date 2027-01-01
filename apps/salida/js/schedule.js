@@ -6,13 +6,27 @@ const measure =
   /^(?:[.,]\d+)?\s*(?:[°º%]|(?:mm|cm|m|km|hpa|mb|j|grados?|metros?|kilómetros?|milímetros?|minutos?|litros?|nudos?)\b)/;
 const cue = /\b(?:las?|hora|horario|ventana(?: segura)?)\s*:?\s*$/;
 const separator = /^\s*(?:[-–—−]|(?:a|hasta|y|al)\s*(?:las?\s+)?)\s*$/;
-const departure = /\b(?:salir|salida|partir|partida|inicio)(?: a)?(?: las?)?[ :] *$/;
-const returning = /\b(?:regresar|regreso|volver|retorno|vuelta)(?: a)?(?: las?)?[ :] *$/;
+const departure =
+  /\b(?:salir|sal[ií]|salga|salida|partir|part[ií]|partida|inicio|arranc(?:ar|[aá]))(?: a)?(?: las?)?[ :] *$/;
+const returning =
+  /\b(?:regresar|regres[aá]|regreso|volver|volv[eé]|vuelva|retorno|retorn(?:ar|[aá])|vuelta)(?: a)?(?: las?)?[ :] *$/;
 const iso = /\d{4}-\d{2}-\d{2}/g;
 
 // También se reciben horas dictadas, en especial en readAloud.
-const words = "cero una dos tres cuatro cinco seis siete ocho nueve diez once doce".split(" ");
-const wordHour = new RegExp("\\b(" + words.join("|") + ")\\b", "g");
+const words = (
+  "cero una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince " +
+  "dieciseis diecisiete dieciocho diecinueve veinte veintiuna veintidos veintitres"
+).split(" ");
+const wordValue = new Map(words.map((word, i) => [word, i]));
+wordValue.set("un", 1);
+wordValue.set("dieciséis", 16);
+wordValue.set("veintidós", 22);
+wordValue.set("veintitrés", 23);
+// "veintiuna" antes que "una", y formas con tilde, para no partir la palabra.
+const wordHour = new RegExp(
+  "\\b(" + [...wordValue.keys()].sort((a, b) => b.length - a.length).join("|") + ")\\b",
+  "g",
+);
 
 function clock({ hour, minutes = "00", period }, sharedPeriod) {
   period ??= sharedPeriod;
@@ -48,7 +62,7 @@ export function matchesSchedule(value, { start, turnaround }, date) {
   // No interpretar los guiones de una fecha como separadores de horas.
   const prose = text
     .replace(iso, " ")
-    .replace(wordHour, (word) => words.indexOf(word))
+    .replace(wordHour, (word) => wordValue.get(word))
     .replace(
       /(\d)(?: h(?:s|oras?)?)? de la (mañana|madrugada|tarde|noche)\b/g,
       (_, digit, part) => digit + (["mañana", "madrugada"].includes(part) ? " am" : " pm"),
@@ -75,9 +89,19 @@ export function matchesSchedule(value, { start, turnaround }, date) {
         return false;
       i++;
     } else {
+      const after = prose.slice(end);
+      const clockCue = cue.test(before) || /\b(?:las?|a las?)\s*$/.test(before);
+      const span =
+        Boolean(unit) &&
+        !clockCue &&
+        (/^\s*(?:sin|de sol|de luz|de caminata|de marcha|de viaje|de lluvia|seguidas|m[aá]s tarde|antes|despu[eé]s)\b/.test(
+          after,
+        ) ||
+          /\b(?:durante|esperan|prev[eé]n|quedan|faltan|lleva|duran)\s*$/.test(before));
       const duration =
         /\b(?:en|durante|por|próximas|últimas|duración de|dentro de)\s*$/.test(before) ||
-        /^ de\b/.test(prose.slice(end)) ||
+        /^ de\b/.test(after) ||
+        span ||
         token.groups.hour === "24";
       if (!explicit && (!unit || duration)) continue;
       const time = clock(token.groups);
