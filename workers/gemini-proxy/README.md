@@ -97,17 +97,23 @@ Large bodies also have a 65,536 character cap on commas, braces and brackets.
 Without `schema`, the response is the [section B briefing](../../docs/CONTRACTS.md)
 as a JSON object. The Worker checks all fields, the three decision values,
 24-hour times or null, and the exact disclaimer. The system instruction forbids
-medical advice and requires a reminder to check official forecasts. Before sending
-a structured briefing, the Worker checks the summary, spoken text and each list
-entry for Spanish and English health terms. A match rejects the entire response
-with 502. This vocabulary filter can miss paraphrases or flag benign wording.
-Schema checks cannot establish whether generated statements are correct.
+medical advice and requires a reminder to check official forecasts.
 
 With `schema`, the response is the validated object. The shared JSON Schema
 subset uses an object root, typed properties, arrays with items, scalar enums,
 nullable types, required keys, boolean additionalProperties, title and description
 (up to 16,384 serialized characters and 8 nested levels). Schemas that declare
 both decision and safeWindow must produce a complete briefing.
+
+### Output screening
+
+Before sending chat, buffered SSE or vision results, the Worker screens the
+joined chat text, tool calls and all decoded JSON keys and string values,
+including nested arrays and custom fields. Spanish or English clinical terms
+trigger a generic JSON 502 before any event is sent. Phrases such as
+`Villa Dolores` and `depresión del terreno` pass unchanged. The rest of the
+same string is still checked. This vocabulary filter can miss paraphrases or
+flag benign wording. Schema checks cannot establish factual accuracy.
 
 ## Limits and errors
 

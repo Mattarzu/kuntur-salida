@@ -10,12 +10,13 @@ const config = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8")
 const compatibilityDate = config.match(/^compatibility_date\s*=\s*"([\d-]+)"/m)[1]
 const key = crypto.randomUUID()
 const briefing = {
-  decision: "caution", summary: "Fog", reasons: ["Low visibility"],
+  decision: "caution", summary: "Se esperan ráfagas en Villa Dolores.", reasons: ["Low visibility"],
   safeWindow: { start: null, turnaround: null }, hazards: ["Fog"],
-  gearChecklist: ["Jacket"], readAloud: "Fog on the trail.", disclaimer
+  gearChecklist: ["Jacket"], readAloud: "Agua en la depresión del terreno.", disclaimer
 }
 const requests = []
 let redirect = false
+let blockedText
 const options = {
   cf: false,
   modulesRoot: fileURLToPath(new URL(".", import.meta.url)),
@@ -28,7 +29,7 @@ const options = {
     requests.push({ host: new URL(request.url).hostname, keyed: request.headers.get("x-goog-api-key") === key })
     if (redirect) return Response.redirect("https://other.invalid/", 307)
     const { generationConfig } = await request.json()
-    const text = generationConfig.responseJsonSchema ? JSON.stringify(briefing) : "Fog"
+    const text = blockedText ?? (generationConfig.responseJsonSchema ? JSON.stringify(briefing) : "Fog")
     return Response.json({ candidates: [{ content: { parts: [{ text }] } }] })
   }
 }
@@ -41,7 +42,8 @@ async function post(route, body, expected) {
   const res = await mf.dispatchFetch("https://proxy.example/api/v1/" + route, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
   })
-  console.log(compatibilityDate, route, redirect ? "redirect" : "success", res.status, "upstream calls", requests.length - count)
+  const scenario = redirect ? "redirect" : blockedText ? "blocked" : "success"
+  console.log(compatibilityDate, route, scenario, res.status, "upstream calls", requests.length - count)
   assert.equal(res.status, expected)
   assert.deepEqual(requests.slice(count), [{ host: "generativelanguage.googleapis.com", keyed: true }])
   assert.equal(res.headers.get("Location"), null)
@@ -52,6 +54,21 @@ try {
   const data = await post("chat/completions", chat, 200)
   assert.equal(data.choices[0].message.content, "Fog")
   assert.deepEqual(await post("vision", vision, 200), briefing)
+  const clinical = "Recomiendo fisioterapia para el esguince."
+  const schema = { type: "object", properties: { sky: { type: "string" } }, required: ["sky"] }
+  for (const [route, body, text] of [
+    ["chat/completions", chat, clinical],
+    ["chat/completions", { ...chat, stream: true }, clinical],
+    ["chat/completions", { ...chat, response_format: { type: "json_object" } }, JSON.stringify({ answer: clinical })],
+    ["vision", vision, JSON.stringify({ ...briefing, readAloud: clinical })],
+    ["vision", { ...vision, schema }, JSON.stringify({ sky: clinical })]
+  ]) {
+    blockedText = text
+    assert.deepEqual(await post(route, body, 502), {
+      error: { code: "upstream_failure", message: "No valid model response." }
+    })
+  }
+  blockedText = undefined
   redirect = true
   for (const [route, body] of [["chat/completions", chat], ["vision", vision]]) {
     assert.equal((await post(route, body, 502)).error.code, "upstream_failure")

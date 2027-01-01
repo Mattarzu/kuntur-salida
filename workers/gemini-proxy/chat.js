@@ -1,4 +1,4 @@
-import { check, fields, matches, object, output, string, validateSchema } from "./schema.js"
+import { check, checkOutputText, fields, matches, object, output, string, validateSchema } from "./schema.js"
 
 function functionName(name) {
   check(typeof name === "string" && /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/.test(name))
@@ -123,6 +123,7 @@ export function completion(parts, text, input, model) {
     check(string(id, 128) && !calls.some(item => item.id === id))
     check(declaration && object(args))
     if (declaration.parametersJsonSchema) check(matches(args, declaration.parametersJsonSchema))
+    checkOutputText([id, call.name, args, thoughtSignature])
     const item = {
       id, type: "function",
       function: { name: call.name, arguments: JSON.stringify(args) }
@@ -135,6 +136,7 @@ export function completion(parts, text, input, model) {
     calls.push(item)
   }
   if (!calls.length && !text.trim()) throw new Error()
+  if (!input.schema) checkOutputText(text)
   const message = {
     role: "assistant",
     content: input.schema ? JSON.stringify(output(text, input.schema)) : text || null,

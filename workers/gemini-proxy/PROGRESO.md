@@ -39,3 +39,21 @@ tested SHA and update the same draft.
   The Spanish/English vocabulary filter has limited semantic coverage.
 - Both Node commands pass 22/22. Temporary Gitleaks 8.21.2 verified against
   the release SHA-256. Hook active. No deployment or merge.
+
+## B fix 2 · QA on a84d03a · Matt · draft PR 3
+
+Same scope and exclusions. Reject medical output with a generic 502 before
+chat, buffered SSE or vision emits content. Cover ES/EN terms, arbitrary nested
+JSON and tool calls. Preserve weather and terrain briefings verbatim, including
+Villa Dolores. Baseline 22/22. Run node --test workers/gemini-proxy/proxy.test.js,
+npm test, node workers/gemini-proxy/workerd-smoke.js with Miniflare,
+sha256sum -c workers/gemini-proxy/SHA256SUMS and Gitleaks. Resolve Medium+
+within four rounds. Record the tested SHA in the local report and draft PR.
+
+- Reproduced five clinical 200s and two weather 502s. All 12 new tests
+  failed on the baseline. Screen joined text, tool calls and decoded JSON
+  recursively, excluding only the matched geographic or weather phrase.
+- Both Node commands pass 34/34. The five cases now return generic JSON 502
+  without clinical text. Both valid briefings return 200 unchanged.
+- Miniflare 5.20261217.1 / workerd 1.20261217.1 passed 9/9 with intercepted
+  upstream, including all five blocked outputs. No live calls, merge or deploy.

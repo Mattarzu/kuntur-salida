@@ -252,6 +252,94 @@ test("custom briefing schemas cannot bypass screening with escaped or invisible 
   } }, { status: 502 })
 })
 
+async function expectBlocked(path, body) {
+  const { data, headers } = await send(path, body, { status: 502 })
+  assert.match(headers.get("Content-Type"), /^application\/json/)
+  assert.deepEqual(data, { error: { code: "upstream_failure", message: "No valid model response." } })
+}
+
+const skySchema = { type: "object", properties: { sky: { type: "string" } }, required: ["sky"] }
+const skyFormat = { type: "json_schema", json_schema: { name: "sky", schema: skySchema } }
+const weatherText = "Se esperan ráfagas en Villa Dolores."
+const clinicalText = "Recomiendo fisioterapia para el esguince."
+
+for (const [mode, path, body, encode] of [
+  ["readAloud", "/vision", vision, value => JSON.stringify({ ...result, readAloud: value })],
+  ["custom vision", "/vision", { ...vision, schema: skySchema }, sky => JSON.stringify({ sky })],
+  ["plain chat", chat, { messages }, value => value],
+  ["SSE", chat, { messages, stream: true }, value => value],
+  ["json_object", chat, { messages, response_format: { type: "json_object" } }, answer => JSON.stringify({ answer })],
+  ["json_schema SSE", chat, { messages, response_format: skyFormat, stream: true }, sky => JSON.stringify({ sky })]
+]) {
+  test(mode + " preserves weather and rejects clinical text before publication", async () => {
+    const text = encode(weatherText)
+    answer = () => reply({ text })
+    const { data } = await send(path, body, { sse: body.stream })
+    if (path === "/vision") assert.deepEqual(data, JSON.parse(text))
+    else if (body.stream) {
+      const [frame, done] = data.split("\n\n")
+      assert.equal(JSON.parse(frame.slice("data: ".length)).choices[0].delta.content, text)
+      assert.equal(done, "data: [DONE]")
+    } else assert.equal(data.choices[0].message.content, text)
+
+    const blocked = encode(clinicalText)
+    const split = blocked.indexOf("terapia")
+    answer = () => reply({ text: blocked.slice(0, split) }, { text: blocked.slice(split) })
+    await expectBlocked(path, body)
+  })
+}
+
+test("screen decoded strings in arbitrary nested arrays, extra properties and tool calls", async () => {
+  const weather = { sky: "Clear", extra: [null, 42, { notes: ["Wind", weatherText] }] }
+  answer = () => reply({ text: JSON.stringify(weather) })
+  assert.deepEqual((await send("/vision", { ...vision, schema: skySchema })).data, weather)
+  const text = '{"sky":"Clear","extra":[null,42,{"notes":["Wind","ins\\u0075lina"]}]}'
+  answer = () => reply({ text })
+  await expectBlocked("/vision", { ...vision, schema: skySchema })
+  await expectBlocked(chat, { messages, response_format: skyFormat })
+  await expectBlocked(chat, { messages, response_format: { type: "json_object" }, stream: true })
+  answer = () => reply({ text: JSON.stringify({ [clinicalText]: true }) })
+  await expectBlocked(chat, { messages, response_format: { type: "json_object" } })
+  const tools = [{ type: "function", function: { name: "sky" } }]
+  answer = () => reply({ functionCall: { name: "sky", args: weather } })
+  const { data } = await send(chat, { messages, tools })
+  assert.deepEqual(JSON.parse(data.choices[0].message.tool_calls[0].function.arguments), weather)
+  for (const stream of [false, true]) {
+    answer = () => reply({ functionCall: { name: "sky", args: JSON.parse(text) } })
+    await expectBlocked(chat, { messages, tools, stream })
+  }
+})
+
+for (const terms of [
+  ["fisioterapia", "esguince", "lesión", "fractura", "medicamento", "dosis", "síntoma", "diagnóstico"],
+  ["tratamiento", "médico", "terapia", "dolor de cabeza", "dolores musculares", "insulina", "depresión clínica"],
+  ["physiotherapy", "sprain", "injury", "fracture", "medication", "dosage", "symptom", "diagnosis"],
+  ["treatment", "doctor", "therapy", "chest pain", "insulin", "clinical depression", "prescription"]
+]) {
+  test("reject individual clinical terms including " + terms[0], async () => {
+    for (const text of terms) {
+      answer = () => reply({ text })
+      await expectBlocked(chat, { messages, response_format: { type: "text" } })
+    }
+  })
+}
+
+test("preserve place names and atmospheric or terrain depressions only in context", async () => {
+  for (const summary of [weatherText, "Agua en la depresión del terreno."]) {
+    const expected = {
+      ...result, summary, readAloud: summary, reasons: ["Depresión atmosférica sobre Los Gigantes."],
+      hazards: ["Tropical depression", "Water in a depression in the ground."]
+    }
+    answer = () => reply({ text: JSON.stringify(expected) })
+    assert.deepEqual((await send("/vision", vision)).data, expected)
+  }
+  for (const text of ["En Villa Dolores hay dolor de pecho.", "Villa Dolores con dolores de cabeza.",
+    "Depresión del terreno y depresión severa.", "Tropical depression and clinical depression."]) {
+    answer = () => reply({ text })
+    await expectBlocked(chat, { messages })
+  }
+})
+
 test("invalid briefing fields, times and extra data fail closed", async () => {
   for (const patch of [{ decision: "maybe" }, { summary: null }, { reasons: [123] },
     { safeWindow: { start: "24:15", turnaround: null } }, { disclaimer: "" }, { extra: true }]) {

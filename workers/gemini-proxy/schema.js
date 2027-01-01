@@ -83,26 +83,39 @@ export function matches(value, schema) {
 // Keep weather terms like atmospheric pressure distinct from blood pressure.
 const healthTerms = [
   /\b(?:medic(?:[ao]\w*|in\w*|s)?|clinic\w*|doctor\w*|hospital\w*|salud|health\w*)\b/,
-  /\b(?:diagnos\w*|tratamiento\w*|treatment\w*|terapia\w*|therapy|enfermedad\w*|illness\w*|disease\w*)\b/,
+  /\b(?:diagnos\w*|tratamiento\w*|treatment\w*|enfermedad\w*|illness\w*|disease\w*)\b/,
+  /\b(?:(?:fisio|quimio)?terap\w*|(?:physio|chemo)?therap\w*|rehab(?:ilit\w*)?)\b/,
   /\b(?:psiq\w*|psico\w*|psych\w*|ansiedad|anxiety|panico|panic|suicid\w*)\b/,
-  /\b(?:depresion(?! (?:atmosferica|tropical))|(?<!tropical |atmospheric )depression)\b/,
-  /\b(?:dosis|dosage\w*|doses?|pastilla\w*|pills?|farmac\w*|prescri\w*|inhalador\w*|inhalers?)\b|\d\s*mg\b/,
+  /\b(?:depresion(?:es)?|depressions?|depresiv[ao]s?|depressive|antidepres\w*)\b/,
+  /\b(?:dosis|dosific\w*|dosage\w*|doses?|dosing|pastilla\w*|pills?|farmac\w*|prescri\w*|inhalador\w*|inhalers?)\b|\d\s*mg\b/,
+  /\b(?:insulina?|remedios?|inyeccion\w*|injections?|vacunas?|vaccines?)\b/,
   /\b(?:ibuprofen\w*|paracetamol|acetaminophen|aspirin\w*|analges\w*|antibiot\w*|antihistamin\w*)\b/,
-  /\b(?:sintoma\w*|symptom\w*|dolor\w*|pain|painful|painkiller\w*|headache\w*|fiebre|fever|mareo\w*|dizz\w*)\b/,
+  /\b(?:sintoma\w*|symptom\w*|headache\w*|fiebre|fever|mareo\w*|dizz\w*)\b/,
+  /\b(?:dolor(?:es|os[ao]s?|id[ao]s?)?|duelen?|pains?|painful|painkiller\w*)\b/,
+  /\b(?:esguince\w*|sprain\w*|fractur\w*|torcedura\w*|luxacion\w*|dislocation\w*|broken bones?)\b/,
   /\b(?:nause\w*|vomit\w*|asma|asthma|diabet\w*|lesion\w*|injur\w*|herida\w*|wounds?|sangrado|bleeding)\b/,
   /\b(?:hipotermia|hypothermia|insolacion|heat ?stroke|golpe de calor|deshidrat\w*|dehydrat\w*)\b/,
   /\b(?:mal de (?:altura|montana)|(?:altitude|mountain) sickness|presion arterial|blood pressure)\b/,
   /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/
 ]
 
-function checkBriefingText(result) {
-  // Also cover partial briefings requested via a custom schema.
-  for (const field of ["summary", "readAloud", "reasons", "hazards", "gearChecklist"]) {
-    const value = result[field]
-    for (const entry of Array.isArray(value) ? value : [value]) {
-      if (typeof entry !== "string") continue
-      const normalized = entry.normalize("NFKD").toLowerCase().replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/g, " ")
-      check(!healthTerms.some(pattern => pattern.test(normalized)))
+export function checkOutputText(value) {
+  if (typeof value === "string") {
+    // Exclude only the matched place or physical feature from the check.
+    // Other words in the same string still count. Never edit the actual output.
+    const normalized = value.normalize("NFKD").toLowerCase()
+      .replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/g, " ")
+      .replace(/\bvilla dolores\b/g, " ")
+      .replace(/\bdepresion(?:es)? (?:atmosfericas?|tropical(?:es)?|topograficas?|del terreno|en el terreno)\b/g, " ")
+      .replace(/\b(?:atmospheric|tropical|topographic|terrain) depressions?\b/g, " ")
+      .replace(/\bdepressions? in the (?:ground|terrain)\b/g, " ")
+    check(!healthTerms.some(pattern => pattern.test(normalized)))
+  } else if (Array.isArray(value)) {
+    value.forEach(checkOutputText)
+  } else if (object(value)) {
+    for (const [key, child] of Object.entries(value)) {
+      checkOutputText(key)
+      checkOutputText(child)
     }
   }
 }
@@ -110,7 +123,7 @@ function checkBriefingText(result) {
 export function output(text, schema) {
   const result = JSON.parse(text)
   if (!matches(result, schema)) throw new Error()
-  checkBriefingText(result)
+  checkOutputText(result)
   if ((schema.properties?.decision && schema.properties?.safeWindow) ||
       ("decision" in result && "safeWindow" in result)) {
     if (schema !== briefing && !matches(result, briefing)) throw new Error()
