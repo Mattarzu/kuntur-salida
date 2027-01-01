@@ -21,9 +21,19 @@ function strings(list) {
 }
 
 function timestamp(value) {
+  if (typeof value !== 'string') return false;
+  // A accepts GPX years 0000–9999, offsets up to ±14:00 and midnight as 24:00:00.
+  // At either boundary the UTC result has a signed, six-digit year.
+  if (/^[+-]/.test(value)) {
+    const utc = Date.parse(value);
+    return utc >= Date.parse('0000-01-01T00:00:00+14:00')
+      && utc <= Date.parse('9999-12-31T24:00:00-14:00')
+      && new Date(utc).toISOString() === value;
+  }
   // Date.parse can ignore a NUL and everything after it.
-  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?$/;
-  if (typeof value !== 'string' || !iso.test(value)) return false;
+  const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-](\d{2}:?\d{2}))?$/;
+  const match = iso.exec(value);
+  if (!match || (match[1] && match[1].replace(':', '') > '1400')) return false;
   // Check the written day before applying the offset. Date.parse rolls February 30 into March.
   const day = value.slice(0, 10);
   return Number.isFinite(Date.parse(value)) && new Date(day).toISOString().startsWith(day);
@@ -81,6 +91,32 @@ test('Contract A validates the entire startTime including any suffix', () => {
   for (const suffix of ['\u0000x', '\u0000', '\n', ' extra']) {
     const startTime = '2027-01-01T00:00:00Z' + suffix;
     assert.throws(() => profile({ ...p, startTime }), /Invalid startTime/);
+  }
+});
+
+test('Contract A covers the UTC limits of four-digit GPX years', async (t) => {
+  const p = example('A');
+  for (const startTime of [
+    '-000001-12-31T09:59:59.999Z', '+010000-01-01T14:00:00.001Z',
+    '0000-01-01T00:00:00+14:01', '9999-12-31T24:00:00-1401',
+    '+010000-02-30T00:00:00.000Z', '+010000-01-01T02:59:00.000Z\u0000x',
+  ]) assert.throws(() => profile({ ...p, startTime }), /Invalid startTime/);
+
+  const entry = new URL('../packages/trails/index.js', import.meta.url);
+  if (!existsSync(entry)) return t.skip('packages/trails/index.js is not present yet');
+  const { parseGpx, buildProfile } = await import(entry);
+  for (const [time, expected] of [
+    ['9999-12-31T23:59:00-03:00', '+010000-01-01T02:59:00.000Z'],
+    ['9999-12-31T24:00:00-14:00', '+010000-01-01T14:00:00.000Z'],
+    ['0000-01-01T00:00:00+14:00', '-000001-12-31T10:00:00.000Z'],
+  ]) {
+    const track = parseGpx(`<gpx><trk><trkseg>
+      <trkpt lat="1" lon="2"><time>${time}</time></trkpt>
+      <trkpt lat="1" lon="3"/>
+    </trkseg></trk></gpx>`);
+    const result = buildProfile(track, {});
+    assert.equal(result.startTime, expected);
+    profile(result);
   }
 });
 

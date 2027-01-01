@@ -26,10 +26,57 @@ const prohibitedWords = new Set([
   'salud', 'health', 'healthcheck', 'healthchecks',
 ]);
 
-function prohibited(text) {
+// The UI rejects these terms. Limit exceptions to its filter, instruction and
+// negative examples so new user-facing text in the same files is still checked.
+function withoutFilterExamples(text, name) {
+  switch (name) {
+    case 'apps/salida/js/content.js':
+      return text.replace(/\b(?:healthTerms|hasHealthContent)\b/g, ' ')
+        .replace(/^[ \t]*\/\\b[^/\n]+\/,$/gm, ' ');
+    case 'apps/salida/js/model.js':
+      return text.replace(/\bhasHealthContent\b/g, ' ')
+        .replace('"No incluyas contenido médico ni consejos de salud en ningún campo."', ' ');
+    case 'apps/salida/PROGRESO.md':
+      return text.replace('para distinguir expresiones de salud, clima y terreno.', ' ');
+    case 'apps/salida/browser-check.cjs':
+    case 'apps/salida/runtime.test.js':
+      for (const sample of [
+        '{ summary: "Diagnóstico médico de prueba 2027-01-01. Esguince." }',
+        '{ reasons: ["Niebla", "Riesgo para la SALUD"] }',
+        '{ reasons: ["Niebla", "SALUD"] }',
+        '{ readAloud: "Mental health advice" }',
+        '{ reasons: ["Depresión del terreno y depresión clínica"] }',
+        'médico|diagnóstico|esguince|salud|hipotermia',
+      ]) text = text.replace(sample, ' ');
+      return text;
+    default:
+      return text;
+  }
+}
+
+const checkLabel = /^(?:(?:proxy|server|worker|api) )?health[ -]?checks?$/i;
+
+function prohibited(text, name = '') {
+  let source = withoutFilterExamples(text, name);
+  if (/\.(?:[cm]?js|json)$/i.test(name)) {
+    source = source.replace(/(["'`])([^"'\n`]*)\1/g, literal =>
+      checkLabel.test(literal.slice(1, -1).trim()) ? ' ' : literal);
+  } else if (/\.md$/i.test(name)) {
+    source = source.replace(/^#{1,6}[ \t]+(.+)$/gm, '\n\n$1\n\n');
+  }
+  // Keep attributes in the scan. A line wrap or inline tag cannot start a new paragraph.
+  const blockTag = /(<\/?(?:p|div|section|article|h[1-6]|li|td|th|header|footer|main|aside|blockquote|pre)\b[^>]*>)/i;
+  const blocks = blockTag.test(source) || /\.html?$/i.test(name)
+    ? source.split(blockTag)
+    : source.split(/\r?\n[ \t]*\r?\n/);
+  return blocks.some(block => {
+    const normalized = block.trim().replace(/\s+/g, ' ');
+    return !checkLabel.test(normalized) && prohibitedWordsIn(normalized);
+  });
+}
+
+function prohibitedWordsIn(text) {
   const folded = text.normalize('NFD').replace(/\p{M}/gu, '')
-    // Allow standalone check labels, never a substring of prose such as "mental health check".
-    .replace(/^[ \t]*(?:(?:proxy|server|worker|api) )?health[ -]?checks?[ \t]*$/gim, ' ')
     .replace(/(^|[\s"'`(=]|https?:\/\/[^/\s]+)(?:\/api\/v1)?\/health(?=$|[\s"'`?#),;]|\.(?:\s|$))/g, '$1 ')
     .replace(/\bhealth(?=\s*\(\s*\)|\s*:\s*\([^()\n]*\)\s*=>)/g, ' ');
   for (const word of folded.match(/[a-z]+/gi) ?? []) {
@@ -75,6 +122,44 @@ test('Technical health checks do not hide clinical wording', () => {
   ]) assert.equal(prohibited(source), true, source);
 });
 
+test('A check label must stand alone in its text block', () => {
+  for (const source of [
+    '<p>mental health check</p>', '<p>mental\nhealth check\n</p>',
+    '<p class="note">mental\r\n\tHEALTH  check\r\n</p>',
+    '<p>mental\n\nhealth check\n</p>', '<div>\nhealth check\nfor patients</div>',
+    '<p>mental <em>health check</em></p>', '<p>mental\nhealthCheck\n</p>',
+  ]) assert.equal(prohibited(source, 'page.html'), true, source);
+  for (const [source, name] of [
+    ['<p>Network</p><p>\nhealth check\n</p>', 'page.html'],
+    ['<h2>Proxy\nhealth check</h2>', 'page.html'],
+    ['const label = "health check";', 'router.js'],
+    ['{"label":"health check"}', 'router.json'],
+    ['## Proxy health check\nGET /api/v1/health', 'README.md'],
+    ['# Router\nhealth check\n', 'README.md'],
+    ['Network\n\nhealth check\n\nGET /health', 'README.md'],
+  ]) assert.equal(prohibited(source, name), false, source);
+  assert.ok(prohibited('mental\nhealth check\n', 'README.md'));
+  assert.ok(prohibited('## Mental health check', 'README.md'));
+  assert.ok(prohibited('{"label":"mental health check"}', 'router.json'));
+  assert.ok(prohibited('const label = "health check"; show("DoSis");', 'router.js'));
+});
+
+test('Technical uses in the Salida content filter do not exempt other text', () => {
+  for (const [name, source] of [
+    ['js/content.js', 'const healthTerms = [\n  /\\b(?:salud|health)\\b/,\n];'],
+    ['js/model.js', 'if (prose.some(hasHealthContent)) throw Error();'],
+    ['runtime.test.js', '{ readAloud: "Mental health advice" }'],
+    ['browser-check.cjs', '{ reasons: ["Niebla", "SALUD"] }'],
+    ['PROGRESO.md', 'para distinguir expresiones de salud, clima y terreno.'],
+  ]) {
+    const path = 'apps/salida/' + name;
+    assert.equal(prohibited(source, path), false, name);
+    assert.equal(prohibited(source + '\n<p>mental\nhealth check\n</p>', path), true, name);
+    assert.equal(prohibited(source + '\nDoSis', path), true, name);
+    assert.equal(prohibited('show("Mental health advice")', path), true, name);
+  }
+});
+
 test('Tracked files contain no credential files or embedded keys', () => {
   const tracked = files();
   assert.ok(tracked.length > 0);
@@ -85,6 +170,6 @@ test('Tracked files contain no credential files or embedded keys', () => {
 test('App and package files contain no prohibited terminology', (t) => {
   const sources = files('--cached', '--others', '--exclude-standard', '--', 'apps', 'packages');
   if (!sources.length) return t.skip('No files under apps/ or packages/ yet');
-  const findings = sources.filter(name => prohibited(readFileSync(name, 'utf8')));
+  const findings = sources.filter(name => prohibited(readFileSync(name, 'utf8'), name));
   assert.deepEqual(findings, [], 'Review wording in ' + findings.join(', '));
 });

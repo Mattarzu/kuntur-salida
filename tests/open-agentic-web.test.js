@@ -29,7 +29,6 @@ function manifest(data) {
   for (const entry of data.networks) {
     text(entry.front_man, 'front_man');
     text(entry.hocon, 'hocon');
-    assert.ok(entry.hocon.endsWith('.network.json'), 'Expected a resolved network file');
   }
   return names;
 }
@@ -43,6 +42,7 @@ function localNetworkPath(path, hocon) {
   // Compare against readdirSync names without turning encoded separators into directories.
   const parts = target.pathname.slice(1).split('/').map(decodeURIComponent);
   assert.ok(parts.every(part => !/[/\\]/.test(part)), 'Encoded separator in network path');
+  assert.ok(parts.at(-1).endsWith('.network.json'), 'Expected a resolved network file');
   return parts.join(sep);
 }
 
@@ -155,6 +155,25 @@ test('Only local hocon references resolve to files beside the manifest or under 
   assert.equal(localNetworkPath(path, '/ridge.network.json'), 'ridge.network.json');
   assert.equal(localNetworkPath(path, 'https://elsewhere.invalid/ridge.network.json'), null);
   assert.equal(localNetworkPath(path, '//elsewhere.invalid/ridge.network.json'), null);
+});
+
+test('A hocon query or fragment neither changes nor supplies the local filename', () => {
+  const path = 'agent-manifest.json';
+  const file = 'kuntur_salida.network.json';
+  const site = {
+    networks: [
+      { name: 'ridge', front_man: 'guide', hocon: './' + file + '?v=3' },
+      { name: 'peer', front_man: 'wind', hocon: 'https://peer.example/' + file + '?v=3#top' },
+    ],
+    llm_router: { base_url: '/api/v1' }, peer_policy: { mode: 'closed' },
+  };
+  manifest(site);
+  assert.deepEqual(site.networks.map(entry => localNetworkPath(path, entry.hocon)), [file, null]);
+  assert.equal(localNetworkPath(path, './' + file + '#top'), file);
+  assert.equal(localNetworkPath(path, './ridge%2Enetwork.json?v=3#top'), 'ridge.network.json');
+  for (const suffix of ['?file=' + file, '#' + file]) {
+    assert.throws(() => localNetworkPath(path, './wrong.txt' + suffix), /network file/);
+  }
 });
 
 test('Unicode hocon paths match local filenames only for local references', () => {
