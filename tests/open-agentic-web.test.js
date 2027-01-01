@@ -34,9 +34,33 @@ function manifest(data) {
   return names;
 }
 
-function network(data, front) {
+function localNetworkPath(path, hocon) {
+  // The synthetic base resolves paths only. No deployment origin is mapped to this checkout.
+  const base = new URL('https://site.invalid/' + path.split(sep).join('/'));
+  const target = new URL(hocon, base);
+  assert.ok(['http:', 'https:'].includes(target.protocol), 'Expected a web network location');
+  if (target.origin !== base.origin || URL.canParse(hocon) || hocon.startsWith('//')) return null;
+  return target.pathname.slice(1).split('/').join(sep);
+}
+
+function webUrl(target) {
+  text(target, 'External URL');
+  assert.ok(URL.canParse(target), 'Invalid external URL');
+  const url = new URL(target);
+  const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  assert.ok(url.protocol === 'https:' || (loopback && url.protocol === 'http:'), 'Expected HTTPS');
+  assert.ok(!url.username && !url.password, 'Unexpected URL credentials');
+  return url;
+}
+
+function peerUrl(target) {
+  assert.ok(webUrl(target).pathname.split('/').at(-1), 'Expected a named peer');
+}
+
+function network(data, front, bindings = {}) {
   text(data.metadata?.description, 'metadata.description');
-  uniqueNames(data.tools, 'tools');
+  const names = uniqueNames(data.tools, 'tools');
+  if (data.link_slots !== undefined) object(data.link_slots, 'link_slots');
   const agents = data.tools.filter(tool => !Object.hasOwn(tool, 'toolbox'));
   assert.ok(agents.length, 'Missing agents');
   if (front) assert.ok(agents.some(agent => agent.name === front), 'Unknown front_man');
@@ -51,7 +75,15 @@ function network(data, front) {
     if (agent.tools === undefined) continue;
     assert.ok(Array.isArray(agent.tools), 'Agent tools must be an array');
     for (const call of agent.tools) {
-      text(typeof call === 'string' ? call : call?.url, 'Agent or tool reference');
+      if (typeof call !== 'string') {
+        webUrl(call?.url);
+      } else if (URL.canParse(call)) {
+        peerUrl(call);
+      } else {
+        text(call, 'Agent or tool reference');
+        assert.ok(names.has(call) || Object.hasOwn(data.link_slots ?? {}, call) ||
+          Object.hasOwn(bindings, call), 'Unknown agent, tool or peer link');
+      }
     }
   }
 }
@@ -65,12 +97,7 @@ function links(data, localNames) {
     object(bindings, 'Peer bindings');
     for (const [alias, target] of Object.entries(bindings)) {
       text(alias, 'Peer name');
-      text(target, 'Peer URL');
-      assert.ok(URL.canParse(target), 'Invalid peer URL');
-      const url = new URL(target);
-      const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-      assert.ok(url.protocol === 'https:' || (loopback && url.protocol === 'http:'), 'Expected HTTPS');
-      assert.ok(!url.username && !url.password && url.pathname.split('/').at(-1), 'Expected a named peer');
+      peerUrl(target);
     }
   }
 }
@@ -90,6 +117,7 @@ test('Open Agentic Web checks reject duplicate networks, missing front agents an
   const peers = { version: 1, networks: { ridge: { forecast: 'https://peer.example/wind' } } };
   const names = manifest(site);
   network(graph, entry.front_man);
+  assert.throws(() => network({ ...graph, tools: [graph.tools[0]] }, 'guide'), /Unknown agent/);
   links(peers, names);
   assert.throws(() => manifest({ ...site, networks: [entry, entry] }));
   assert.throws(() => network(graph, 'absent'));
@@ -97,6 +125,33 @@ test('Open Agentic Web checks reject duplicate networks, missing front agents an
   assert.throws(() => links(peers, new Set(['unknown'])));
   peers.networks.ridge.forecast = 'http://peer.example/wind';
   assert.throws(() => links(peers, names));
+});
+
+test('Agent calls can use declared tools, peer links, direct URLs and MCP descriptors', () => {
+  const guide = {
+    name: 'guide', function: { description: 'Plan' }, instructions: 'Check wind',
+    tools: ['profile', 'weather', 'forecast', 'https://peer.example/wind',
+      { url: 'https://tools.example/mcp', tools: ['search'] }],
+  };
+  const graph = {
+    metadata: { description: 'Trail planner' },
+    link_slots: { weather: { description: 'Weather station' } },
+    tools: [guide, { name: 'profile', toolbox: 'website_profile' }],
+  };
+  const bindings = { forecast: 'https://peer.example/wind' };
+  network(graph, 'guide', bindings);
+  assert.throws(() => network(graph, 'guide'), /Unknown agent/);
+  for (const call of ['toString', 'website_missing', { url: 'wind' }, 'http://peer.example/wind']) {
+    assert.throws(() => network({ ...graph, tools: [{ ...guide, tools: [call] }] }, 'guide'));
+  }
+});
+
+test('Only local hocon references resolve to files beside the manifest or under the site root', () => {
+  const path = join('nested', 'agent-manifest.json');
+  assert.equal(localNetworkPath(path, './ridge.network.json'), join('nested', 'ridge.network.json'));
+  assert.equal(localNetworkPath(path, '/ridge.network.json'), 'ridge.network.json');
+  assert.equal(localNetworkPath(path, 'https://elsewhere.invalid/ridge.network.json'), null);
+  assert.equal(localNetworkPath(path, '//elsewhere.invalid/ridge.network.json'), null);
 });
 
 function readJson(path) {
@@ -114,25 +169,49 @@ for (const site of ['apps/salida', 'apps/weather-peer']) {
   const manifests = paths.filter(path => basename(path) === 'agent-manifest.json');
   const maps = paths.filter(path => basename(path) === 'links.json');
 
-  test(site + ' manifest and network references', (t) => {
-    if (!manifests.length) return t.skip('No agent-manifest.json in ' + site + ' yet');
+  function* references() {
     for (const path of manifests) {
       const data = readJson(join(site, path));
       manifest(data);
-      if (!networks.length) continue;
       for (const entry of data.networks) {
-        const target = new URL(entry.hocon, 'https://site.example/' + path.split(sep).join('/'));
-        const file = target.pathname.slice(1).split('/').join(sep);
+        yield { path, entry, file: localNetworkPath(path, entry.hocon) };
+      }
+    }
+  }
+
+  test(site + ' manifest and network references', async (t) => {
+    if (!manifests.length) return t.skip('No agent-manifest.json in ' + site + ' yet');
+    for (const { path, entry, file } of references()) {
+      if (file === null) {
+        await t.test(path + ' / ' + entry.name, {
+          skip: 'Remote hocon verification pending offline',
+        });
+      } else {
         assert.ok(networks.includes(file), 'Missing network referenced by ' + path);
-        network(readJson(join(site, file)), entry.front_man);
       }
     }
   });
 
   test(site + ' published networks', (t) => {
     if (!networks.length) return t.skip('No *.network.json in ' + site + ' yet');
-    for (const path of networks) network(readJson(join(site, path)));
+    const entries = [...references()];
+    for (const file of networks) {
+      const graph = readJson(join(site, file));
+      const matches = entries.filter(ref => ref.file === file);
+      if (!matches.length) {
+        const name = graph.metadata?.name ?? basename(file, '.network.json');
+        network(graph, undefined, bindingsFor(file, name));
+      }
+      for (const { path, entry } of matches) {
+        network(graph, entry.front_man, bindingsFor(path, entry.name));
+      }
+    }
   });
+
+  function bindingsFor(path, name) {
+    const map = join(site, dirname(path), 'links.json');
+    if (existsSync(map)) return readJson(map).networks[name];
+  }
 
   test(site + ' peer bindings', (t) => {
     if (!maps.length) return t.skip('No links.json in ' + site + ' yet');

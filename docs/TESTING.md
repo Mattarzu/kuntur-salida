@@ -21,17 +21,21 @@ scans the history available locally. CI fetches full history before scanning and
 
 - **Contracts.** Parse the JSON examples in sections A and B of [CONTRACTS.md](CONTRACTS.md).
   Exercise the nested profile fields, decision choices, nullable timestamps, local clock
-  values and disclaimer. Invalid examples must fail validation. When the trails package
+  values and disclaimer. Check calendar days before applying time zone offsets, including
+  leap days. Invalid examples must fail validation. When the trails package
   is present, build a profile twice from a small GPX track and compare results.
 - **Repository.** Inspect working copies of Git-tracked files for credential filenames,
   Google key patterns, private key headers and common token or key assignments. Findings
   identify paths without printing their contents. Stage new files to include them in this
   check. A separate terminology check covers tracked and unignored new files under
-  `apps/` and `packages/`, including accented and mixed-case text.
+  `apps/` and `packages/`, including accented and mixed-case text. It allows the proxy's
+  `/health` route, `health()` method and health checks while scanning the surrounding text.
 - **Open Agentic Web.** Check each site's manifests, network definitions and peer maps
   against the [MVP profile, sections 2 and 3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
   Check unique names, entry agents, resolved network paths, router and peer policy fields,
-  and named HTTPS peer URLs. Loopback HTTP is accepted for local development.
+  and named HTTPS peer URLs. Each internal call must name an agent or toolbox entry.
+  External calls can use declared `link_slots`, the network's own `links.json` bindings,
+  direct peer URLs or MCP URL descriptors. Loopback HTTP is accepted for local development.
 
 ## Reading skips
 
@@ -40,6 +44,11 @@ artifact checks can report `SKIP` with the missing input. Existing files are che
 if a sibling file is absent. The contract examples and synthetic rejection cases run on
 every checkout. Before submission, investigate any remaining skip and run the browser
 checks below.
+
+A local `hocon` path must resolve to a file relative to the manifest or the site root.
+This checkout has no deployment origin mapping. Absolute and protocol-relative network
+URLs get an individual pending `SKIP`, even when a local path matches. Verify those
+references against the published site. Other local checks still run.
 
 ## Browser checks before submission
 

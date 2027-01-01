@@ -20,11 +20,17 @@ function strings(list) {
   for (const item of list) assert.equal(typeof item, 'string');
 }
 
+function timestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return false;
+  // Check the written day before applying the offset. Date.parse rolls February 30 into March.
+  const day = value.slice(0, 10);
+  return Number.isFinite(Date.parse(value)) && new Date(day).toISOString().startsWith(day);
+}
+
 function profile(p) {
   assert.equal(typeof p.name, 'string');
   numbers(p, ['distanceKm', 'ascentM', 'descentM', 'minElevationM', 'maxElevationM']);
-  assert.ok(p.startTime === null || (typeof p.startTime === 'string' &&
-    /^\d{4}-\d{2}-\d{2}T/.test(p.startTime) && Number.isFinite(Date.parse(p.startTime))));
+  assert.ok(p.startTime === null || timestamp(p.startTime), 'Invalid startTime');
   assert.ok(Array.isArray(p.points) && p.points.length > 0);
   for (const point of p.points) numbers(point, ['lat', 'lon', 'ele', 'distKm']);
   assert.ok(Array.isArray(p.segments));
@@ -56,6 +62,15 @@ test('Contract A covers the full trail profile and nullable start time', () => {
   assert.throws(() => profile({ ...p, estimatedHours: { low: 1 } }));
   assert.throws(() => profile({ ...p, points: [{ ...p.points[0], ele: '100' }] }));
   assert.throws(() => profile({ ...p, segments: [{ ...p.segments[0], gradePct: null }] }));
+});
+
+test('Contract A requires a real calendar day in the given time zone', () => {
+  const p = example('A');
+  profile({ ...p, startTime: '2028-02-29T23:30:00-03:00' });
+  profile({ ...p, startTime: '2000-02-29T00:15:00+02:00' });
+  for (const day of ['2027-02-30', '2027-02-29', '2027-04-31', '2100-02-29']) {
+    assert.throws(() => profile({ ...p, startTime: day + 'T08:00:00Z' }), /Invalid startTime/);
+  }
 });
 
 test('Contract B covers all decisions, nullable local times and the disclaimer', () => {
