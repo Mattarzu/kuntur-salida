@@ -1,0 +1,8 @@
+<gpx version="1.0" creator="Kuntur Salida">
+  <rte>
+    <name>Equator sample</name>
+    <rtept lat="0" lon="0"/>
+    <rtept lat="0" lon="0.005"/>
+    <rtept lat="0" lon="0.010"/>
+  </rte>
+</gpx>
