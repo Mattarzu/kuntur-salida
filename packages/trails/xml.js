@@ -8,7 +8,14 @@ const entities = new Map([
 ]);
 const invalidChar = /[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/u;
 const whitespace = /[ \t\r\n]*/y;
-const qualifiedName = /[\p{L}_][\p{L}\p{N}\p{M}_.\u00b7-]*(?::[\p{L}_][\p{L}\p{N}\p{M}_.\u00b7-]*)?/uy;
+// XML 1.0 (Fifth Edition), productions [4] and [4a]. Reserve ':' for the
+// separator between the namespace prefix and the local name.
+const nameStart = "A-Z_a-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02ff" +
+  "\u0370-\u037d\u037f-\u1fff\u200c-\u200d\u2070-\u218f\u2c00-\u2fef" +
+  "\u3001-\ud7ff\uf900-\ufdcf\ufdf0-\ufffd\u{10000}-\u{effff}";
+const nameChar = nameStart + "0-9.\u00b7\u0300-\u036f\u203f-\u2040-";
+const ncName = `[${nameStart}][${nameChar}]*`;
+const qualifiedName = new RegExp(`${ncName}(?::${ncName})?`, "uy");
 const declaration = /^<\?xml[ \t\r\n]+version[ \t\r\n]*=[ \t\r\n]*(["'])1\.0\1(?:[ \t\r\n]+encoding[ \t\r\n]*=[ \t\r\n]*(["'])[A-Za-z][\w.-]*\2)?(?:[ \t\r\n]+standalone[ \t\r\n]*=[ \t\r\n]*(["'])(?:yes|no)\3)?[ \t\r\n]*\?>/;
 
 function invalid(reason) {

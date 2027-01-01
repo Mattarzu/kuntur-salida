@@ -75,6 +75,32 @@ test("3 m hysteresis retains slow climbs and discards small reversals", () => {
   assert.deepEqual([flat.ascentM, flat.descentM], [0, 0]);
 });
 
+test("the first 3 m excursion can start above or below the first point", () => {
+  for (const [values, up, down] of [
+    [[102, 100, 104, 100], 4, 4],
+    [[102, 104, 100, 102], 0, 4],
+    [[1024, 1022.1, 1025.1], 3, 0],
+  ]) {
+    const p = elevations(values);
+    assert.deepEqual([p.ascentM, p.descentM], [up, down]);
+  }
+});
+
+test("50 cycles count the same from a low or intermediate start and ignore noise", () => {
+  for (const [high, expected] of [[104, 200], [102.999, 0]]) {
+    const cycles = Array.from({ length: 50 }, () => [high, 100]).flat();
+    for (const start of [[100], [102, 100]]) {
+      const p = elevations([...start, ...cycles]);
+      assert.deepEqual([p.ascentM, p.descentM], [expected, expected]);
+    }
+  }
+});
+
+test("missing elevation clears both candidate extremes before a fresh excursion", () => {
+  const p = elevations([10, null, 102, 100, 104, 100]);
+  assert.deepEqual([p.ascentM, p.descentM], [4, 4]);
+});
+
 test("the 3 m threshold is stable across a 10 cm shift in elevation", () => {
   for (const [low, high, expected] of [
     [1022, 1025, 150],

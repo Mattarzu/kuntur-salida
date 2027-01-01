@@ -24,7 +24,8 @@ export function buildProfile(track) {
 
   for (const section of track.segments) {
     // Start fresh at every recording break. Never interpolate across sections.
-    let previous, anchor = null, direction = 0;
+    let previous, anchor, direction = 0;
+    let low = Infinity, high = -Infinity;
     for (const point of section) {
       const { lat, lon, ele } = point;
       bounds.minLat = Math.min(bounds.minLat, lat);
@@ -43,20 +44,26 @@ export function buildProfile(track) {
       }
 
       if (ele == null) {
-        anchor = null;
+        low = Infinity;
+        high = -Infinity;
         direction = 0;
       } else {
         measured++;
         minElevationM = Math.min(minElevationM, ele);
         maxElevationM = Math.max(maxElevationM, ele);
-        // Accumulate small steps until a trend is established. Follow its
-        // extreme until a reversal reaches the same noise threshold.
-        if (anchor === null) anchor = ele;
+        // Until the first full excursion, either extreme can be its start.
+        // The sample that first spans the threshold must be a new extreme.
+        if (direction === 0) {
+          low = Math.min(low, ele);
+          high = Math.max(high, ele);
+          anchor = ele === high ? low : high;
+        }
         let delta = ele - anchor;
         // Snap subtraction noise at the threshold before counting repeated reversals.
         if (Math.abs(Math.abs(delta) - NOISE_M) <= TOLERANCE_M) {
           delta = Math.sign(delta) * NOISE_M;
         }
+        // Extend a confirmed trend immediately, but require 3 m to reverse it.
         if (Math.abs(delta) >= NOISE_M || delta * direction > 0) {
           if (delta > 0) ascentM += delta;
           else descentM -= delta;

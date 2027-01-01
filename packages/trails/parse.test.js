@@ -106,6 +106,21 @@ test("XML declarations allow only XML 1.0 whitespace", () => {
   rejects("<?xml version='1.0' standalone='yes'\u2003?>" + gpx, "INVALID_XML");
 });
 
+test("invalid XML 1.0 name characters raise INVALID_XML even in extensions", () => {
+  for (const markup of [
+    "<x a²='1'/>", "<x²/>", "<x xmlns:p²='urn:test'/>", "<?a²?>",
+    "<x\u037e/>", "<\u0300x/>", "<x\u{f0000}/>",
+  ]) {
+    rejects("<gpx><rte><rtept lat='0' lon='0'/></rte><extensions>" +
+      markup + "</extensions></gpx>", "INVALID_XML");
+  }
+});
+
+test("XML 1.0 names allow Unicode starts and additional continuation characters", () => {
+  parseGpx("<gpx xmlns:\u200c='urn:test'><rte><rtept lat='0' lon='0'/></rte>" +
+    "<\u200c:\u{10000} a0·\u0300\u203f='²'/></gpx>");
+});
+
 test("malformed documents fail even after a valid point", () => {
   const invalid = readFileSync(new URL("../../fixtures/gpx/invalid.gpx", import.meta.url), "utf8");
   const start = "<gpx><rte><rtept lat='0' lon='0'/></rte>";
