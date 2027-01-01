@@ -1,3 +1,5 @@
+import { hasHealthContent } from "./content.js";
+
 const disclaimer = "Informational only. Check official forecasts and local advice.";
 export const demo = {
   decision: "caution",
@@ -32,11 +34,18 @@ const schema = closed({
 });
 
 export function validateBriefing(b) {
+  const knownFields = (obj, shape) =>
+    obj &&
+    typeof obj === "object" &&
+    !Array.isArray(obj) &&
+    Object.keys(obj).every((key) => Object.hasOwn(shape.properties, key));
   const text = (v) => typeof v === "string" && v.trim() && v.length <= 1800;
   const list = (v) => Array.isArray(v) && v.length <= 30 && v.every(text);
   const time = (v) => v === null || (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v));
   if (
-    !["go", "caution", "no-go"].includes(b?.decision) ||
+    !knownFields(b, schema) ||
+    !knownFields(b.safeWindow, schema.properties.safeWindow) ||
+    !["go", "caution", "no-go"].includes(b.decision) ||
     !text(b.summary) ||
     !list(b.reasons) ||
     !b.reasons.length ||
@@ -48,6 +57,10 @@ export function validateBriefing(b) {
     b.disclaimer !== disclaimer
   ) {
     throw new Error("Informe incompleto o inválido.");
+  }
+  const prose = [b.summary, ...b.reasons, ...b.hazards, ...b.gearChecklist, b.readAloud];
+  if (prose.some(hasHealthContent)) {
+    throw new Error("Informe descartado por contenido no permitido. Podés consultar el pronóstico horario.");
   }
   return b;
 }
@@ -95,6 +108,7 @@ export function routerURL(value, peer) {
 export async function briefing(run, router, instructions, results, photo) {
   const prompt = [
     instructions,
+    "No incluyas contenido médico ni consejos de salud en ningún campo.",
     "Usá solo los datos meteorológicos, el terreno y el equipo. Incluí en summary únicamente la fecha local de la primera muestra en formato AAAA-MM-DD. Limitá safeWindow a ese día y al intervalo observado. Si no hay ventana verificable usá null en ambas horas. No asumas que el perfil es completo.",
     "Devolvé solo JSON con estos tipos: decision (go, caution o no-go), summary y readAloud (texto), reasons, hazards y gearChecklist (listas de texto), safeWindow con start y turnaround (HH:MM o null), disclaimer con el valor literal " +
       disclaimer,
@@ -129,5 +143,12 @@ export async function briefing(run, router, instructions, results, photo) {
     }
   }
   const result = validateBriefing(data);
-  return { ...result, safeWindow: coveredWindow(result, results.clima?.hours) };
+  const { start, turnaround } = result.safeWindow;
+  // La propuesta también puede estar en cualquier texto libre del informe.
+  if ((start || turnaround) && !coveredWindow(result, results.clima?.hours).start) {
+    throw new Error(
+      "Informe descartado. No se pudo verificar la ventana propuesta con el pronóstico horario.",
+    );
+  }
+  return result;
 }

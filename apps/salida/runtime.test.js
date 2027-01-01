@@ -107,7 +107,7 @@ test("per-request call and fetch limits", async () => {
 });
 
 test("section B vision, chat and browser provider use separate payloads", async () => {
-  const reply = { ...demo, readAloud: "Prueba" };
+  const reply = { ...demo, safeWindow: { start: null, turnaround: null }, readAloud: "Prueba" };
   const base = "https://router.example/api/v1";
   let sent;
   const run = {
@@ -261,4 +261,59 @@ test("a window needs an unambiguous date and coverage by the forecast", () => {
   ])
     assert.deepEqual(coveredWindow({ ...report, ...change }, hours), { start: null, turnaround: null });
   assert.equal(coveredWindow(report, hours.slice(0, 3)).start, null);
+});
+
+const sample = {
+  ...demo,
+  summary: "2027-01-01. Mediciones de presión atmosférica en Villa Dolores.",
+  reasons: ["Depresión barométrica", "Depresión poco profunda del terreno", "Ocho horas de insolación"],
+  safeWindow: { start: "20:00", turnaround: "22:00" },
+  readAloud: "Hay ráfagas en la cima.",
+};
+
+function personalBriefing(changes) {
+  const content = JSON.stringify({ ...sample, ...changes });
+  const run = { json: async () => ({ choices: [{ message: { content } }] }) };
+  const router = { base: "https://provider.example", credential: crypto.randomUUID(), model: "test" };
+  const hours = times("2027-01-01T20:00Z").map((time) => ({ time }));
+  return briefing(run, router, "test", { clima: { hours } });
+}
+
+test("reject the entire briefing when a proposed window cannot be kept", async () => {
+  const safeWindow = { start: "03:00", turnaround: "04:00" };
+  const recommendation = "2027-01-01. Ventana segura de 03:00 a 04:00.";
+  for (const patch of [
+    { safeWindow, summary: recommendation },
+    { safeWindow, reasons: [recommendation] },
+    { safeWindow, readAloud: recommendation },
+    { safeWindow: { start: "20:00", turnaround: null } },
+    { safeWindow: { start: null, turnaround: "22:00" } },
+    { summary: "Sin fecha" },
+    { decision: "no-go" },
+  ])
+    await assert.rejects(personalBriefing(patch), /ventana/i);
+  const none = { start: null, turnaround: null };
+  assert.deepEqual((await personalBriefing({ safeWindow: none })).safeWindow, none);
+  assert.deepEqual(await personalBriefing({}), sample);
+});
+
+test("screen all personal provider text, preserving weather and place names", async () => {
+  for (const patch of [
+    { summary: "Diagnóstico médico de prueba 2027-01-01. Esguince." },
+    { reasons: ["Niebla", "Riesgo para la SALUD"] },
+    { hazards: ["Ráfagas", "Hypothermia"] },
+    { gearChecklist: ["Campera", "Ibuprofeno"] },
+    { readAloud: "MÉ\u200bDICO" },
+    { readAloud: "Mental health advice" },
+    { reasons: ["Riesgo de insolación"] },
+    { readAloud: "Kinesiología" },
+    { hazards: ["Tendinitis"] },
+    { gearChecklist: ["MRI"] },
+    { summary: "2027-01-01. Villa Dolores con dolores de cabeza." },
+    { reasons: ["Depresión del terreno y depresión clínica"] },
+  ])
+    await assert.rejects(personalBriefing(patch), /contenido/i);
+  await assert.rejects(personalBriefing({ other: "extra" }));
+  await assert.rejects(personalBriefing({ safeWindow: { ...sample.safeWindow, extra: true } }));
+  assert.deepEqual(await personalBriefing({}), sample);
 });

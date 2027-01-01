@@ -19,22 +19,25 @@ advertencia para leerlos sin conexión. La impresión permite guardar un PDF.
 
 Con Chromium y `playwright-core` disponible para Node, ejecutá desde la raíz
 `node apps/salida/browser-check.cjs`. Podés indicar la ruta del navegador con
-`CHROMIUM`. Si los PR de A y B siguen separados, prepará una copia temporal desde
-la rama de C, con las referencias de Git actualizadas y los cambios confirmados.
+`CHROMIUM`. La rama ya incluye A. Para probar B sin incorporarlo a la rama de C,
+partí de los cambios confirmados y actualizá la referencia remota.
 
 ```sh
-check_dir=$(mktemp -d)
-git archive HEAD apps package.json | tar -xC "$check_dir"
-git archive origin/feat/trails-gpx packages/trails fixtures/gpx | tar -xC "$check_dir"
-git archive origin/feat/gemini-proxy workers/gemini-proxy | tar -xC "$check_dir"
+git fetch origin feat/gemini-proxy
+check_dir=$(mktemp -d)/integration
+git worktree add --detach "$check_dir" HEAD
+git -C "$check_dir" merge --no-commit --no-ff origin/feat/gemini-proxy
 (cd "$check_dir" && NODE_PATH="$OLDPWD/node_modules" node apps/salida/browser-check.cjs)
+git -C "$check_dir" merge --abort
+git worktree remove "$check_dir"
 ```
 
 El navegador carga el parser real, prueba también la vista previa sin el paquete y
 ejecuta las rutas HTTP de chat y visión con el Worker de B en Node. Las respuestas
-de Open-Meteo y Gemini son locales y controladas. No requiere credenciales.
-La prueba también cubre el consentimiento, la edición del formulario durante
-una consulta y los errores visibles de esquema y de fechas.
+de Open-Meteo, Gemini y el proveedor personal son simuladas. No requiere credenciales.
+La prueba compara la descarga TXT con el texto enviado a la API de voz simulada.
+También cubre el consentimiento, el foco al enviar con Enter y al cambiar de campo
+durante una consulta, los errores de esquema y las fechas inválidas.
 
 ## Dos orígenes y configuración
 
@@ -59,10 +62,16 @@ una consulta y los errores visibles de esquema y de fechas.
   `response_format: json_object`. La clave se conserva solo en memoria. Se borra al
   recargar o con **Borrar**. Se envía exclusivamente en la cabecera de autorización
   del proveedor seleccionado. Este modo no envía la foto. No guardes claves en archivos.
+  El navegador comprueba el esquema y filtra el resumen, los motivos, los riesgos,
+  el equipo y `readAloud` antes de publicar el informe. El filtro local en
+  `js/content.js` usa los mismos patrones de contenido que el Worker de B.
+  Al cambiar esos patrones, actualizá ambas copias y repetí la regresión.
 - El adaptador busca `../../packages/trails/index.js` desde el documento. Al servir
   solo Salida, incluí los módulos de A en `/packages/trails/` o ajustá
   `window.KUNTUR_CONFIG.trailsUrl` a su ruta en el mismo origen. Sin ellos queda la
   previsualización de puntos y elevaciones, sin calcular tiempos ni desnivel.
+  En esa vista, las coordenadas y las alturas presentes deben ser decimales válidos.
+  Si un valor falla, se rechaza el archivo entero y se conserva la selección anterior.
   Los errores del parser instalado no activan el modo de vista previa.
   El adaptador usa las grabaciones de `parseGpx` para distinguir un cero medido
   de una altura ausente y recuperar los cortes en los puntos de `buildProfile`.
@@ -91,7 +100,11 @@ una hora local, el pronóstico se rechaza porque las muestras no traen el
 desplazamiento horario individual. El contrato B solo expresa horas en
 `safeWindow`. Para mostrar una ventana, el resumen debe identificar la fecha
 de la primera muestra como AAAA-MM-DD y las dos horas deben caer dentro del
-intervalo de datos de ese día. En caso de duda la tarjeta indica “Sin definir”.
+intervalo de datos de ese día. Se admiten dos horas nulas si no se propone una ventana.
+Si la propuesta es incompleta, incompatible con la decisión o imposible de verificar,
+se descarta el informe entero. Lo mismo ocurre ante contenido no permitido.
+La tarjeta “Solo clima” conserva el pronóstico y muestra “Sin definir”.
+La voz, la impresión y el TXT usan esa misma tarjeta.
 
 Se autoriza un solo salto, con consentimiento por consulta. Las operaciones son
 secuenciales, con límites por grafo y máximos de 10 invocaciones, 10 solicitudes

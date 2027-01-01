@@ -36,3 +36,30 @@ temporal y verificar diff, sumas y gitleaks. Sin tocar otras ramas ni desplegar.
 - Las capturas revelaron que la guía de la cumbre coincidía con un corte. Se quitó
   para perfiles discontinuos y se separaron las áreas. Leaflet mostró dos subtrazados.
   Evidencias en /tmp/ks-C-shots/ e informe de la revisión en /tmp/ks-C-fix1.md.
+
+## Enmienda C · segunda QA de msimatt · fix2
+
+Sobre dee3ab4, conservar el contrato original y limitar los cambios propios a apps/**.
+Integrar main por merge y probar B en un worktree temporal. Rechazar el informe entero
+si se descarta la ventana o si algún texto infringe la regla de contenido. Verificar
+pantalla, voz, TXT, pronóstico conservado y destino exclusivo de la clave personal.
+Sin A, rechazar GPX con valores no decimales. En el peer, conservar el foco al enviar
+con Enter y al cambiar de campo, con éxito y error. Repetir `npm test`, `node --test
+apps/salida/*.test.js`, `node apps/salida/browser-check.cjs` con B, capturas a 1280 y
+390 px, sumas, diff y Gitleaks. Entregar SHA y PR 4 en borrador, sin publicar los sitios.
+
+- Referencia de C 15/15. Merge normal de main 26a8ff4 sin conflictos. La suite raíz
+  pasó de 0 a 25 pruebas. Chromium pasó la regresión previa con B 7e7bff1.
+- Las dos regresiones de Node fallaron sobre la versión previa por falta de rechazo.
+  La nueva tarjeta conserva el resumen determinístico, sin publicar texto del modelo
+  descartado. La descarga real coincidió con la cadena enviada a la voz simulada.
+- Se actualizó B durante la prueba. Repetida la integración con 54537f7 y sus reglas
+  para distinguir expresiones de salud, clima y terreno. BYOK rechazó los cinco
+  campos ensayados, sin enviar la clave de prueba a otros orígenes ni incluir la foto.
+- Chromium rechazó GPX con hexadecimal, exponente, fracción fuera de rango y altura
+  binaria. Conservó el punto anterior. En el peer, Enter conservó el foco visible
+  durante y después del éxito o error, incluso al cambiar de campo. Sin doble envío.
+- Node 17/17 en C, 25/25 en la raíz, 244/244 entre A, B y C. Chromium y axe a 1280 y
+  390 px sin infracciones detectadas en las vistas probadas. Open-Meteo real entregó
+  24 horas al peer en una comprobación adicional. Capturas en /tmp/ks-C-shots/
+  e informe por SHA en /tmp/ks-C-fix2.md. Sin inferencia de pago ni despliegue.

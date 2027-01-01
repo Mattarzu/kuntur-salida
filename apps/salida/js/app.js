@@ -46,12 +46,13 @@ function report(b = demo, zone = "") {
   stop();
   const example = b === demo;
   const [label, path] = {
+    weather: ["Solo clima", "M4 24a20 20 0 1 0 40 0 20 20 0 1 0-40 0M24 22v12m0-21v1"],
     caution: ["Precaución", "M24 4 46 43H2ZM24 17v11m0 7v.5"],
     go: ["Go", "M4 24a20 20 0 1 0 40 0 20 20 0 1 0-40 0m10 0 7 7 13-14"],
     "no-go": ["No salir", "M4 24a20 20 0 1 0 40 0 20 20 0 1 0-40 0m6-14 28 28"],
   }[b.decision];
   put("cardTrail", route.name + " · " + pointLabel(route));
-  put("mode", example ? "Modo demo" : personal ? "BYOK" : "Gemini");
+  put("mode", example ? "Modo demo" : b.decision === "weather" ? "24 h" : personal ? "BYOK" : "Gemini");
   put("verdict", label);
   $("signal").setAttribute("d", path);
   put("summary", b.summary);
@@ -67,6 +68,7 @@ function report(b = demo, zone = "") {
       return li;
     }),
   );
+  $("gearTitle").hidden = !b.gearChecklist.length;
   $("gear").replaceChildren(
     ...b.gearChecklist.map((item) => {
       const label = document.createElement("label"),
@@ -91,7 +93,7 @@ function cardText() {
     "Ventana segura: " + $("window").textContent,
     "Retorno límite: " + $("turn").textContent,
     ...Array.from($("reasons").children, (li) => li.textContent),
-    "Equipo",
+    ...(gear.length ? ["Equipo"] : []),
     ...gear,
     $("disclaimer").textContent,
   ].join("\n");
@@ -356,11 +358,24 @@ $("allow").onclick = async () => {
       }),
       front: async ({ reader, clima }, instructions) => {
         if (controller.signal.aborted) return;
-        renderForecast($("forecast"), clima);
+        const summary = renderForecast($("forecast"), clima);
         if (!model) return;
+        const zone = clima.hours[0].time.slice(0, 10) + " · " + clima.timezone;
+        // Dejar una tarjeta útil incluso si falla el modelo. Voz y TXT usan esta misma vista.
+        report(
+          {
+            decision: "weather",
+            summary,
+            safeWindow: { start: null, turnaround: null },
+            reasons: ["El pronóstico por sí solo no determina si conviene salir."],
+            hazards: [],
+            gearChecklist: [],
+          },
+          zone,
+        );
         put("status", "Generando informe…");
         const b = await briefing(run, model, instructions, { terreno: reader, clima }, photo);
-        return { b, zone: clima.hours[0].time.slice(0, 10) + " · " + clima.timezone };
+        return { b, zone };
       },
     });
     if (controller.signal.aborted) return;

@@ -31,7 +31,8 @@ export function budget(signal) {
       if (response.status === 429) {
         const retry = response.headers.get("Retry-After");
         throw new Error(
-          "Límite de consultas." + (retry ? " Reintento permitido en " + retry + "." : " Probá más tarde."),
+          "Límite de consultas." +
+            (/^\d{1,8}$/.test(retry) ? " Reintentá en " + retry + " s." : " Probá más tarde."),
         );
       }
       check(response.ok, "Consulta fallida (HTTP " + response.status + ").");
@@ -361,4 +362,5 @@ export function renderForecast(container, data) {
   }
   details.append(label, table);
   container.replaceChildren(summary, details);
+  return summary.textContent;
 }

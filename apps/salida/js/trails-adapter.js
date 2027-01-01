@@ -59,6 +59,19 @@ export function terrain(route) {
   return Object.fromEntries(fields.filter((key) => route[key] != null).map((key) => [key, route[key]]));
 }
 
+// Misma sintaxis decimal que packages/trails. Number también aceptaría bases
+// alternativas y exponentes. Comprobar la fracción en el límite evita redondearla.
+function decimal(value, limit) {
+  const text = value?.trim();
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text)) throw new Error("Decimal inválido en el GPX.");
+  const number = Number(text);
+  const [whole, fraction = ""] = text.split(".");
+  if (Math.abs(number) > limit || (Math.abs(Number(whole)) === limit && /[1-9]/.test(fraction))) {
+    throw new Error("Valor fuera de rango en el GPX.");
+  }
+  return number;
+}
+
 // Vista previa sin cálculo de distancia, desnivel o tiempos.
 function preview(text) {
   const xml = new DOMParser().parseFromString(text, "application/xml");
@@ -66,7 +79,6 @@ function preview(text) {
   if (root.localName !== "gpx" || xml.querySelector("parsererror")) throw new Error("GPX inválido.");
   const children = (node, name) =>
     Array.from(node.children).filter((el) => el.namespaceURI === root.namespaceURI && el.localName === name);
-  const number = (value) => (value?.trim() ? Number(value) : NaN);
   const points = [];
   let section = 0,
     name;
@@ -76,18 +88,18 @@ function preview(text) {
     const route = track.localName === "rte";
     for (const group of route ? [track] : children(track, "trkseg")) {
       for (const item of children(group, route ? "rtept" : "trkpt")) {
-        const ele = number(children(item, "ele")[0]?.textContent);
+        const ele = children(item, "ele")[0];
         points.push({
-          lat: number(item.getAttribute("lat")),
-          lon: number(item.getAttribute("lon")),
-          ele: Number.isFinite(ele) ? ele : null,
+          lat: decimal(item.getAttribute("lat"), 90),
+          lon: decimal(item.getAttribute("lon"), 180),
+          ele: ele ? decimal(ele.textContent, Number.MAX_SAFE_INTEGER) : null,
           section,
         });
       }
       section++;
     }
   }
-  if (!points.length || !points.every((p) => Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180)) {
+  if (!points.length) {
     throw new Error("Faltan puntos válidos en el GPX.");
   }
   return { name: name || "Mi GPX", points, preview: true };

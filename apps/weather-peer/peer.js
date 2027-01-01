@@ -3,8 +3,10 @@ import { budget, loadNetwork, forecast, renderForecast } from "./runtime.js";
 const status = document.querySelector("#status");
 const output = document.querySelector("#data");
 const form = document.querySelector("form");
+const button = form.querySelector("button");
 form.onsubmit = async (event) => {
   event.preventDefault();
+  if (button.hasAttribute("aria-disabled")) return;
   const { lat, lon, ele } = form.elements;
   const point = {
     lat: lat.valueAsNumber,
@@ -12,8 +14,7 @@ form.onsubmit = async (event) => {
     ele: ele.value ? ele.valueAsNumber : null,
   };
   const run = budget();
-  const button = form.querySelector("button");
-  button.disabled = true;
+  button.setAttribute("aria-disabled", "true");
   status.textContent = "Consultando Open-Meteo…";
   output.replaceChildren();
   try {
@@ -37,6 +38,6 @@ form.onsubmit = async (event) => {
           ? "Tiempo de espera agotado."
           : error.message;
   } finally {
-    button.disabled = false;
+    button.removeAttribute("aria-disabled");
   }
 };
