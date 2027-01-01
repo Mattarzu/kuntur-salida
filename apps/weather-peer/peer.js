@@ -41,3 +41,10 @@ form.onsubmit = async (event) => {
     button.removeAttribute("aria-disabled");
   }
 };
+
+// En la vista previa del monorepo, Salida es la carpeta hermana. En un origen
+// propio del peer, ../salida/ cae dentro de este sitio: usar la URL prevista.
+const back = document.querySelector("a.back");
+if (back && !/(?:^|\/)(?:apps\/)?weather-peer(?:\/|$)/.test(location.pathname)) {
+  back.href = back.dataset.standalone;
+}

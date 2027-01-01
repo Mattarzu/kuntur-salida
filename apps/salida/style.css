@@ -745,3 +745,22 @@ dialog input {
     display: inline;
   }
 }
+
+/* La advertencia entra en la tarjeta aunque falte Barlow Condensed. */
+#card {
+  container-type: inline-size;
+}
+#decision {
+  max-width: 100%;
+  min-width: 0;
+}
+#verdict {
+  min-width: 0;
+  max-width: 100%;
+}
+#decision {
+  font-size: min(clamp(2rem, 6.4vw, 3.45rem), 11cqi);
+}
+.large #decision {
+  font-size: min(clamp(1.7rem, 5.4vw, 3.2rem), 10.5cqi);
+}

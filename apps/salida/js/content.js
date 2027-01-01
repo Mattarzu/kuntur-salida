@@ -31,6 +31,9 @@ const healthTerms = [
   /\b(?:ecograf\w*|ultrasound|tomograf\w*|tac|ct scan|analisis de (?:sangre|orina)|blood test|biopsia|biopsy)\b/,
   /\b(?:presenta|padece|sufre|tiene) (?:una |un )?(?:cuadro|afeccion|infeccion|enfermedad)\b/,
   /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/,
+  /\b(?:anemia|anaemia|angina|cancer|tumor\w*|leucemia|hepatitis|meningitis|artritis|artrosis|gastritis|ulcera\w*|migran\w*|jaqueca\w*)\b/,
+  /\b(?:amoxicil\w*|amoxicillin|azitromic\w*|penicil\w*|ibuprofeno|omeprazol\w*|loratad\w*|salbutamol|corticoide\w*|antibiotics?)\b/,
+  /\b(?:tom[ae]|tomar|tome|tomen|take|taking)\s+(?:un[ao]?\s+|la\s+|el\s+|your\s+)?(?:medicacion|medicamento\w*|remedio\w*|pastilla\w*|antibiotico\w*|\w*(?:cilina|micina|ciclina))\b/,
 ];
 
 export function hasHealthContent(value) {

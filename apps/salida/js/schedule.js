@@ -6,10 +6,11 @@ const measure =
   /^(?:[.,]\d+)?\s*(?:[°º%]|(?:mm|cm|m|km|hpa|mb|j|grados?|metros?|kilómetros?|milímetros?|minutos?|litros?|nudos?)\b)/;
 const cue = /\b(?:las?|hora|horario|ventana(?: segura)?)\s*:?\s*$/;
 const separator = /^\s*(?:[-–—−]|(?:a|hasta|y|al)\s*(?:las?\s+)?)\s*$/;
+// Admite adjetivos entre el verbo y la hora: «salida recomendada a las 22:00».
 const departure =
-  /\b(?:salir|sal[ií]|salga|salida|partir|part[ií]|partida|inicio|arranc(?:ar|[aá]))(?: a)?(?: las?)?[ :] *$/;
+  /\b(?:salir|sal[ií]|salga|salida|partir|part[ií]|partida|inicio|arranc(?:ar|[aá]))(?:\s+(?:recomendada|prevista|sugerida|estimada|ideal|segura|programada|planeada))?(?: a)?(?: las?)?[ :] *$/;
 const returning =
-  /\b(?:regresar|regres[aá]|regreso|volver|volv[eé]|vuelva|retorno|retorn(?:ar|[aá])|vuelta)(?: a)?(?: las?)?[ :] *$/;
+  /\b(?:regresar|regres[aá]|regreso|volver|volv[eé]|vuelva|retorno|retorn(?:ar|[aá])|vuelta)(?:\s+(?:recomendado|recomendada|previsto|prevista|sugerido|sugerida|estimado|estimada|ideal|seguro|segura|programado|programada|planeado|planeada))?(?: a)?(?: las?)?[ :] *$/;
 const iso = /\d{4}-\d{2}-\d{2}/g;
 
 // También se reciben horas dictadas, en especial en readAloud.
@@ -62,7 +63,15 @@ export function matchesSchedule(value, { start, turnaround }, date) {
   // No interpretar los guiones de una fecha como separadores de horas.
   const prose = text
     .replace(iso, " ")
+    .replace(/\bmedianoche\b/g, "00:00")
+    .replace(/\bmediod[ií]a\b/g, "12:00")
     .replace(wordHour, (word) => wordValue.get(word))
+    // «veinte y media» y «20 y cuarto» son horas con minutos.
+    .replace(/\b(\d{1,2})\s+y\s+media\b/g, "$1:30")
+    .replace(/\b(\d{1,2})\s+y\s+cuarto\b/g, "$1:15")
+    .replace(/\b(\d{1,2})\s+menos\s+cuarto\b/g, (_, hour) =>
+      String((Number(hour) + 23) % 24) + ":45",
+    )
     .replace(
       /(\d)(?: h(?:s|oras?)?)? de la (mañana|madrugada|tarde|noche)\b/g,
       (_, digit, part) => digit + (["mañana", "madrugada"].includes(part) ? " am" : " pm"),
