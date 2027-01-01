@@ -1,0 +1,9 @@
+{
+  "name": "@kuntur/oaw-gemini-edge-router",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": "./index.js",
+  "files": ["index.js"],
+  "license": "MIT",
+  "description": "Fetch client for a publisher-funded Gemini proxy on the Open Agentic Web"
+}
