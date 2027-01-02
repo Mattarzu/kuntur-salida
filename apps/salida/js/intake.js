@@ -402,6 +402,35 @@ function isOutingClause(clause) {
   return outingOtherGear.some((pattern) => pattern.test(clause));
 }
 
+function collapsePautaSeparators(text) {
+  return text
+    .replace(/[!?;\r\n]+/g, " ")
+    .replace(/(?<!\d)\.|\.(?!\d)/g, " ")
+    .replace(/(?<!\d),|,(?!\d)/g, " ")
+    .replace(/(?<!\d):|:(?!\d)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function hasOutingQuantity(text) {
+  if (/\p{N}/u.test(text)) return true;
+  const numbered = wordsToNumbers(text);
+  return numbered !== text && /\p{N}/u.test(numbered);
+}
+
+function hasRepeatCue(text) {
+  broadRepeat.lastIndex = 0;
+  const found = broadRepeat.test(text);
+  broadRepeat.lastIndex = 0;
+  if (found) return true;
+  const normalized = normalizeIntake(text);
+  if (normalized === text) return false;
+  broadRepeat.lastIndex = 0;
+  const again = broadRepeat.test(normalized);
+  broadRepeat.lastIndex = 0;
+  return again;
+}
+
 function isSafeOutingText(value) {
   if (typeof value !== "string" || value.length > 1800) return false;
   const text = foldText(value)
@@ -420,7 +449,14 @@ function isSafeOutingText(value) {
     if (clauses.length < 2) return false;
     if (!clauses.every((part) => isOutingClause(part) || isOutingForecast(part))) return false;
   }
-  return count > 0;
+  if (count === 0) return false;
+  // `, . ; :` y el salto de línea continúan la pauta: no pueden separar la
+  // cantidad de la repetición para que cada trozo parezca una salida segura.
+  if (hasOutingQuantity(text) && hasRepeatCue(text)) {
+    const whole = collapsePautaSeparators(text);
+    return isOutingClause(whole) || isOutingForecast(whole);
+  }
+  return true;
 }
 
 function hasRepeatedIntake(value) {

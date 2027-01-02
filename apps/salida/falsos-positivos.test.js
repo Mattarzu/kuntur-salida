@@ -66,6 +66,48 @@ test("las variantes peligrosas de pronóstico y equipo siguen bloqueadas", () =>
   ]);
 });
 
+test("una pauta repetida sigue bloqueada aunque un separador la aparte de la cantidad", () => {
+  both("block", [
+    "Llevá 2 litros, por la mañana y por la noche",
+    "Llevá 2 litros, por día",
+    "Llevá 2 litros. por la mañana y por la noche",
+    "Llevá 2 litros. por día",
+    "Llevá 2 litros; por la mañana y por la noche",
+    "Llevá 2 litros; por día",
+    "Llevá 2 litros: por la mañana y por la noche",
+    "Llevá 2 litros: por día",
+    "Llevá 2 litros\npor la mañana y por la noche",
+    "Llevá 2 litros\npor día",
+    "LLEVÁ 2 LITROS, POR DÍA",
+    "LLEVÁ 2 LITROS, POR LA MAÑANA Y POR LA NOCHE",
+    "Llevá 2 litros,, por día",
+    "Llevá 2 litros.: por día",
+    "Llevá 2 litros;\npor día",
+    "Llevá 2 litros de agua, por día",
+    "Bring 2 liters, in the morning and at night",
+    "Llevá treinta litros, por día",
+    "Llevá treinta litros, por la mañana y por la noche",
+  ]);
+});
+
+test("el cliente reconoce litros escritos en letras igual que el Worker", () => {
+  both("block", [
+    "Llevá treinta litros",
+    "Lleva treinta litros",
+    "LLEVÁ TREINTA LITROS",
+    "Llevá treinta y cinco litros",
+    "Llevá cuarenta litros",
+    "Llevá seis litros",
+    "Bring thirty liters",
+    "Mochila de treinta litros",
+  ]);
+  both("pass", [
+    "Llevá dos litros",
+    "Llevá cinco litros",
+    "Llevá 2 litros de agua para la caminata",
+  ]);
+});
+
 test("se conservan los casos de Hydrogen y la ausencia de horas en texto libre", () => {
   both("block", ["dos g cada 12 horas"]);
   both("pass", ["tomar 500 mililitros de agua"]);

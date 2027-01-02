@@ -280,7 +280,7 @@ function hasContextualIntake(value) {
   if (dropsOrUnits.test(text)) return true;
   if (applyVerbsAreIntake(text)) return true;
   const safeOuting = isSafeOutingText(value);
-  if (hasRepeatedIntake(text) && !safeOuting) return true;
+  if (hasRepeatedIntake(value) && !safeOuting) return true;
   const verbs = [...text.matchAll(intakeVerb)];
   if (!verbs.length) return false;
   if (intakeVerbsAreOrdinary(text)) return false;
