@@ -7,7 +7,7 @@ function record(properties) {
   return { type: "object", properties, required: Object.keys(properties), additionalProperties: false }
 }
 
-export const briefing = record({
+const briefingFields = {
   decision: { type: "string", enum: ["go", "caution", "no-go"] },
   summary: text,
   reasons: list,
@@ -16,7 +16,17 @@ export const briefing = record({
   gearChecklist: list,
   readAloud: text,
   disclaimer: { type: "string", enum: [disclaimer] }
-})
+}
+
+// Structured departure and return, optional so earlier contract B replies still match.
+export const briefing = {
+  ...record({
+    ...briefingFields,
+    departure_time: { ...time, description: "Local departure HH:MM or null" },
+    return_time: { ...time, description: "Local return HH:MM or null" }
+  }),
+  required: Object.keys(briefingFields)
+}
 
 export const object = value => value !== null && typeof value === "object" && !Array.isArray(value)
 export const string = (value, max = 32768) =>
@@ -137,6 +147,16 @@ export function output(text, schema) {
     for (const t of Object.values(result.safeWindow)) {
       if (t !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error()
     }
+    const hhmm = t => t === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+    for (const key of ["departure_time", "return_time"]) {
+      if (key in result && !hhmm(result[key])) throw new Error()
+    }
+    const departure = "departure_time" in result ? result.departure_time : result.safeWindow.start
+    const back = "return_time" in result ? result.return_time : result.safeWindow.turnaround
+    if (("departure_time" in result && departure !== result.safeWindow.start) ||
+        ("return_time" in result && back !== result.safeWindow.turnaround) ||
+        (("departure_time" in result || "return_time" in result) &&
+          departure && back && !(departure < back))) throw new Error()
   }
   return result
 }

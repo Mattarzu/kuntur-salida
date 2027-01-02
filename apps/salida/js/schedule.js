@@ -6,23 +6,19 @@ const measure =
   /^(?:[.,]\d+)?\s*(?:[°º%]|(?:mm|cm|m|km|hpa|mb|j|grados?|metros?|kilómetros?|milímetros?|minutos?|litros?|nudos?)\b)/;
 const cue = /\b(?:las?|hora|horario|ventana(?: segura)?)\s*:?\s*$/;
 const separator = /^\s*(?:[-–—−]|(?:a|hasta|y|al)\s*(?:las?\s+)?)\s*$/;
-// Admite adjetivos entre el verbo y la hora: «salida recomendada a las 22:00».
-const departure =
-  /\b(?:salir|sal[ií]|salga|salida|partir|part[ií]|partida|inicio|arranc(?:ar|[aá]))(?:\s+(?:recomendada|prevista|sugerida|estimada|ideal|segura|programada|planeada))?(?: a)?(?: las?)?[ :] *$/;
-const returning =
-  /\b(?:regresar|regres[aá]|regreso|volver|volv[eé]|vuelva|retorno|retorn(?:ar|[aá])|vuelta)(?:\s+(?:recomendado|recomendada|previsto|prevista|sugerido|sugerida|estimado|estimada|ideal|seguro|segura|programado|programada|planeado|planeada))?(?: a)?(?: las?)?[ :] *$/;
 const iso = /\d{4}-\d{2}-\d{2}/g;
 
 // También se reciben horas dictadas, en especial en readAloud.
 const words = (
   "cero una dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince " +
-  "dieciseis diecisiete dieciocho diecinueve veinte veintiuna veintidos veintitres"
+  "dieciseis diecisiete dieciocho diecinueve veinte veintiuna veintiuno veintidos veintitres"
 ).split(" ");
 const wordValue = new Map(words.map((word, i) => [word, i]));
 wordValue.set("un", 1);
 wordValue.set("dieciséis", 16);
 wordValue.set("veintidós", 22);
 wordValue.set("veintitrés", 23);
+wordValue.set("veintiún", 21);
 // "veintiuna" antes que "una", y formas con tilde, para no partir la palabra.
 const wordHour = new RegExp(
   "\\b(" + [...wordValue.keys()].sort((a, b) => b.length - a.length).join("|") + ")\\b",
@@ -37,6 +33,28 @@ function clock({ hour, minutes = "00", period }, sharedPeriod) {
   }
   return String(hour).padStart(2, "0") + ":" + minutes;
 }
+
+const minuteValue = {
+  cinco: "05", diez: "10", quince: "15", veinte: "20", veinticinco: "25", treinta: "30",
+  "treinta y cinco": "35", cuarenta: "40", "cuarenta y cinco": "45", cincuenta: "50",
+  "cincuenta y cinco": "55",
+};
+const minuteWords = new RegExp(
+  "\\b(\\d{1,2})\\s+(?:y\\s+)?(" +
+    Object.keys(minuteValue).sort((a, b) => b.length - a.length).join("|") +
+    ")\\b",
+  "g",
+);
+// «a las 8 y 10» dicta minutos; «entre 8 y 10» es un rango.
+const clockCueBefore = (whole, offset) =>
+  /\b(?:las?|hora|salir|salida|partir|partida|inicio|volver|regresar|regreso|retorno)\s*$/.test(
+    whole.slice(0, offset),
+  );
+
+const departureWord =
+  /\b(?:salir|sal[ií]|sale|salen|salga|salimos|salida|partir|part[ií]|parta|parten|partida|inicio|iniciar|inici[aá]|comenzar|comienzo|arranc\w*|empezar)\b/g;
+const returningWord =
+  /\b(?:regres\w*|volver|volv[eé]|volvemos|vuelv\w+|vuelta|retorn\w*|retorno)\b/g;
 
 function proposesWindow(text) {
   // Admitir «sin ventana segura» y «no se pudo definir una ventana».
@@ -67,14 +85,48 @@ export function matchesSchedule(value, { start, turnaround }, date) {
     .replace(/\bmediod[ií]a\b/g, "12:00")
     .replace(wordHour, (word) => wordValue.get(word))
     // «veinte y media» y «20 y cuarto» son horas con minutos.
-    .replace(/\b(\d{1,2})\s+y\s+media\b/g, "$1:30")
-    .replace(/\b(\d{1,2})\s+y\s+cuarto\b/g, "$1:15")
+    .replace(/\b(\d{1,2})\s+(?:y\s+)?media\b/g, "$1:30")
+    .replace(/\b(\d{1,2})\s+(?:y\s+)?cuarto\b/g, "$1:15")
     .replace(/\b(\d{1,2})\s+menos\s+cuarto\b/g, (_, hour) =>
-      String((Number(hour) + 23) % 24) + ":45",
+      String((Number(hour) + 23) % 24).padStart(2, "0") + ":45",
+    )
+    // Minutos dictados: «ocho y treinta», «ocho treinta», «8 y 45».
+    .replace(minuteWords, (_, hour, word) => hour + ":" + minuteValue[word])
+    .replace(
+      /\b(\d{1,2})\s+y\s+([0-5]?\d)\b(?!\s*(?:y\b|[-–—−]|(?:a|hasta|al)\b))/g,
+      (all, hour, minute, offset, whole) =>
+        Number(minute) >= 13 || clockCueBefore(whole, offset) ? hour + ":" + minute.padStart(2, "0") : all,
+    )
+    .replace(/\b(\d{1,2})\s+([0-5]\d)\b(?!\s*(?:y\b|[-–—−]|(?:a|hasta|al)\b))/g, (all, hour, minute) =>
+      Number(minute) >= 13 ? hour + ":" + minute : all,
+    )
+    // Horas con h intermedia: «8h30», «8 h 30».
+    .replace(/\b(\d{1,2})\s*h\s*([0-5]\d)\b/g, "$1:$2")
+    // Horas con coma: «8,30». Con unidad detrás sigue siendo una medida («8,30 km»).
+    .replace(
+      /\b(\d{1,2}),([0-5]\d)\b(?!\s*(?:[°º%]|mm\b|cm\b|km\b|m\b|hpa\b|mb\b|kg\b|metros?\b|kilómetros?\b|milímetros?\b|grados?\b|litros?\b|nudos?\b))/g,
+      (all, hour, minute, offset, whole) =>
+        clockCueBefore(whole, offset) || /\b(?:salir|salida|volver|regreso|retorno)\s*$/.test(whole.slice(0, offset))
+          ? hour + ":" + minute
+          : all,
+    )
+    // Horas con punto: «8.30». Un decimal seguido de unidad sigue siendo medida.
+    .replace(/\b(\d{1,2})\.([0-5]\d)\b(?!\s*(?:[°º%]|mm\b|cm\b|km\b|m\b|hpa\b|mb\b|kg\b|metros?\b|kilómetros?\b|milímetros?\b|grados?\b|litros?\b|nudos?\b))/g, "$1:$2")
+    .replace(
+      /\b(\d{1,2})(?:\s*h(?:s|oras?)?)?\s+de la (mañana|madrugada|tarde|noche)\b/g,
+      (_, hour, part) => {
+        const value = Number(hour);
+        // «12 de la noche» es medianoche; «12 de la tarde» es mediodía.
+        if (part === "noche" && value === 12) return "00:00";
+        if (value < 1 || value > 12) return hour + " " + part;
+        // Conservar am/pm para que un rango comparta el sufijo: «de 8 a 10 pm».
+        const morning = part === "mañana" || part === "madrugada";
+        return String(value) + (morning ? " am" : " pm");
+      },
     )
     .replace(
-      /(\d)(?: h(?:s|oras?)?)? de la (mañana|madrugada|tarde|noche)\b/g,
-      (_, digit, part) => digit + (["mañana", "madrugada"].includes(part) ? " am" : " pm"),
+      /\b(\d{1,2})(?:\s*h(?:s|oras?)?)?\s+(?:del|al) mediod[ií]a\b/g,
+      (_, hour) => (Number(hour) === 12 ? "12:00" : hour),
     );
   const tokens = [...prose.matchAll(candidate)];
   for (let i = 0; i < tokens.length; i++) {
@@ -83,8 +135,14 @@ export function matchesSchedule(value, { start, turnaround }, date) {
     const before = prose.slice(0, token.index);
     const end = token.index + token[0].length;
     const { minutes, period, unit } = token.groups;
-    const leaving = departure.test(before);
-    const comingBack = returning.test(before);
+    // Rol por la palabra de salida o regreso más cercana dentro de la misma
+    // oración, aunque haya otras palabras en medio: «la salida es a las 14:00».
+    const clause = before.slice(Math.max(0, before.search(/[^.;!?]*$/)));
+    const lastIndex = (re) => [...clause.matchAll(re)].at(-1)?.index ?? -1;
+    const leaveAt = lastIndex(departureWord);
+    const backAt = lastIndex(returningWord);
+    const leaving = leaveAt >= 0 && leaveAt > backAt;
+    const comingBack = backAt >= 0 && backAt > leaveAt;
     const explicit = minutes || period || cue.test(before) || leaving || comingBack;
     if (next && separator.test(prose.slice(end, next.index))) {
       const after = prose.slice(next.index + next[0].length);
@@ -109,6 +167,7 @@ export function matchesSchedule(value, { start, turnaround }, date) {
           /\b(?:durante|esperan|prev[eé]n|quedan|faltan|lleva|duran)\s*$/.test(before));
       const duration =
         /\b(?:en|durante|por|próximas|últimas|duración de|dentro de)\s*$/.test(before) ||
+        (Boolean(unit) && !clockCue && /\bde\s*$/.test(before)) ||
         /^ de\b/.test(after) ||
         span ||
         token.groups.hour === "24";

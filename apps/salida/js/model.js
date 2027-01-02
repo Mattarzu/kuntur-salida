@@ -23,7 +23,7 @@ const closed = (properties) => ({
   required: Object.keys(properties),
   additionalProperties: false,
 });
-const schema = closed({
+const briefingFields = {
   decision: { type: "string", enum: ["go", "caution", "no-go"] },
   summary: prose,
   reasons: items,
@@ -32,7 +32,17 @@ const schema = closed({
   gearChecklist: items,
   readAloud: prose,
   disclaimer: { type: "string", enum: [disclaimer] },
-});
+};
+// Salida y retorno como campos estructurados HH:MM. Opcionales para aceptar
+// informes del contrato B anterior; si vienen, mandan sobre safeWindow.
+const timeFields = {
+  departure_time: { ...clock, description: "Hora de salida HH:MM local o null" },
+  return_time: { ...clock, description: "Hora de retorno HH:MM local o null" },
+};
+const schema = {
+  ...closed({ ...briefingFields, ...timeFields }),
+  required: Object.keys(briefingFields),
+};
 
 function freeText(b) {
   return [b.summary, ...b.reasons, ...b.hazards, ...b.gearChecklist, b.readAloud];
@@ -62,6 +72,23 @@ export function validateBriefing(b) {
     b.disclaimer !== disclaimer
   ) {
     throw new Error("Informe incompleto o inválido.");
+  }
+  const timed = ["departure_time", "return_time"].filter((key) => Object.hasOwn(b, key));
+  if (timed.some((key) => !time(b[key]))) {
+    throw new Error("Informe incompleto o inválido.");
+  }
+  if (timed.length) {
+    const departure = Object.hasOwn(b, "departure_time") ? b.departure_time : b.safeWindow.start;
+    const back = Object.hasOwn(b, "return_time") ? b.return_time : b.safeWindow.turnaround;
+    if (
+      (Object.hasOwn(b, "departure_time") && departure !== b.safeWindow.start) ||
+      (Object.hasOwn(b, "return_time") && back !== b.safeWindow.turnaround) ||
+      (departure && back && !(departure < back))
+    ) {
+      throw new Error(
+        "Informe descartado. No se pudo verificar la ventana propuesta con el pronóstico horario.",
+      );
+    }
   }
   if (freeText(b).some(hasHealthContent)) {
     throw new Error("Informe descartado por contenido no permitido. Podés consultar el pronóstico horario.");
@@ -115,6 +142,7 @@ export async function briefing(run, router, instructions, results, photo) {
     "No incluyas contenido médico ni consejos de salud en ningún campo.",
     "Usá solo los datos meteorológicos, el terreno y el equipo. Incluí en summary únicamente la fecha local de la primera muestra en formato AAAA-MM-DD. Limitá safeWindow a ese día y al intervalo observado. Si no hay ventana verificable usá null en ambas horas. No asumas que el perfil es completo.",
     "En los textos solo podés repetir las horas exactas de safeWindow. Con horas nulas no sugieras una ventana ni menciones horarios.",
+    "Indicá la salida y el retorno en departure_time y return_time (HH:MM o null), iguales a safeWindow.start y safeWindow.turnaround, con departure_time anterior a return_time.",
     "Devolvé solo JSON con estos tipos: decision (go, caution o no-go), summary y readAloud (texto), reasons, hazards y gearChecklist (listas de texto), safeWindow con start y turnaround (HH:MM o null), disclaimer con el valor literal " +
       disclaimer,
     JSON.stringify(results),

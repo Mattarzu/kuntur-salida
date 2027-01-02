@@ -34,6 +34,15 @@ const healthTerms = [
   /\b(?:anemia|anaemia|angina|cancer|tumor\w*|leucemia|hepatitis|meningitis|artritis|artrosis|gastritis|ulcera\w*|migran\w*|jaqueca\w*)\b/,
   /\b(?:amoxicil\w*|amoxicillin|azitromic\w*|penicil\w*|ibuprofeno|omeprazol\w*|loratad\w*|salbutamol|corticoide\w*|antibiotics?)\b/,
   /\b(?:tom[ae]|tomar|tome|tomen|take|taking)\s+(?:un[ao]?\s+|la\s+|el\s+|your\s+)?(?:medicacion|medicamento\w*|remedio\w*|pastilla\w*|antibiotico\w*|\w*(?:cilina|micina|ciclina))\b/,
+  // Capa 1: pautas y formas farmacéuticas, sin nombrar el fármaco.
+  /\bcada\s+(?:\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|veinticuatro)\s*(?:h|hs|hrs|horas?)\b/,
+  /\b(?:every|each)\s+(?:\d{1,2}|one|two|three|four|six|eight|twelve)\s*(?:h|hs|hrs|hours?)\b/,
+  /\d\s*(?:mg|mcg|ug|ml|cc|g|gr|gramos?|miligramos?|microgramos?|mililitros?)\b/,
+  /\b(?:comprimidos?|capsulas?|tabletas?|grageas?|jarabes?|ampollas?|puffs?|inhalaci(?:on|ones)|supositorios?|posologia|dosificacion)\b/,
+  /\b(?:tablets?|capsules?|syrups?|drops of medicine)\b/,
+  /\b\d+\s+gotas?\b|\bgotas?\s+(?:cada|de\s+(?:solucion|medicamento|colirio))|\b(?:tomar|tome|toma|tomar)\s+(?:\w+\s+){0,2}gotas\b/,
+  // Capa 2: fármacos frecuentes, incluidos los de montaña.
+  /\b(?:acetazolamid[ae]|diamox|dexametasona|dexamethasone|diclofenac[oa]?|naproxen[oa]?|ketorolac[oa]?|dipirona|metamizol|cefalexina|cephalexin|ibuprofen[oa]?|paracetamol|acetaminofen|acetaminophen|aspirin[ae]?|acido acetilsalicilico|nifedipin[ae]|sildenafil[oa]?|tadalafil[oa]?|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadin[ae]|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicin[ae]|ciprofloxacina|eritromicina|doxiciclina|amoxicillin|penicillin|insulin[ae]?)\b/,
 ];
 
 export function hasHealthContent(value) {

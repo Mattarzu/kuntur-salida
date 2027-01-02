@@ -1,0 +1,153 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { matchesSchedule } from "./js/schedule.js";
+import { briefing, demo, validateBriefing } from "./js/model.js";
+
+const window = { start: "08:00", turnaround: "14:00" };
+const date = "2027-01-01";
+
+test("clock expressions of every family are compared with the verified window", () => {
+  for (const text of [
+    "Salir a las 8.30 y volver a las 14:00.",
+    "Inicio previsto a las 14:00.",
+    "Salida recomendada para las 14:00.",
+    "Regresar antes de las 08:00.",
+    "Salir a las ocho y treinta.",
+    "Salir a las ocho treinta.",
+    "Volver a las veintiuno.",
+    "Salir desde las 14:00.",
+    "Volver hasta las 08:00.",
+    "Regreso previsto para las 08:00.",
+    "Salir a las 8 y 30.",
+    "Volver a las catorce treinta.",
+    "Partida a las 8h30.",
+    "Salir a las 8,30.",
+    "La salida es a las 14:00.",
+    "Regresar a más tardar a las 08:00.",
+    "Volvemos a las 8:00.",
+  ])
+    assert.equal(matchesSchedule(text, window, date), false, text);
+  assert.equal(
+    matchesSchedule("Salir a las 12 de la noche.", { start: "12:00", turnaround: "16:00" }, date),
+    false,
+  );
+  assert.equal(
+    matchesSchedule("Salir a las 12 de la noche.", { start: "00:00", turnaround: "06:00" }, date),
+    true,
+  );
+});
+
+test("durations are not clock times and matching clock expressions still pass", () => {
+  for (const text of [
+    "Caminata de 3 horas, salir a las 08:00.",
+    "Marcha de 2 h. Volver a las 14:00.",
+    "Salir a las 08:00 y volver a las 14:00.",
+    "Salida prevista a las 8.00, regreso antes de las 14:00.",
+    "Salir a las ocho y volver a las catorce.",
+  ])
+    assert.equal(matchesSchedule(text, window, date), true, text);
+  for (const text of ["Caminata de 3 horas.", "Lluvia durante 3 horas.", "Unas 3 horas de marcha."])
+    assert.equal(matchesSchedule(text, { start: null, turnaround: null }, date), true, text);
+});
+
+function screened(text) {
+  try {
+    validateBriefing({ ...sample, readAloud: text });
+    return false;
+  } catch (error) {
+    assert.match(error.message, /contenido/i, text);
+    return true;
+  }
+}
+
+test("intake patterns and common mountain drugs are screened", () => {
+  for (const text of [
+    "Tomar 1 comprimido cada 8 horas.",
+    "Tomar 1 g cada 12 horas.",
+    "Una cápsula cada 6 horas.",
+    "Tomar 500 mg.",
+    "Tomar 5 ml de jarabe.",
+    "Dos puff si hace falta.",
+    "20 gotas antes de subir.",
+    "Acetazolamida",
+    "DEXAMETASONA",
+    "diclofenac",
+    "Naproxeno",
+    "ketorolac",
+    "Dipirona",
+    "cefalexina",
+    "Ibuprofeno",
+    "paracetamol",
+    "Aspirina",
+    "nifedipina",
+    "sildenafil",
+  ])
+    assert.equal(screened(text), true, text);
+  for (const text of [
+    "PRECAUCIÓN",
+    "Precaución: ráfagas en la cumbre.",
+    "Caminata de 3 horas.",
+    "Gotas de lluvia sobre la carpa.",
+    "Villa Dolores",
+    "Llevar frutas deshidratadas y correas de repuesto.",
+    "Depresión del terreno cerca del sendero.",
+    "Agua, abrigo y linterna.",
+  ])
+    assert.equal(screened(text), false, text);
+});
+
+const sample = {
+  ...demo,
+  summary: "2027-01-01. Cielo despejado por la mañana.",
+  reasons: ["Viento leve"],
+  safeWindow: { start: "08:00", turnaround: "14:00" },
+  readAloud: "Salir temprano.",
+};
+
+function personalBriefing(changes) {
+  const content = JSON.stringify({ ...sample, ...changes });
+  const run = { json: async () => ({ choices: [{ message: { content } }] }) };
+  const router = { base: "https://provider.example", credential: crypto.randomUUID(), model: "test" };
+  const hours = Array.from({ length: 24 }, (_, i) => ({
+    time: "2027-01-01T" + String(i).padStart(2, "0") + ":00",
+  }));
+  return briefing(run, router, "test", { clima: { hours } });
+}
+
+test("structured departure and return use a strict HH:MM range and logical order", async () => {
+  const ok = await personalBriefing({ departure_time: "08:00", return_time: "14:00" });
+  assert.equal(ok.departure_time, "08:00");
+  assert.equal(ok.return_time, "14:00");
+  assert.equal((await personalBriefing({ departure_time: null, return_time: null, safeWindow: { start: null, turnaround: null }, summary: "Sin fecha." })).departure_time, null);
+  for (const patch of [
+    { departure_time: "8:00" },
+    { departure_time: "24:00" },
+    { return_time: "14:60" },
+    { departure_time: "08:30" },
+    { return_time: "13:00" },
+    { departure_time: "14:00", return_time: "08:00" },
+    { departure_time: 800 },
+  ])
+    await assert.rejects(personalBriefing(patch), undefined, JSON.stringify(patch));
+  assert.throws(() => validateBriefing({ ...sample, departure_time: "23:60" }));
+  validateBriefing({ ...sample, departure_time: "08:00", return_time: "14:00" });
+});
+
+test("review variants are rejected through the whole briefing", async () => {
+  for (const readAloud of [
+    "Salir a las 8.30 y volver a las 14:00.",
+    "Inicio previsto a las 14:00.",
+    "Salida recomendada para las 14:00.",
+    "Regresar antes de las 08:00.",
+    "Salir a las ocho y treinta.",
+    "Salir a las ocho treinta.",
+    "Volver a las veintiuno.",
+  ])
+    await assert.rejects(personalBriefing({ readAloud }), /ventana/i, readAloud);
+  assert.equal(
+    (await personalBriefing({ readAloud: "Caminata de 3 horas, salir a las 08:00." })).readAloud,
+    "Caminata de 3 horas, salir a las 08:00.",
+  );
+  for (const readAloud of ["Tomar 1 comprimido cada 8 horas.", "Acetazolamida para la altura."])
+    await assert.rejects(personalBriefing({ readAloud }), /contenido/i, readAloud);
+});
