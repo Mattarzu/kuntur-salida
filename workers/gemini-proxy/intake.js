@@ -413,7 +413,10 @@ function collapsePautaSeparators(text) {
 }
 
 function hasOutingQuantity(text) {
-  if (/\p{N}/u.test(text)) return true;
+  if (/\p{N}/u.test(text) || /[½¼¾⅓⅔⅛]/u.test(text)) return true;
+  // «medio» no pasa por wordsToNumbers: sin esto, «medio litro, por día»
+  // se parte y cada trozo parece una salida segura.
+  if (/\b(?:medi[oa]s?|half|halves)\b/u.test(text)) return true;
   const numbered = wordsToNumbers(text);
   return numbered !== text && /\p{N}/u.test(numbered);
 }

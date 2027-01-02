@@ -108,6 +108,44 @@ test("el cliente reconoce litros escritos en letras igual que el Worker", () => 
   ]);
 });
 
+test("medio litro con pauta repetida se bloquea aunque un separador la aparte", () => {
+  both("block", [
+    "Llevá medio litro, por día",
+    "Llevá medio litro. por día",
+    "Llevá medio litro; por día",
+    "Llevá medio litro: por día",
+    "Llevá medio litro\npor día",
+    "Llevá medio litro, por la mañana y por la noche",
+    "Llevá medio litro de agua, por día",
+    "Llevá medio litro de agua. por día",
+    "Llevá medio litro de agua; por día",
+    "Llevá medio litro de agua: por día",
+    "Llevá medio litro de agua\npor día",
+    "Llevá medio litro de agua, por la mañana y por la noche",
+  ]);
+});
+
+test("cada forma de medio litro o fracción con pauta se bloquea en cliente y Worker", () => {
+  both("block", ["Llevá medio, por día"]);
+  both("block", ["Llevá medio litro, por día"]);
+  both("block", ["Llevá un litro y medio, por día"]);
+  both("block", ["Llevá 1/2 litro, por día"]);
+  both("block", ["Llevá 0,5 litros, por día"]);
+  both("block", ["Llevá 0.5 litros, por día"]);
+  both("block", ["Llevá ½ litro, por día"]);
+});
+
+test("los litros escritos en letras con pauta siguen bloqueados", () => {
+  both("block", ["Llevá dos litros, por día"]);
+});
+
+test("el cliente y el Worker bloquean el agua con jarabe", () => {
+  both("block", [
+    "2 litros de agua con jarabe",
+    "Llevá 2 litros de agua con jarabe",
+  ]);
+});
+
 test("se conservan los casos de Hydrogen y la ausencia de horas en texto libre", () => {
   both("block", ["dos g cada 12 horas"]);
   both("pass", ["tomar 500 mililitros de agua"]);
