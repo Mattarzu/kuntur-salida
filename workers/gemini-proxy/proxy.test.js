@@ -1,3 +1,8 @@
+import { readFileSync } from "node:fs"
+import { hasHealthContent } from "../../apps/salida/js/content.js"
+import { hasRepeatedIntake as clientRepeated } from "../../apps/salida/js/intake.js"
+import { hasRepeatedIntake as workerRepeated } from "./intake.js"
+import { output as workerOutput, briefing as workerBriefing } from "./schema.js"
 import { test, beforeEach, afterEach } from "node:test"
 import assert from "node:assert/strict"
 import worker from "./index.js"
@@ -12,7 +17,7 @@ const messages = [{ role: "user", content: "Describe the route." }]
 const vision = { prompt: "Describe the route.", images: [] }
 const result = {
   decision: "caution", summary: "Clouds", reasons: ["Limited visibility"],
-  safeWindow: { start: "08:10", turnaround: null }, hazards: [], gearChecklist: [],
+  safeWindow: { start: "08:10", turnaround: "14:00" }, hazards: [], gearChecklist: [],
   readAloud: "Clouds along the route.", disclaimer: "Informational only. Check official forecasts and local advice."
 }
 const schema = {
@@ -524,4 +529,42 @@ test("client defaults to loopback or HTTPS and supports cancellation", async () 
     init.signal.throwIfAborted()
   }
   await assert.rejects(router.health({ signal: controller.signal }), { name: "AbortError" })
+})
+
+test("worker rejects inverted, half-null or equal safe windows like the client", () => {
+  const base = {
+    decision: "caution", summary: "Viento moderado.", reasons: ["Visibilidad buena."],
+    hazards: [], gearChecklist: [], safeWindow: { start: "08:00", turnaround: "14:00" },
+    readAloud: "Cielo despejado.", disclaimer: "Informational only. Check official forecasts and local advice.",
+  }
+  const rejected = [
+    { safeWindow: { start: "14:00", turnaround: "08:00" } },
+    { safeWindow: { start: "14:00", turnaround: "08:00" }, departure_time: null, return_time: null },
+    { safeWindow: { start: "08:00", turnaround: null } },
+    { safeWindow: { start: "08:00", turnaround: "08:00" } },
+  ]
+  for (const patch of rejected) {
+    assert.throws(() => workerOutput(JSON.stringify({ ...base, ...patch }), workerBriefing), undefined, JSON.stringify(patch))
+  }
+  for (const patch of [{}, { departure_time: null, return_time: null },
+    { safeWindow: { start: null, turnaround: null }, departure_time: null, return_time: null }]) {
+    assert.doesNotThrow(() => workerOutput(JSON.stringify({ ...base, ...patch }), workerBriefing), JSON.stringify(patch))
+  }
+})
+
+test("parity of repeated intake between client and worker over the corpus", () => {
+  const corpus = JSON.parse(readFileSync(new URL("../../apps/salida/corpus-familias.json", import.meta.url)))
+  let n = 0
+  for (const family of corpus.families) {
+    for (const item of family.cases) {
+      if (!item.text) continue
+      n++
+      assert.equal(workerRepeated(item.text), clientRepeated(item.text), family.id + ": " + item.text)
+      if (clientRepeated(item.text)) {
+        assert.equal(hasHealthContent(item.text), true, item.text)
+        assert.throws(() => checkOutputText(item.text), undefined, item.text)
+      }
+    }
+  }
+  assert.ok(n > 300)
 })

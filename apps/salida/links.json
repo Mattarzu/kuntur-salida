@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "networks": {
+    "kuntur_salida": {"clima": "https://kuntur-weather-peer.pages.dev/kuntur_weather_peer"}
+  }
+}

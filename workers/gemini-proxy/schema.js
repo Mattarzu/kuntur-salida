@@ -1,3 +1,4 @@
+import { hasRepeatedIntake } from "./intake.js"
 export const disclaimer = "Informational only. Check official forecasts and local advice."
 const text = { type: "string" }
 const list = { type: "array", items: text }
@@ -7,7 +8,7 @@ function record(properties) {
   return { type: "object", properties, required: Object.keys(properties), additionalProperties: false }
 }
 
-export const briefing = record({
+const briefingFields = {
   decision: { type: "string", enum: ["go", "caution", "no-go"] },
   summary: text,
   reasons: list,
@@ -16,7 +17,17 @@ export const briefing = record({
   gearChecklist: list,
   readAloud: text,
   disclaimer: { type: "string", enum: [disclaimer] }
-})
+}
+
+// Structured departure and return, optional so earlier contract B replies still match.
+export const briefing = {
+  ...record({
+    ...briefingFields,
+    departure_time: { ...time, description: "Local departure HH:MM or null" },
+    return_time: { ...time, description: "Local return HH:MM or null" }
+  }),
+  required: Object.keys(briefingFields)
+}
 
 export const object = value => value !== null && typeof value === "object" && !Array.isArray(value)
 export const string = (value, max = 32768) =>
@@ -105,7 +116,8 @@ const healthTerms = [
   /\b(?:nause\w*|vomit\w*|asma|asthma|diabet\w*|lesion\w*|injur\w*|herida\w*|wounds?|sangrado|bleeding)\b/,
   /\b(?:hipotermia|hypothermia|sunstroke|heat ?stroke|golpe de calor|deshidrat\w*|dehydrat\w*)\b/,
   /\b(?:mal de (?:altura|montana)|(?:altitude|mountain) sickness|presion arterial|blood pressure)\b/,
-  /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/
+  /\b(?:frecuencia cardiaca|heart rate|primeros auxilios|first aid|botiquin\w*)\b/,
+  /\b(?:jarabes?|syrups?)\b/
 ]
 
 export function checkOutputText(value) {
@@ -116,6 +128,7 @@ export function checkOutputText(value) {
       .replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/g, " ")
       .replace(/\bvilla dolores\b/g, " ")
     check(!healthTerms.some(pattern => pattern.test(normalized)))
+    check(!hasRepeatedIntake(value))
   } else if (Array.isArray(value)) {
     value.forEach(checkOutputText)
   } else if (object(value)) {
@@ -137,6 +150,23 @@ export function output(text, schema) {
     for (const t of Object.values(result.safeWindow)) {
       if (t !== null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) throw new Error()
     }
+    const hhmm = t => t === null || /^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+    for (const key of ["departure_time", "return_time"]) {
+      if (key in result && !hhmm(result[key])) throw new Error()
+    }
+    // La ventana se valida por sí sola, igual que en el cliente: no puede estar
+    // invertida ni a medias, aunque departure_time y return_time sean null o no vengan.
+    const windowStart = result.safeWindow.start
+    const windowEnd = result.safeWindow.turnaround
+    if ((windowStart === null) !== (windowEnd === null) ||
+        (windowStart !== null && windowEnd !== null && !(windowStart < windowEnd))) throw new Error()
+    const departure = "departure_time" in result ? result.departure_time : result.safeWindow.start
+    const back = "return_time" in result ? result.return_time : result.safeWindow.turnaround
+    // Igual que el cliente: un campo null no propone hora y se acepta.
+    if (("departure_time" in result && departure !== null && departure !== result.safeWindow.start) ||
+        ("return_time" in result && back !== null && back !== result.safeWindow.turnaround) ||
+        (("departure_time" in result || "return_time" in result) &&
+          departure && back && !(departure < back))) throw new Error()
   }
   return result
 }

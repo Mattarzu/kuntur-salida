@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mark" viewBox="0 0 60 34"><path fill="currentColor" stroke="none" d="M0 2l22 5 8 10 8-10 22-5-6 7-13 3-2 3 13-3-6 6-10 2-6 12-6-12-10-2-6-6 13 3-2-3L6 9zm25 3 5 6 5-6-3-2h-5z"/></symbol>
+ <symbol id="access" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="m3 8 9 1 9-1m-9 2v4l-5 8m5-8 5 8"/></symbol>
+ <symbol id="settings" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+ <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" stroke-width="3"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></symbol>
+ <symbol id="photo" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+ <symbol id="mountain" viewBox="0 0 24 24"><path d="M1 20 10 4l5 9 3-5 5 12H1Zm12-9-2 2-2-2-4 2"/></symbol>
+ <symbol id="chart" viewBox="0 0 24 24"><path d="M3 4v16h18M6 15l5-6 4 3 6-8"/></symbol>
+ <symbol id="map" viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3Zm7-3v15m6-12v15"/></symbol>
+ <symbol id="weather" viewBox="0 0 24 24"><path d="M6 17a5 5 0 0 1 0-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8h-2m-5-5-3 5h5l-3 5"/></symbol>
+ <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1q4 4 0 8m3-11q6 7 0 14"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="return" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h12a5 5 0 0 1 0 10H9"/></symbol>
+ <symbol id="print" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6z"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+</svg>

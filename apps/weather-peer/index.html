@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kuntur Weather &amp; Storm Peer</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&amp;family=Barlow+Condensed:wght@700;800&amp;display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="peer.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <svg aria-hidden="true" viewBox="0 0 60 34">
+          <path
+            fill="currentColor"
+            d="M0 2l22 5 8 10 8-10 22-5-6 7-13 3-2 3 13-3-6 6-10 2-6 12-6-12-10-2-6-6 13 3-2-3L6 9zm25 3 5 6 5-6-3-2h-5z"
+          /></svg
+        >Kuntur <span>Weather Peer</span>
+        <a class="back" href="../salida/" data-standalone="https://kuntur-salida.pages.dev/">← Volver a Kuntur Salida</a>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="wrap">
+          <strong>Pronóstico de montaña · 24 horas</strong>
+          <h1>Clima y tormentas</h1>
+          <p>
+            Consultá ráfagas, precipitación, temperatura por altura y energía disponible para convección
+            (CAPE). No emite alertas oficiales.
+          </p>
+        </div>
+      </div>
+      <div class="wrap">
+        <form>
+          <label
+            >Latitud<input type="number" name="lat" required min="-90" max="90" step="any" value="-31.9833"
+          /></label>
+          <label
+            >Longitud<input
+              type="number"
+              name="lon"
+              required
+              min="-180"
+              max="180"
+              step="any"
+              value="-64.9333"
+          /></label>
+          <label
+            >Altura (m, opcional)<input type="number" name="ele" step="any" placeholder="Automática"
+          /></label>
+          <button>Consultar 24 h →</button>
+          <p>
+            Al consultar, enviás el punto y la altura a <a class="nowrap" href="https://open-meteo.com/">Open-Meteo</a>. Si
+            omitís la altura, se usa la del modelo.
+          </p>
+        </form>
+        <p id="status" role="status"></p>
+        <div id="data"></div>
+        <section>
+          <h2>Red abierta</h2>
+          <p>
+            El agente <b>observador</b> obtiene datos horarios de Open-Meteo. <b>Pronóstico</b> calcula
+            máximos y el rango de temperatura en tu navegador. Las mismas series siempre dan el mismo
+            resultado.
+          </p>
+          <p>
+            Otra web puede cargar <code>kuntur_weather_peer</code> con tu permiso y ejecutar los dos agentes
+            en su propio navegador. Este sitio solo publica los archivos de la red.
+          </p>
+          <nav aria-label="Archivos públicos">
+            <a href="agent-manifest.json">Manifiesto</a>
+            <a href="kuntur_weather_peer.network.json">Red JSON</a> <a href="links.json">Enlaces</a>
+            <a href="runtime.js">Runtime JS</a>
+          </nav>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

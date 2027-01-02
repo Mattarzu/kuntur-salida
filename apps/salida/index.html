@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#171815" />
+    <title>Kuntur Salida · Planificá tu sendero</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&amp;family=Barlow+Condensed:wght@600;700;800&amp;display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script src="config.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Saltar al sendero</a>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg aria-hidden="true"><use href="icons.svg#mark" /></svg>Kuntur <span>Salida</span>
+        </div>
+        <button
+          id="access"
+          aria-pressed="false"
+          aria-label="Modo accesible"
+          title="Alto contraste y texto grande"
+        >
+          <svg aria-hidden="true"><use href="icons.svg#access" /></svg><span>Modo accesible</span><i></i>
+        </button>
+        <button id="settings" aria-label="Ajustes del modelo" title="Ajustes del modelo">
+          <svg aria-hidden="true"><use href="icons.svg#settings" /></svg><span class="settings-label">Ajustes</span>
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <div class="hero">
+        <div class="wrap">
+          <div class="eyebrow">
+            <svg aria-hidden="true"><use href="icons.svg#pin" /></svg
+            ><span id="place">Sierras de Córdoba · Argentina</span>
+          </div>
+          <h1>
+            <button id="choose" aria-haspopup="dialog" aria-label="Elegir sendero: Champaquí">
+              <span id="trail">Champaquí</span><svg aria-hidden="true"><use href="icons.svg#down" /></svg>
+            </button>
+          </h1>
+          <div id="location"></div>
+          <div class="actions">
+            <button id="upload" class="solid">
+              <svg aria-hidden="true"><use href="icons.svg#upload" /></svg>Cargar GPX
+            </button>
+            <input type="file" id="gpx" accept=".gpx,application/gpx+xml" hidden />
+            <button id="photoButton">
+              <svg aria-hidden="true"><use href="icons.svg#photo" /></svg>Agregar foto
+            </button>
+            <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div id="notice" role="alert"></div>
+        <div id="attachment" hidden>
+          <img id="preview" alt="Vista previa de la foto del cielo o sendero" /><span id="photoInfo"></span
+          ><button id="remove">Quitar foto</button>
+        </div>
+        <div class="layout">
+          <div class="data">
+            <section aria-labelledby="profileTitle">
+              <div class="row">
+                <h2 id="profileTitle">
+                  <svg aria-hidden="true"><use href="icons.svg#mountain" /></svg>Tu recorrido
+                </h2>
+                <div class="switch" role="group" aria-label="Vista del recorrido">
+                  <button id="profileTab" aria-pressed="true">
+                    <svg aria-hidden="true"><use href="icons.svg#chart" /></svg>Perfil
+                  </button>
+                  <button id="mapTab" aria-pressed="false">
+                    <svg aria-hidden="true"><use href="icons.svg#map" /></svg>Mapa
+                  </button>
+                </div>
+              </div>
+              <dl id="stats"></dl>
+              <div id="plot"></div>
+              <div id="mapView" hidden>
+                <div id="map" role="region" aria-label="Mapa topográfico interactivo"></div>
+                <p id="mapStatus" role="status"></p>
+              </div>
+              <p id="caption" class="note"></p>
+            </section>
+            <section class="weather" aria-labelledby="weatherTitle">
+              <h2 id="weatherTitle">
+                <svg aria-hidden="true"><use href="icons.svg#weather" /></svg>Clima y tormentas
+              </h2>
+              <p>
+                Consultá las próximas 24 horas con Kuntur Weather Peer y
+                <a href="https://open-meteo.com/">Open-Meteo</a>.
+              </p>
+              <button id="ask" class="yellow">
+                Consultar clima <svg aria-hidden="true"><use href="icons.svg#arrow" /></svg>
+              </button>
+              <p id="status" role="status"></p>
+              <div id="forecast"></div>
+            </section>
+          </div>
+          <section id="card" aria-labelledby="briefing">
+            <div class="row">
+              <h2 class="eyebrow" id="briefing">Informe de salida</h2>
+              <span id="mode"></span>
+              <button
+                id="read"
+                aria-label="Leer informe en voz alta"
+                title="Leer informe en voz alta"
+                aria-pressed="false"
+              >
+                <svg aria-hidden="true"><use href="icons.svg#sound" /></svg>
+              </button>
+            </div>
+            <div class="paperOnly" id="cardTrail"></div>
+            <h3 id="decision">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path id="signal" /></svg><span id="verdict"></span>
+            </h3>
+            <p id="summary"></p>
+            <dl id="times">
+              <div>
+                <dt>
+                  <svg aria-hidden="true"><use href="icons.svg#clock" /></svg>Ventana segura
+                </dt>
+                <dd id="window"></dd>
+              </div>
+              <div>
+                <dt>
+                  <svg aria-hidden="true"><use href="icons.svg#return" /></svg>Retorno límite
+                </dt>
+                <dd id="turn"></dd>
+              </div>
+            </dl>
+            <p id="zone" class="note"></p>
+            <h4>Motivos</h4>
+            <ul id="reasons"></ul>
+            <h4 id="gearTitle">Equipo <span id="progress"></span></h4>
+            <div id="gear"></div>
+            <p class="note" id="disclaimer"></p>
+            <div class="actions">
+              <button id="print" class="yellow">
+                <svg aria-hidden="true"><use href="icons.svg#print" /></svg>Imprimir
+              </button>
+              <button id="download">Guardar sin conexión</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="wrap">
+      <strong>Kuntur Salida</strong> <a href="agent-manifest.json">Red de agentes</a
+      ><a href="links.json">Enlaces</a>
+    </footer>
+    <dialog id="picker" aria-labelledby="pickTitle">
+      <h2 id="pickTitle">Elegí un sendero</h2>
+      <div id="presets"></div>
+      <form id="coords">
+        <h3>Usar coordenadas</h3>
+        <div class="row">
+          <label>Latitud<input type="number" step="any" min="-90" max="90" required name="lat" /></label>
+          <label>Longitud<input type="number" step="any" min="-180" max="180" required name="lon" /></label>
+        </div>
+        <div class="actions">
+          <button class="solid">Usar punto</button><button type="button" data-close>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="consent" aria-labelledby="consentTitle">
+      <h2 id="consentTitle">¿Consultar el clima?</h2>
+      <p>
+        Se descargarán el manifiesto y la red pública <strong>kuntur_weather_peer</strong> de
+        <strong id="origin"></strong>. Se ejecutan acá. El sitio externo no recibe tu clave, foto ni archivo
+        GPX.
+      </p>
+      <p>
+        Se enviará el punto <strong id="target"></strong> a api.open-meteo.com para consultar las condiciones
+        por hora.
+      </p>
+      <p id="modelInfo"></p>
+      <div class="actions">
+        <button id="allow" class="solid">Permitir una vez</button
+        ><button id="deny" data-close>Cancelar</button>
+      </div>
+    </dialog>
+    <dialog id="models" aria-labelledby="modelTitle">
+      <h2 id="modelTitle" lang="en">AI model settings</h2>
+      <p id="active"></p>
+      <p>
+        Opcional. Elegí un proveedor compatible con OpenAI que admita CORS y respuestas JSON. La clave queda
+        en memoria hasta recargar o borrar. Solo se envía al proveedor elegido. Las fotos requieren el proxy
+        de Gemini.
+      </p>
+      <form id="byok" method="dialog" autocomplete="off">
+        <label
+          >URL base del proveedor<input
+            name="base"
+            type="url"
+            placeholder="https://api.otari.ai/api/v1"
+            required
+        /></label>
+        <label>Modelo<input name="model" required maxlength="100" /></label>
+        <label>Clave personal<input id="credential" type="password" autocomplete="off" required /></label>
+        <p id="modelError" role="alert"></p>
+        <div class="actions">
+          <button class="solid">Usar modelo</button><button type="button" id="clear">Borrar</button
+          ><button type="button" data-close>Cancelar</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

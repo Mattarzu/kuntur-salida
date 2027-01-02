@@ -1,0 +1,37 @@
+{
+  "metadata": {
+    "name": "kuntur_weather_peer",
+    "description": "Pronóstico horario y señales de tormenta de Open-Meteo.",
+    "front_man": "pronostico"
+  },
+  "max_steps": 4,
+  "tools": [
+    {
+      "name": "pronostico",
+      "function": {
+        "description": "Devuelve las series horarias y sus extremos con fecha y zona local.",
+        "parameters": {
+          "type": "object",
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}, "ele": {"type": "number"}},
+          "required": ["lat", "lon"]
+        }
+      },
+      "instructions": "Consultá observador y resumí máximos de CAPE, ráfagas y precipitación y rango de temperaturas sin inferir alertas oficiales.",
+      "tools": ["observador"]
+    },
+    {
+      "name": "observador",
+      "function": {
+        "description": "Lee 24 horas de pronóstico para el punto solicitado.",
+        "parameters": {
+          "type": "object",
+          "properties": {"lat": {"type": "number"}, "lon": {"type": "number"}, "ele": {"type": "number"}},
+          "required": ["lat", "lon"]
+        }
+      },
+      "instructions": "Usá los datos horarios de Open-Meteo con la altura indicada o la provista por el modelo.",
+      "tools": ["website_open_meteo"]
+    },
+    {"name": "website_open_meteo", "toolbox": "website_open_meteo"}
+  ]
+}

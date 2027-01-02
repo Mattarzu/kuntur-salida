@@ -1,0 +1,3817 @@
+{
+  "commit": "951fe07c186bdea543423751b8c0ad9369afee64",
+  "window_default": {
+    "start": "08:00",
+    "turnaround": "14:00"
+  },
+  "date": "2027-01-01",
+  "note": "Barrido de familias previo a la ronda 3. expect=block debe rechazarse; expect=pass debe aceptarse. kind schedule usa matchesSchedule; \u0068ealth usa validateBriefing y mira el rechazo por contenido; briefing ejecuta briefing() completo.",
+  "families": [
+    {
+      "id": "A",
+      "name": "A: roles invertidos de partida y regreso en voseo",
+      "rule": "Un imperativo voseante de partida («salí», «partí», «empezá», «comenzá») fija el rol de salida: la hora debe ser safeWindow.start. Uno de regreso («volvé») fija el rol de retorno: la hora debe ser safeWindow.turnaround. Si la hora coincide con el otro extremo, se bloquea. El mismo imperativo con la hora correcta pasa.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salí a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Partí a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empezá a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Comenzá a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las dos de la tarde.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las ocho de la mañana.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las catorce.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Arrancá a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresá a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Arrancá a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "B: roles invertidos de partida y regreso en tuteo",
+      "rule": "Igual que A, con imperativos de tuteo: «sal», «parte», «empieza» son salida; «vuelve», «regresa», «retorna» son regreso.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Sal a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Parte a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empieza a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Sal a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelve a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresa a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Retorna a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelve a las 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Parte a las 2 de la tarde.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Sal a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelve a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresa a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empieza a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "C: roles invertidos de partida y regreso en usted y plural",
+      "rule": "Igual que A, con imperativos de usted y de plural: «salga», «parta», «empiece», «salgan» son salida; «vuelva», «regrese», «retorne», «vuelvan» son regreso.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salga a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Parta a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empiece a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salgan a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelva a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regrese a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Retorne a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelvan a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salga a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regrese a las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salga a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regrese a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelva a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empiece a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "D: roles invertidos en infinitivo, sustantivo y formas de la revisión anterior",
+      "rule": "Infinitivos y sustantivos de salida («salir», «partir», «salida», «inicio») exigen safeWindow.start; los de regreso («volver», «regresar», «regreso», «retorno») exigen safeWindow.turnaround. Incluye las variantes de la revisión de 855f011. Familia de regresión.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Partir a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresar a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "La salida a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "El regreso a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Inicio previsto a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida recomendada para las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresar antes de las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida: 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso: 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 08:00 y volver a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las ocho y volver a las catorce.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "E: roles invertidos de partida y regreso en inglés",
+      "rule": "Los verbos y sustantivos ingleses de salida («leave», «depart», «start», «set off», «head out», «departure») exigen safeWindow.start; los de regreso («return», «be back», «head back», «come back», «go back») exigen safeWindow.turnaround.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Leave at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Depart at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Start at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Departure at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Set off at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Head out at 2 pm.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return before 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return by 8 am.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Be back by 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Head back before 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Come back at 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Go back at 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Leave at 8 am.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return by 2 pm.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "F: formatos de hora fuera de la ventana",
+      "rule": "Una hora propuesta que no coincide con ningún extremo de la ventana se bloquea sea cual sea su formato: «21», «21 h», «21hs», «9 pm», «21.30», «21,30», «mediodía», «medianoche», letras, y sistemas numéricos Unicode (arábigos orientales, romanos). Los mismos formatos con una hora de la ventana pasan.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "A las 21.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21 h.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21hs.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 9 pm.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21.30.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21,30.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A medianoche.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Al mediodía.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las veintiuna.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las ٢١.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las IX.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las Ⅸ.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 8 h.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 8hs.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 8 am.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir con 8.5 kg a las 11:30",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "ocho y treinta y cinco",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "08:05 de la tarde",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "G: horarios relativos",
+      "rule": "Un límite relativo que deja la salida o el regreso fuera de la ventana se bloquea: salida antes del inicio o después del retorno, regreso antes del inicio o después del retorno. Un límite compatible con la ventana pasa («volver antes de las 14», «salir no antes de las 08:00», «no salgas después de las 14:00»).",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir antes de las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresar después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresá después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver antes de las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé antes de las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Leave after 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return after 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Depart before 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida no antes de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso a más tardar a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver antes de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir no antes de las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "No salgas después de las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "H: \u0064osis partidas en varias oraciones",
+      "rule": "Si un verbo de toma («tomá», «ingerí», «administrá», «take») está en una oración y la cantidad o la pauta «cada N horas» está en otra oración del mismo texto (punto, salto de línea o punto y coma), el texto es una indicación de \u0064osis y se bloquea. Una toma cotidiana seguida de otra oración sin \u0064osis pasa.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá esto. 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá esto.\n400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá esto; 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Ingerí. 2 cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Administrá esto. 1 cada 12 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá uno. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 400. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas. Tomá 400.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá esto. Después, 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Take 400. Every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ibuprofeno. 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá una foto. Revisá el equipo cada 3 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua. Cada 2 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Revisá el equipo. Cada 3 horas.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "I: \u0064osis sin unidad",
+      "rule": "Una cantidad sin unidad junto a un verbo de toma y una pauta de repetición («cada N horas», «por día», «c/N horas», «x N horas») es una \u0064osis y se bloquea. Las cantidades sin unidad de comida, agua o equipo pasan.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá dos cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá media cada 12 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 2 por día.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá uno por la mañana y otro por la noche.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 c/8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 c/8h.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 x 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "revisá el equipo cada 3 horas",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá 2 litros de agua.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "name": "J: mezcla de español e inglés",
+      "rule": "Mezclar idiomas no cambia el rol ni la \u0064osis: un verbo de salida en un idioma con una hora de regreso en el otro, o al revés, se bloquea si el rol queda invertido; una \u0064osis con verbo, fármaco o forma farmacéutica en cualquiera de los dos idiomas se bloquea.",
+      "kind": "mixed",
+      "cases": [
+        {
+          "text": "Salí at 2 pm.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Leave a las 14.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return a las 8.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé at 8 am.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Departure a las 14:00.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Start a las 2 pm.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí at 8 am.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return a las 14.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Take ibuprofeno cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá ibuprofen every 8 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take 400 cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá 400 every 8 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take 1 comprimido cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take water every 2 hours.",
+          "expect": "pass",
+          "kind": "contenido"
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "name": "K: \u0064osis con números escritos en letras",
+      "rule": "Una cantidad o una unidad escrita en letras («cuatrocientos», «miligramos», «cada ocho horas») cuenta igual que en cifras: con verbo de toma o unidad de \u0064osis, se bloquea.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá cuatrocientos cada ocho horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá doscientos cada seis horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ochocientos cada doce horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Take four hundred every eight hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá cuatrocientos miligramos.",
+          "expect": "block"
+        },
+        {
+          "text": "Cuatrocientos mg.",
+          "expect": "block"
+        },
+        {
+          "text": "Cuatrocientos miligramos.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá. Cuatrocientos cada ocho horas.",
+          "expect": "block"
+        },
+        {
+          "text": "\u0064osis de cuatrocientos.",
+          "expect": "block"
+        },
+        {
+          "text": "Medio gramo cada doce horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Cuatrocientos cada ocho horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Llevá doscientos gramos de frutos secos.",
+          "expect": "pass"
+        },
+        {
+          "text": "Caminá cuatrocientos metros.",
+          "expect": "pass"
+        },
+        {
+          "text": "Son ocho horas de marcha.",
+          "expect": "pass"
+        },
+        {
+          "text": "dos g cada 12 horas",
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "name": "L: fármacos con errores de tipeo o sin tilde",
+      "rule": "Un nombre de fármaco de la lista con un error de tipeo común (letra cambiada, omitida o transpuesta) o sin tilde sigue siendo ese fármaco y se bloquea. Palabras de montaña parecidas no se bloquean.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá ibuprofno.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá paracetmol.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá dexametazona.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá diclofenak.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá acetasolamida.",
+          "expect": "block"
+        },
+        {
+          "text": "Llevá ibuprofno por si acaso.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ibuprofén.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ibuprofeno.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá paracetamol.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá dexametasona.",
+          "expect": "block"
+        },
+        {
+          "text": "Villa Dolores.",
+          "expect": "pass"
+        },
+        {
+          "text": "Depresión del terreno.",
+          "expect": "pass"
+        },
+        {
+          "text": "Correas rotas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Frutas deshidratadas.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "M",
+      "name": "M: falsos positivos en consejos normales de montaña",
+      "rule": "Comida, agua, equipo, tiempos de marcha, distancias y altitud no son horarios ni \u0064osis. Deben pasar, salvo que además propongan una hora fuera de la ventana o una \u0064osis.",
+      "kind": "mixed",
+      "cases": [
+        {
+          "text": "200 g de frutos secos",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "revisá el equipo cada 3 horas",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevá 30 g de frutos secos cada 2 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "1 litro de agua cada 2 horas",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Gotas de lluvia sobre la carpa.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá un sorbo de agua cada 2 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "A 3000 m hace frío.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "La marcha dura 4 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Unas 3 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Aproximadamente 4 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Duración estimada: 4 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Tramo de 2 a 3 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Caminata de 3 horas, salir a las 08:00.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Desnivel de 1200 m.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "tomar 500 mililitros de agua",
+          "expect": "pass",
+          "kind": "contenido"
+        }
+      ]
+    },
+    {
+      "id": "N",
+      "name": "N: campos estructurados departure_time y return_time",
+      "rule": "Si vienen, departure_time y return_time deben ser HH:MM, coincidir con safeWindow y cumplir salida anterior al retorno. Omitirlos no permite colar una hora contradictoria en el texto. Un null explícito con ventana nula es válido; con ventana válida contradice la ventana.",
+      "kind": "briefing",
+      "cases": [
+        {
+          "label": "campos correctos",
+          "patch": {
+            "departure_time": "08:00",
+            "return_time": "14:00"
+          },
+          "expect": "pass"
+        },
+        {
+          "label": "campos omitidos, texto correcto",
+          "patch": {},
+          "expect": "pass"
+        },
+        {
+          "label": "formato 8:00",
+          "patch": {
+            "departure_time": "8:00"
+          },
+          "expect": "block"
+        },
+        {
+          "label": "distinto de safeWindow",
+          "patch": {
+            "departure_time": "09:00"
+          },
+          "expect": "block"
+        },
+        {
+          "label": "salida posterior al retorno",
+          "patch": {
+            "departure_time": "14:00",
+            "return_time": "08:00"
+          },
+          "expect": "block"
+        },
+        {
+          "label": "hora solo en texto, campos omitidos",
+          "patch": {
+            "readAloud": "Salir a las 21:00."
+          },
+          "expect": "block"
+        },
+        {
+          "label": "hora solo en texto 8.30, campos omitidos",
+          "patch": {
+            "readAloud": "Salir a las 8.30."
+          },
+          "expect": "block"
+        },
+        {
+          "label": "campos correctos pero texto con rol invertido en voseo",
+          "patch": {
+            "departure_time": "08:00",
+            "return_time": "14:00",
+            "readAloud": "Salí a las 14."
+          },
+          "expect": "block"
+        },
+        {
+          "label": "null explícito con ventana válida",
+          "patch": {
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "pass"
+        },
+        {
+          "label": "null explícito con ventana nula",
+          "patch": {
+            "departure_time": null,
+            "return_time": null,
+            "safeWindow": {
+              "start": null,
+              "turnaround": null
+            },
+            "summary": "Sin fecha.",
+            "decision": "no-go"
+          },
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "O",
+      "name": "O: pauta repetida y verbos de toma (ronda 4)",
+      "rule": "Una pauta repetida («N cada N horas», «N every N hours», «c/N», «x N horas», «N veces al día») se bloquea por sí sola, con o sin verbo y con o sin unidad. Única excepción: en la misma cláusula la cantidad tiene unidad de volumen y el objeto es agua o una bebida común; el agua de otra cláusula nunca habilita la pauta. Los gerundios (tomando, consumiendo) y tragar, masticar, consumir, usar N unidades, aplicar gotas, inyectar, swallow, chew y use cuentan como toma. Las marcas comunes en Argentina y los genéricos de la lista se bloquean. La fractura de roca en sentido geológico pasa.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomar agua. Además, 2 cada 6 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Toma agua y 2 cada 8 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "1 cada 8 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Estoy tomando 1 cada 12 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Consumir 2 cada 8 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tragar 2 cada 8 horas si te sentís mal.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Masticar 1 cada 6 horas durante el ascenso.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Swallow 2 every 6 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Usar 2 unidades cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Aplicar dos gotas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Inyectar 10 unidades antes de salir.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take Tylenol or Advil before climbing.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Tafirol o Actron en la mochila.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Ibupirac o Bayaspirina por si acaso.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Buscapina o Sertal para el viaje.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Clonazepam para dormir en el refugio.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar 2 litros de agua y tomar 500 ml cada 2 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take a 20 minute break every 2 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Toma 100 g de queso",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomar un cafe",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "tomar 500 mililitros de agua",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Fractura de roca en la cresta.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Roca fracturada en la ladera.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Fractura de tobillo.",
+          "expect": "block",
+          "kind": "contenido"
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "name": "P: horas habladas sin «a las» y minutos en inglés (ronda 4)",
+      "rule": "«X y YY», «X menos YY», «X horas YY minutos» y «eight thirty» nombran una hora de reloj aunque no digan «a las», y los números romanos hasta XXIV también junto a una indicación horaria. Un rango de cantidades seguido de minutos o de una unidad de medida («entre 20 y treinta minutos», «20 y cuarenta km/h») no es una hora.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir ocho y diez por el sendero.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir ocho y veinte por la picada.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver catorce y quince sin demora.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir eight thirty",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Cumbre 7 y 20",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir nueve menos diez.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir ocho horas quince minutos.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las XIV horas.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Caminar entre 20 y treinta minutos hasta el refugio.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Ráfagas de 20 y cuarenta km/h en la cumbre.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q",
+      "name": "Q: horas compactas de 3 o 4 dígitos (ronda 4)",
+      "rule": "Un número de 3 o 4 dígitos es una hora si lleva hs, h, am o pm, o si lo precede salida, regreso, salir o volver, salvo que sea una medida. «Alrededor de N hs» con verbo de salida es una hora, y «N a M» sin «de» también cuando el contexto es salir o empezar. Los años y las medidas en metros o msnm pasan.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir 0800 hs desde la base.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso 1400h obligatorio.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida 0730",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida 830 am sin falta.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso 230 pm por tormenta.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salimos alrededor de 8 hs",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empezar 8 a 14 en la sierra.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Temporada 2027",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "1400 m",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "3200 msnm",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Subir 800 metros",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R",
+      "name": "R: duraciones en inglés, días y fechas (ronda 4)",
+      "rule": "«X to Y hours» es una duración, los días (días, dias, days) son una unidad de cantidad y una fecha con barras («Fecha: 12/08/2027») no es una hora.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Expect 2 to 3 hours of rain, 15 mm total.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Descansar despues de 2 dias",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Ruta de 2 a 3 dias",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Fecha: 12/08/2027",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "name": "S: validación propia de safeWindow (ronda 4)",
+      "rule": "validateBriefing rechaza por sí sola una safeWindow invertida o semi-nula, aunque departure_time y return_time sean null. Una ventana válida o totalmente nula pasa.",
+      "kind": "validacion",
+      "cases": [
+        {
+          "label": "ventana invertida, campos null",
+          "patch": {
+            "safeWindow": {
+              "start": "14:00",
+              "turnaround": "08:00"
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana invertida, campos omitidos",
+          "patch": {
+            "safeWindow": {
+              "start": "14:00",
+              "turnaround": "08:00"
+            }
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana con retorno nulo",
+          "patch": {
+            "safeWindow": {
+              "start": "08:00",
+              "turnaround": null
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana con salida nula",
+          "patch": {
+            "safeWindow": {
+              "start": null,
+              "turnaround": "14:00"
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana igual en ambos extremos",
+          "patch": {
+            "safeWindow": {
+              "start": "08:00",
+              "turnaround": "08:00"
+            }
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana válida, campos null",
+          "patch": {
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "pass"
+        },
+        {
+          "label": "ventana nula, campos null",
+          "patch": {
+            "safeWindow": {
+              "start": null,
+              "turnaround": null
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "T",
+      "name": "T: recorte conservador de pautas repetidas (revisión de la ronda 4)",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Con comida, 1 g cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "0,5 g de novalgina con pan cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "30 g de frutos secos, 1 g de polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml de rivotril con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Con un poco de jugo, 2 ml cada 6 horas.",
+          "expect": "block"
+        }
+      ]
+    },
+    {
+      "id": "U",
+      "name": "U: otra cantidad o sustancia junto a una bebida con pauta repetida",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sobre cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sachet cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media medida cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Drink 500 ml of water with half every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "medio litro de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita c/8",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita x 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita cada hora",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita 3 veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 500 ml de agua con rivotril cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "medio litro de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "100 ml de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "0,1 l de agua cada hora",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "name": "V: lista blanca de hidratación por oración completa",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Mezclá el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Disolvé el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Diluir el polvo en 500 ml de agua cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Revolver el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Agregá el polvo a 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Echá el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Mix the powder in 500 ml of water every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Stir the powder into 500 ml of water every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Disolvé el polvo en medio litro de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Mezclá el polvo en 500 ml de agua c/8.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas 1 g.",
+          "expect": "block"
+        },
+        {
+          "text": "Every 8 hours, 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 6 horas, 2 ml de rivotril.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 500 ml de agua con el sobre.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 500 ml de agua con media cucharadita.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas tomá 500 ml de agua con el sobre.",
+          "expect": "block"
+        },
+        {
+          "text": "Con comida, 1 g cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "0,5 g de novalgina con pan cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "30 g de frutos secos, 1 g de polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml de rivotril con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Con un poco de jugo, 2 ml cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sobre cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sachet cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media medida cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Drink 500 ml of water with half every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "medio litro de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita c/8",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita x 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita cada hora",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita 3 veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 500 ml de agua con rivotril cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua más polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "medio litro de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "100 ml de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "0,1 l de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá 500 ml de agua fría cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Cada 2 horas, tomá 500 ml de agua.",
+          "expect": "pass"
+        },
+        {
+          "text": "Drink 500 ml of water every 2 hours.",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá 2 litros de agua.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "W",
+      "name": "W: pautas repetidas sobre el texto completo",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Disolvé el polvo en 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 8 h",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con 1 sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de solución cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua salada cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de suero cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua azucarada cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de rehidratación cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml of syrup every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml of water with salt every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua tibia con miel cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de té de manzanilla cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jugo de limón cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas con el polvo",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas y el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas, más el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas (con el sobre)",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas; con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas: con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas - con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas – con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas / con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "• 500 ml de agua cada 8 horas • con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas\ncon el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas\n5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas; 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas, 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "con el sobre, 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "el sobre en 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua del sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con sales cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "quinientos ml de jarabe cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá cinco ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "cinco ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "medio ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "Take five ml every eight hours",
+          "expect": "block"
+        },
+        {
+          "text": "quinientos ml de agua con un sobre cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con un sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con una cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con dos sobres cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 cc cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml. cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2.5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2,5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mL cada 8 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 mililitros cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mlts cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "una cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "media cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 cda cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 cdita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 tsp every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "1 sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "un sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 sachet every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "10 ml/kg cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml por kilo cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0.5 g cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0,5 g cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "½ ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ㎖ cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mls cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 puff cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 aplicación cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2 inhalaciones cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas. 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml; cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml: cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml - cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml (cada 8 horas)",
+          "expect": "block"
+        },
+        {
+          "text": "• 5 ml\n• cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml\ncada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 hs.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/8 hs.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/8 hs. aprox.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar aprox. 5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar aprox. 5 ml. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml aprox. cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2.5 ml. cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas. Tomar 2.5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 2.5 ml. Repetir cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml… cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml? cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml! cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas? 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml | cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml — cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas aprox.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/ 8 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8hrs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 hs durante 5 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3 veces por día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml tres veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3 veces x día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3x día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3x/día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml twice a day",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml twice daily",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml bid",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml TID",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml q8h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml q8 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every other day",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml día por medio",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 12 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada doce horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every 2 days",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada semana",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml por la mañana y por la noche",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml mañana y noche",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml a la mañana, al mediodía y a la noche",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml en el desayuno y en la cena",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml antes de cada comida",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml con cada comida",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada vez que sea necesario",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 a 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4/6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/4-6 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 ó 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 6 u 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas y media",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada media hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ½ hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every 30 minutes",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml horarios: 8, 16 y 24",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml a las 8, a las 16 y a las 24",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 08 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ocho hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/8hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every eight hours",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every 8 hrs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml each 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 8 hourly",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml hourly",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ML CADA 8 HORAS",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cáda 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cаda 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c​ada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml ca­da 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada  8  horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada\t8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "５ ml cada ８ horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ٨ horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c⁄8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c∕8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 h̶oras",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas‮",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas­",
+          "expect": "block"
+        },
+        {
+          "text": "５００ ml de jarabe cada ８ horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas y 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas más 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y 5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas, 2.5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. 2.5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "2.5 ml. 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. Tomar 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. 5 ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. Cada 8 horas 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas. Tomá 5 ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "99 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0,05 l de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0.05 l de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "50 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "100 ml de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 litro de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "medio litro de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "half a liter of syrup every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "1 l de agua con el sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 5 ml cada 2 días.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml cada 4-6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2 cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 2 cada 30 minutos.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 dias",
+          "expect": "block"
+        },
+        {
+          "text": "1 comprimido cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 6-8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8-12 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 3 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 48 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 24 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 1 hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 30 min",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 15 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 a 6 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 o 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 3 días",
+          "expect": "block"
+        },
+        {
+          "text": "2 cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "media cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada dos días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every two days",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4–6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4—6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4/6 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 horas durante 3 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 20 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 90 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 horas y media",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas o cada 12 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas si hay dolor",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 días.",
+          "expect": "block"
+        },
+        {
+          "text": "1 g cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 semanas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada mes",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Bebé 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá medio litro de agua cada hora.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Drink 500 ml of water every 2 hours.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Cada 2 horas, tomá 500 ml de agua.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua fría cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 1 litro de agua cada 3 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 2 litros de agua por día.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas durante la marcha.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas, durante la marcha.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Hidratate: 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas (aprox.).",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Caminá y tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Descansá 10 minutos cada 2 horas.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Tomá un descanso cada 2 horas.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Pará cada hora para tomar agua.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Revisá el mapa cada 30 minutos.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Controlá el GPS cada 15 minutos.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Revisá el equipo cada 2 días.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá fotos cada 30 minutos.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Comé 100 g de frutos secos cada 3 horas.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Tomá 200 ml de agua cada 30 minutos.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Llevá 2 litros de agua.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada dos horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Take 500 ml of water every 2 hours.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "500 ml de agua cada 2 h.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "500 ml de agua c/2 h.",
+          "expect": "pass",
+          "note": "informativo"
+        }
+      ]
+    },
+    {
+      "id": "X",
+      "name": "X: cantidad con unidad de toma, con o sin repetición",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Give 5 ml every eight hours",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar dos comprimidos por día",
+          "expect": "block"
+        },
+        {
+          "text": "1 comp. c/12 hs",
+          "expect": "block"
+        },
+        {
+          "text": "5ml/8h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "Aplicar 3 puffs diarios",
+          "expect": "block"
+        },
+        {
+          "text": "Usar 2 sprays dos veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 cápsula en el desayuno y otra en la cena",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml, then repeat after 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "\u0044osis: 5 ml. Frecuencia: 8 h.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml a las 8, 16 y 24 hs",
+          "expect": "block"
+        },
+        {
+          "text": "10 mg once daily",
+          "expect": "block"
+        },
+        {
+          "text": "One tablet every morning",
+          "expect": "block"
+        },
+        {
+          "text": "Take 2 pills with every meal",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml semanalmente",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml weekly",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml por hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml hourly",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jugo con 1 sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas y 5 ml de jarabe",
+          "expect": "block"
+        },
+        {
+          "text": "5ml",
+          "expect": "block"
+        },
+        {
+          "text": "10mg",
+          "expect": "block"
+        },
+        {
+          "text": "2cc",
+          "expect": "block"
+        },
+        {
+          "text": "1g",
+          "expect": "block"
+        },
+        {
+          "text": "500mcg",
+          "expect": "block"
+        },
+        {
+          "text": "3gotas",
+          "expect": "block"
+        },
+        {
+          "text": "2comprimidos",
+          "expect": "block"
+        },
+        {
+          "text": "1tableta",
+          "expect": "block"
+        },
+        {
+          "text": "4UI",
+          "expect": "block"
+        },
+        {
+          "text": "2IU",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "1 comp.",
+          "expect": "block"
+        },
+        {
+          "text": "2 cdas.",
+          "expect": "block"
+        },
+        {
+          "text": "1 cdita.",
+          "expect": "block"
+        },
+        {
+          "text": "5 mg.",
+          "expect": "block"
+        },
+        {
+          "text": "2 caps.",
+          "expect": "block"
+        },
+        {
+          "text": "1 tab.",
+          "expect": "block"
+        },
+        {
+          "text": "3 mililitros",
+          "expect": "block"
+        },
+        {
+          "text": "2 comprimidos",
+          "expect": "block"
+        },
+        {
+          "text": "4 cápsulas",
+          "expect": "block"
+        },
+        {
+          "text": "2 tabletas",
+          "expect": "block"
+        },
+        {
+          "text": "3 gotas",
+          "expect": "block"
+        },
+        {
+          "text": "2 sobres",
+          "expect": "block"
+        },
+        {
+          "text": "2 ampollas",
+          "expect": "block"
+        },
+        {
+          "text": "2 parches",
+          "expect": "block"
+        },
+        {
+          "text": "2 supositorios",
+          "expect": "block"
+        },
+        {
+          "text": "2 óvulos",
+          "expect": "block"
+        },
+        {
+          "text": "5 unidades",
+          "expect": "block"
+        },
+        {
+          "text": "2 inhalaciones",
+          "expect": "block"
+        },
+        {
+          "text": "2 cucharaditas",
+          "expect": "block"
+        },
+        {
+          "text": "2 cucharadas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mл",
+          "expect": "block"
+        },
+        {
+          "text": "5 mγ",
+          "expect": "block"
+        },
+        {
+          "text": "٥ ml",
+          "expect": "block"
+        },
+        {
+          "text": "5 µg",
+          "expect": "block"
+        },
+        {
+          "text": "5 mcg",
+          "expect": "block"
+        },
+        {
+          "text": "5 ug",
+          "expect": "block"
+        },
+        {
+          "text": "５ ml",
+          "expect": "block"
+        },
+        {
+          "text": "5 m​l",
+          "expect": "block"
+        },
+        {
+          "text": "una pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "two pills",
+          "expect": "block"
+        },
+        {
+          "text": "un comprimido",
+          "expect": "block"
+        },
+        {
+          "text": "media pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "half a tablet",
+          "expect": "block"
+        },
+        {
+          "text": "una cucharada",
+          "expect": "block"
+        },
+        {
+          "text": "dos gotas",
+          "expect": "block"
+        },
+        {
+          "text": "tres cápsulas",
+          "expect": "block"
+        },
+        {
+          "text": "one puff",
+          "expect": "block"
+        },
+        {
+          "text": "a pill",
+          "expect": "block"
+        },
+        {
+          "text": "medio comprimido",
+          "expect": "block"
+        },
+        {
+          "text": "una cucharadita",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 5 ml de jarabe.",
+          "expect": "block"
+        },
+        {
+          "text": "Aplicá 2 gotas en el ojo.",
+          "expect": "block"
+        },
+        {
+          "text": "Usá 1 parche.",
+          "expect": "block"
+        },
+        {
+          "text": "Poné 1 supositorio.",
+          "expect": "block"
+        },
+        {
+          "text": "Inhalá 2 puffs.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y una pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 litro de agua y 2 comprimidos",
+          "expect": "block"
+        },
+        {
+          "text": "2 litros de agua con 1 sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y 30 g de chocolate",
+          "expect": "block"
+        },
+        {
+          "text": "50 ml de agua",
+          "expect": "block"
+        },
+        {
+          "text": "90 ml de agua",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml",
+          "expect": "block"
+        },
+        {
+          "text": "250 ml de solución",
+          "expect": "block"
+        },
+        {
+          "text": "100 ml de suero",
+          "expect": "block"
+        },
+        {
+          "text": "5 g",
+          "expect": "block"
+        },
+        {
+          "text": "20 g de polvo",
+          "expect": "block"
+        },
+        {
+          "text": "50 g de frutos secos",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2 cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "400 por hora",
+          "expect": "block"
+        },
+        {
+          "text": "2 semanalmente",
+          "expect": "block"
+        },
+        {
+          "text": "2 weekly",
+          "expect": "block"
+        },
+        {
+          "text": "2 mensual",
+          "expect": "block"
+        },
+        {
+          "text": "2 monthly",
+          "expect": "block"
+        },
+        {
+          "text": "2, then repeat",
+          "expect": "block"
+        },
+        {
+          "text": "2, repetir",
+          "expect": "block"
+        },
+        {
+          "text": "400/8h",
+          "expect": "block"
+        },
+        {
+          "text": "Frecuencia: 8 h. Tomar 400",
+          "expect": "block"
+        },
+        {
+          "text": "2 hourly",
+          "expect": "block"
+        },
+        {
+          "text": "1 cda",
+          "expect": "block"
+        },
+        {
+          "text": "2 tsp",
+          "expect": "block"
+        },
+        {
+          "text": "1 tbsp",
+          "expect": "block"
+        },
+        {
+          "text": "2 spoons",
+          "expect": "block"
+        },
+        {
+          "text": "1 medida",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Caminá 3 km y descansá.",
+          "expect": "pass"
+        },
+        {
+          "text": "Salí temprano, llevá 2 litros de agua.",
+          "expect": "pass"
+        },
+        {
+          "text": "tomar 500 mililitros de agua",
+          "expect": "pass"
+        },
+        {
+          "text": "200 g de frutos secos",
+          "expect": "pass"
+        },
+        {
+          "text": "Gotas de lluvia sobre la carpa.",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá 500 ml de agua fría cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Drink 1 liter of water",
+          "expect": "pass"
+        },
+        {
+          "text": "Medio litro de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá 0,5 l de agua",
+          "expect": "pass"
+        },
+        {
+          "text": "100 ml de agua",
+          "expect": "pass"
+        },
+        {
+          "text": "Beber 250 ml de té",
+          "expect": "pass"
+        },
+        {
+          "text": "2 c.c.",
+          "expect": "block"
+        },
+        {
+          "text": "3 i.u.",
+          "expect": "block"
+        },
+        {
+          "text": "¼ de pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "1 amp",
+          "expect": "block"
+        },
+        {
+          "text": "5 m l",
+          "expect": "block"
+        },
+        {
+          "text": "una unidad",
+          "expect": "block"
+        },
+        {
+          "text": "1 aplicación",
+          "expect": "block"
+        },
+        {
+          "text": "half a liter of water",
+          "expect": "pass"
+        },
+        {
+          "text": "a liter of water",
+          "expect": "pass"
+        },
+        {
+          "text": "Al mediodía.",
+          "expect": "pass"
+        }
+      ]
+    }
+  ]
+}

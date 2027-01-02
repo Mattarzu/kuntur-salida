@@ -1,0 +1,14 @@
+{
+  "brand": "Kuntur Weather & Storm Peer",
+  "networks": [{
+    "name": "kuntur_weather_peer",
+    "front_man": "pronostico",
+    "hocon": "./kuntur_weather_peer.network.json",
+    "description": "Condiciones por hora y extremos para una coordenada y altura."
+  }],
+  "llm_router": {"base_url": "/api/v1", "model": "gemini", "publisher_funded": true},
+  "allowed_peers": [],
+  "peer_policy": {"mode": "closed", "deny_origins": []},
+  "actions": {"version": 1, "agentTools": ["open_meteo"]},
+  "deployment": {"mode": "static"}
+}
