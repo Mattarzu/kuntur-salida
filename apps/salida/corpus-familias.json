@@ -939,11 +939,11 @@
         },
         {
           "text": "Tomá una foto. Revisá el equipo cada 3 horas.",
-          "expect": "pass"
+          "expect": "block"
         },
         {
           "text": "Tomá 500 ml de agua. Cada 2 horas.",
-          "expect": "pass"
+          "expect": "block"
         },
         {
           "text": "Revisá el equipo. Cada 3 horas.",
@@ -2236,6 +2236,1061 @@
         {
           "text": "Llevá 2 litros de agua.",
           "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "W",
+      "name": "W: pautas repetidas sobre el texto completo",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Disolvé el polvo en 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 8 h",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con 1 sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de solución cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua salada cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de suero cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua azucarada cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de rehidratación cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml of syrup every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml of water with salt every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua tibia con miel cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de té de manzanilla cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jugo de limón cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas con el polvo",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas y el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas, más el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas (con el sobre)",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas; con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas: con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas - con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas – con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas / con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "• 500 ml de agua cada 8 horas • con el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas\ncon el sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas\n5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas; 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas, 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "con el sobre, 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "el sobre en 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua del sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con sales cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "quinientos ml de jarabe cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá cinco ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "cinco ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "medio ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "Take five ml every eight hours",
+          "expect": "block"
+        },
+        {
+          "text": "quinientos ml de agua con un sobre cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con un sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con una cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con dos sobres cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 cc cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml. cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2.5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2,5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mL cada 8 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 mililitros cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mlts cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "una cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "media cucharadita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 cda cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 cdita cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 tsp every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "1 sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "un sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 sachet every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "10 ml/kg cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml por kilo cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0.5 g cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0,5 g cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "½ ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ㎖ cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mls cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 puff cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 aplicación cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2 inhalaciones cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas. 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml; cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml: cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml - cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml (cada 8 horas)",
+          "expect": "block"
+        },
+        {
+          "text": "• 5 ml\n• cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml\ncada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 hs.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/8 hs.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/8 hs. aprox.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar aprox. 5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar aprox. 5 ml. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml aprox. cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2.5 ml. cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas. Tomar 2.5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 2.5 ml. Repetir cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml… cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml? cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml! cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas? 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml | cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml — cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas aprox.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/ 8 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8hrs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 hs durante 5 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3 veces por día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml tres veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3 veces x día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3x día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 3x/día",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml twice a day",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml twice daily",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml bid",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml TID",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml q8h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml q8 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every other day",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml día por medio",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 12 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada doce horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every 2 days",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada semana",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml por la mañana y por la noche",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml mañana y noche",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml a la mañana, al mediodía y a la noche",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml en el desayuno y en la cena",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml antes de cada comida",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml con cada comida",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada vez que sea necesario",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 a 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4/6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/4-6 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 ó 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 6 u 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas y media",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada media hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ½ hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every 30 minutes",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml horarios: 8, 16 y 24",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml a las 8, a las 16 y a las 24",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 08 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ocho hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/8hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every eight hours",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every 8 hrs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml each 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml 8 hourly",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml hourly",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ML CADA 8 HORAS",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cáda 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cаda 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c​ada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml ca­da 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada  8  horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada\t8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "５ ml cada ８ horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ٨ horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c⁄8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c∕8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 h̶oras",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas‮",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas­",
+          "expect": "block"
+        },
+        {
+          "text": "５００ ml de jarabe cada ８ horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas y 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas más 5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y 5 ml cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas, 2.5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. 2.5 ml",
+          "expect": "block"
+        },
+        {
+          "text": "2.5 ml. 500 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. Tomar 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. 5 ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 8 horas. Cada 8 horas 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas. Tomá 5 ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "99 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0,05 l de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "0.05 l de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "50 ml de agua cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "100 ml de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "1 litro de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "medio litro de jarabe cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "half a liter of syrup every 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "1 l de agua con el sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 5 ml cada 2 días.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml cada 4-6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2 cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 2 cada 30 minutos.",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 dias",
+          "expect": "block"
+        },
+        {
+          "text": "1 comprimido cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 6-8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8-12 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 3 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 48 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 24 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 1 hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 30 min",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 15 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 a 6 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 hs",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml c/4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4 o 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 3 días",
+          "expect": "block"
+        },
+        {
+          "text": "2 cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "media cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada dos días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml every two days",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4–6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4—6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4/6 h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 4-6 horas durante 3 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 20 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 90 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 horas y media",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas o cada 12 horas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 8 horas si hay dolor",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 días.",
+          "expect": "block"
+        },
+        {
+          "text": "1 g cada 2 días",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada 2 semanas",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada mes",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Bebé 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá medio litro de agua cada hora.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Drink 500 ml of water every 2 hours.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Cada 2 horas, tomá 500 ml de agua.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua fría cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 1 litro de agua cada 3 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 2 litros de agua por día.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas durante la marcha.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas, durante la marcha.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Hidratate: 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas (aprox.).",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Caminá y tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Descansá 10 minutos cada 2 horas.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Tomá un descanso cada 2 horas.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Pará cada hora para tomar agua.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Revisá el mapa cada 30 minutos.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Controlá el GPS cada 15 minutos.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Revisá el equipo cada 2 días.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá fotos cada 30 minutos.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Comé 100 g de frutos secos cada 3 horas.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Tomá 200 ml de agua cada 30 minutos.",
+          "expect": "block",
+          "note": "informativo: falso positivo aceptado"
+        },
+        {
+          "text": "Llevá 2 litros de agua.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá agua cada 2 horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada dos horas.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "Take 500 ml of water every 2 hours.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "500 ml de agua cada 2 h.",
+          "expect": "pass",
+          "note": "informativo"
+        },
+        {
+          "text": "500 ml de agua c/2 h.",
+          "expect": "pass",
+          "note": "informativo"
         }
       ]
     }

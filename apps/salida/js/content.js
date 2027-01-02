@@ -43,81 +43,7 @@ const healthTerms = [
   /\b(?:acetazolamid[ae]|diamox|dexametasona|dexamethasone|diclofenac[oa]?|naproxen[oa]?|ketorolac[oa]?|dipirona|metamizol|cefalexina|cephalexin|ibuprofen[oa]?|paracetamol|acetaminofen|acetaminophen|aspirin[ae]?|acido acetilsalicilico|nifedipin[ae]|sildenafil[oa]?|tadalafil[oa]?|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadin[ae]|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicin[ae]|ciprofloxacina|eritromicina|doxiciclina|amoxicillin|penicillin|insulin[ae]?)\b/,
 ];
 
-// Toma, ronda 3. Se normaliza el texto completo antes de evaluarlo:
-// números en letras a cifras, sin tildes, y «c/N», «x N horas» y «por día»
-// como pautas de repetición. Luego se evalúa el texto entero, no oración por
-// oración: un verbo de toma en cualquier lugar junto a una cantidad o una
-// pauta repetida en cualquier lugar se bloquea, salvo que cada verbo de toma
-// tenga por objeto agua, bebida, comida u otro objeto cotidiano de montaña.
-
-const units = {
-  cero: 0, un: 1, uno: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7,
-  ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15,
-  dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21,
-  veintiun: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, treinta: 30, cuarenta: 40,
-  cincuenta: 50, sesenta: 60, setenta: 70, ochenta: 80, noventa: 90,
-  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
-  ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
-  seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
-  sixty: 60, seventy: 70, eighty: 80, ninety: 90,
-};
-const hundreds = {
-  cien: 100, ciento: 100, doscientos: 200, doscientas: 200, trescientos: 300, trescientas: 300,
-  cuatrocientos: 400, cuatrocientas: 400, quinientos: 500, quinientas: 500, seiscientos: 600,
-  seiscientas: 600, setecientos: 700, setecientas: 700, ochocientos: 800, ochocientas: 800,
-  novecientos: 900, novecientas: 900,
-};
-const numberWord = new RegExp(
-  "\\b(?:(?:" + Object.keys(hundreds).join("|") + "|one hundred|two hundred|three hundred|four hundred|five hundred|six hundred|seven hundred|eight hundred|nine hundred|hundred)(?:\\s+(?:y\\s+|and\\s+)?(?:uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty))?|mil|thousand|(?:" +
-    Object.keys(units).sort((a, b) => b.length - a.length).join("|") +
-    ")(?:\\s+(?:y|and)\\s+(?:uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|one|two|three|four|five|six|seven|eight|nine))?)\\b",
-  "g",
-);
-function wordsToNumbers(text) {
-  return text.replace(numberWord, (phrase) => {
-    const parts = phrase.split(/\s+/).filter((p) => p !== "y" && p !== "and");
-    let total = 0;
-    let matched = false;
-    for (let i = 0; i < parts.length; i++) {
-      const part = parts[i];
-      if (part === "hundred" && i > 0 && units[parts[i - 1]] !== undefined) {
-        total += units[parts[i - 1]] * 100;
-        matched = true;
-      } else if (hundreds[part] !== undefined) {
-        total += hundreds[part];
-        matched = true;
-      } else if (part === "mil" || part === "thousand") {
-        total = (total || 1) * 1000;
-        matched = true;
-      } else if (units[part] !== undefined) {
-        // «four hundred» ya sumó el multiplicador en la vuelta siguiente.
-        if (parts[i + 1] === "hundred") continue;
-        total += units[part];
-        matched = true;
-      } else {
-        return phrase;
-      }
-    }
-    return matched ? String(total) : phrase;
-  });
-}
-
-function normalizeIntake(value) {
-  return wordsToNumbers(
-    value
-      .normalize("NFKD")
-      .toLowerCase()
-      .replace(/[\p{M}\p{Cf}]/gu, "")
-      .replace(/[\r\n]+/g, " ; ")
-      .replace(/[^\S ]+/g, " "),
-  )
-    .replace(/\bc\s*\/\s*(\d{1,2})\s*(?:h|hs|hrs)?\b/g, "cada $1 horas")
-    .replace(/\b(?:x|cada|every)\s*(\d{1,2})\s*(?:h|hs|hrs)\b/g, "cada $1 horas")
-    .replace(/\bx\s+(\d{1,2})\s+(horas?|hours?)\b/g, "cada $1 $2")
-    .replace(/\b(\d+)\s+(?:por dia|al dia|a day|per day|daily|diarias?)\b/g, "$1 cada dia")
-    .replace(/\b(?:por dia|al dia|per day|a day|daily)\b/g, "cada dia")
-    .replace(/[\s\p{Pd}_]+/gu, " ");
-}
+import { normalizeIntake, wordsToNumbers, hasRepeatedIntake } from "./intake.js";
 
 const repeat =
   /\b(?:cada|every|each)\s+(?:\d{1,2}|dia)\s*(?:h|hs|hrs|horas?|hours?)?\b|\bpor la (?:manana|tarde|noche)\b[^.]*\bpor la (?:manana|tarde|noche)\b|\b(?:morning|night)\b[^.]*\b(?:morning|night)\b/;
@@ -300,82 +226,6 @@ function clauseAllowsRepeat(unit, between, amount, clause, m) {
 const repeatedAt = new RegExp(repeatedIntake.source, "y");
 const quantityStart = /\d+(?:[.,]\d+)?|\b(?:medio|media|half)\b/g;
 
-// Lista blanca por oración completa. Hay pauta repetida cuando la misma
-// oración tiene una repetición y una cantidad, en cualquier orden. Esa pauta
-// bloquea salvo que la oración entera calce con una plantilla cerrada de
-// hidratación, sin ninguna otra palabra.
-const repeatPhrase =
-  "(?:" +
-  "(?:cada|every|each)\\s+\\d{1,2}\\s*(?:h|hs|hrs|horas?|hours?)" +
-  "|(?:cada|every|each)\\s+(?:hora|hour)" +
-  "|\\d{1,2}\\s+veces\\s+(?:cada\\s+dia|por\\s+dia|al\\s+dia)" +
-  "|veces\\s+cada\\s+dia" +
-  "|\\d{1,2}\\s+times\\s+(?:a|per)\\s+day" +
-  "|(?:cada|every|each)\\s+dia" +
-  "|c\\s*/\\s*\\d{1,2}" +
-  "|x\\s+\\d{1,2}\\s*(?:h|hs|hrs|horas?|hours?)" +
-  ")";
-const repeatAnywhere = new RegExp("\\b" + repeatPhrase + "\\b", "g");
-
-const quantityAnywhere =
-  /\p{N}|\b(?:medi[oa]s?|half|halves|mitad(?:es)?|cuart[oa]s?|quarters?|terci[oa]s?|thirds?|gotas?|drops?|sobres?|sachets?|cucharad(?:a|as|ita|itas)|cucharas?|spoons?|teaspoons?|tablespoons?|medidas?|unidades?|units?|comprimidos?|capsulas?|tabletas?|sorbos?|tragos?|puffs?|ampollas?|parches?)\b/u;
-
-const hydrationVerbPhrase = "(?:toma|tomar|tome|bebe|beber|drink|take)";
-const hydrationVolume =
-  "(?:\\d+(?:[.,]\\d+)?\\s*(?:ml|cc|mililitros?|milliliters?|millilitres?|l|litros?|liters?|litres?)|medio\\s+litro|media\\s+litro|half\\s+(?:a\\s+)?(?:liter|litre)|1\\s+(?:litro|liter|litre))";
-const hydrationDrink =
-  "(?:agua|water|bebida\\s+isotonica|jugo|te|mate|caldo|juice|tea|sports\\s+drink)";
-const hydrationAdjective = "(?:fria|frio|tibia|tibio|fresca|fresco|cold|warm)";
-
-const hydrationCore =
-  "(?:" + hydrationVerbPhrase + "\\s+)?" +
-  "(" + hydrationVolume + ")\\s+(?:de|of)\\s+" + hydrationDrink +
-  "(?:\\s+" + hydrationAdjective + ")?";
-
-const hydrationSentence = new RegExp(
-  "^(?:" +
-    hydrationCore + "\\s+" + repeatPhrase +
-    "|" +
-    repeatPhrase + "\\s*,?\\s*" + hydrationCore +
-  ")$",
-);
-
-function volumeOfTemplate(sentence) {
-  const m = sentence.match(new RegExp(hydrationVolume));
-  if (!m) return false;
-  const text = m[0];
-  if (/^(?:medio|media)\s+litro$/.test(text) || /^half\s+/.test(text)) return true;
-  return isLargeVolume(text);
-}
-
-function sentenceIsHydration(sentence) {
-  const clean = sentence
-    .replace(/^[\s,;:]+|[\s,;:]+$/g, "")
-    .replace(/\s+/g, " ");
-  if (!hydrationSentence.test(clean)) return false;
-  return volumeOfTemplate(clean);
-}
-
-function sentenceHasRepeatedSchedule(sentence) {
-  const repeats = [...sentence.matchAll(repeatAnywhere)];
-  if (!repeats.length) return false;
-  let rest = sentence;
-  for (const r of repeats) rest = rest.replace(r[0], " ");
-  return quantityAnywhere.test(rest);
-}
-
-function hasRepeatedIntake(text) {
-  // La oración es la unidad. El punto y coma no la separa: lo que sigue
-  // queda dentro de la misma oración y, si sobra, no calza con la plantilla.
-  const sentences = text.split(/[.!?\n]+/);
-  for (const sentence of sentences) {
-    if (!sentence.trim()) continue;
-    if (!sentenceHasRepeatedSchedule(sentence)) continue;
-    if (!sentenceIsHydration(sentence)) return true;
-  }
-  return false;
-}
-
 // Familia «gotas y unidades»: gotas, unidades o aplicaciones inyectadas.
 const dropsOrUnits =
   /\b\d+\s*(?:gotas?|drops?|unidades|units)\b|\b(?:aplic|inyect|apply|inject)\w*\s+(?:\w+\s+){0,2}(?:gotas?|drops?|unidades|units)\b/;
@@ -454,4 +304,4 @@ export function hasHealthContent(value) {
     .replace(/\b(?:rock|rocks|wall|stone) fractures?\b/g, " ");
   return healthTerms.some((pattern) => pattern.test(normalized)) || hasContextualIntake(value);
 }
-export { wordsToNumbers };
+export { wordsToNumbers, hasRepeatedIntake };

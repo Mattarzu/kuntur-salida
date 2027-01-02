@@ -1,3 +1,4 @@
+import { hasRepeatedIntake } from "./intake.js"
 export const disclaimer = "Informational only. Check official forecasts and local advice."
 const text = { type: "string" }
 const list = { type: "array", items: text }
@@ -126,6 +127,7 @@ export function checkOutputText(value) {
       .replace(/[\p{M}\p{Cf}]/gu, "").replace(/\s+/g, " ")
       .replace(/\bvilla dolores\b/g, " ")
     check(!healthTerms.some(pattern => pattern.test(normalized)))
+    check(!hasRepeatedIntake(value))
   } else if (Array.isArray(value)) {
     value.forEach(checkOutputText)
   } else if (object(value)) {

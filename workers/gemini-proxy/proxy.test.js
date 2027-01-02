@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs"
+import { hasHealthContent } from "../../apps/salida/js/content.js"
+import { hasRepeatedIntake as clientRepeated } from "../../apps/salida/js/intake.js"
+import { hasRepeatedIntake as workerRepeated } from "./intake.js"
 import { output as workerOutput, briefing as workerBriefing } from "./schema.js"
 import { test, beforeEach, afterEach } from "node:test"
 import assert from "node:assert/strict"
@@ -546,4 +550,21 @@ test("worker rejects inverted, half-null or equal safe windows like the client",
     { safeWindow: { start: null, turnaround: null }, departure_time: null, return_time: null }]) {
     assert.doesNotThrow(() => workerOutput(JSON.stringify({ ...base, ...patch }), workerBriefing), JSON.stringify(patch))
   }
+})
+
+test("parity of repeated intake between client and worker over the corpus", () => {
+  const corpus = JSON.parse(readFileSync(new URL("../../apps/salida/corpus-familias.json", import.meta.url)))
+  let n = 0
+  for (const family of corpus.families) {
+    for (const item of family.cases) {
+      if (!item.text) continue
+      n++
+      assert.equal(workerRepeated(item.text), clientRepeated(item.text), family.id + ": " + item.text)
+      if (clientRepeated(item.text)) {
+        assert.equal(hasHealthContent(item.text), true, item.text)
+        assert.throws(() => checkOutputText(item.text), undefined, item.text)
+      }
+    }
+  }
+  assert.ok(n > 300)
 })

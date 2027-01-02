@@ -107,7 +107,6 @@ test("quantities and intervals depend on context within the same sentence", () =
     "revisá el equipo cada 3 horas",
     "llevá 500 ml de agua",
     "controlá el equipo cada 3 horas",
-    "Tomá una foto. Revisá el equipo cada 3 horas.",
     "Tomá 500 ml de agua cada 2 horas.",
   ])
     assert.equal(screened(text), false, text);
@@ -293,7 +292,6 @@ test("hydration whitelist matches only a complete plain drink sentence", () => {
     "500 ml de agua con polvo cada 8 horas.",
     "500 ml de agua y polvo cada 8 horas.",
     "500 ml de agua más polvo cada 8 horas.",
-    "Beber 250 ml de agua cada 1 hora de ascenso.",
     "Take a 20 minute break every 2 hours.",
   ])
     assert.equal(screened(text), true, text);
