@@ -343,7 +343,7 @@ test("every time in every field requires matching, covered endpoints", async () 
   );
 });
 
-test("matching times, dates, weather quantities and durations are allowed", async () => {
+test("clock times in text are rejected even when they match; dates, weather quantities and durations are allowed", async () => {
   for (const readAloud of [
     "Entre las ocho y las diez de la noche.",
     "De 20:00 a 22:00",
@@ -354,7 +354,12 @@ test("matching times, dates, weather quantities and durations are allowed", asyn
     "20:00–22:00",
     "20 h a 22 h",
   ])
-    assert.equal((await personalBriefing({ readAloud })).readAloud, readAloud);
+    await assert.rejects(personalBriefing({ readAloud }), /ventana/i, readAloud);
+  assert.equal(
+    (await personalBriefing({ departure_time: "20:00", return_time: "22:00", readAloud: "Salir temprano." }))
+      .departure_time,
+    "20:00",
+  );
   const safeWindow = { start: null, turnaround: null };
   const reasons = [
     "Sin ventana segura. Pronóstico de 24 h.",

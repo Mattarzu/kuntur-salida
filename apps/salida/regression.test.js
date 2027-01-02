@@ -31,13 +31,14 @@ test("clock expressions of every family are compared with the verified window", 
     matchesSchedule("Salir a las 12 de la noche.", { start: "12:00", turnaround: "16:00" }, date),
     false,
   );
+  // Ronda 3: el texto libre no puede contener horas de reloj, aunque coincidan.
   assert.equal(
     matchesSchedule("Salir a las 12 de la noche.", { start: "00:00", turnaround: "06:00" }, date),
-    true,
+    false,
   );
 });
 
-test("durations are not clock times and matching clock expressions still pass", () => {
+test("durations are not clock times and clock expressions are rejected even when they match", () => {
   for (const text of [
     "Caminata de 3 horas, salir a las 08:00.",
     "Marcha de 2 h. Volver a las 14:00.",
@@ -45,6 +46,8 @@ test("durations are not clock times and matching clock expressions still pass", 
     "Salida prevista a las 8.00, regreso antes de las 14:00.",
     "Salir a las ocho y volver a las catorce.",
   ])
+    assert.equal(matchesSchedule(text, window, date), false, text);
+  for (const text of ["Caminata de 3 horas.", "Marcha de 2 h.", "Unas 3 horas.", "Tramo de 2 a 3 horas."])
     assert.equal(matchesSchedule(text, window, date), true, text);
   for (const text of ["Caminata de 3 horas.", "Lluvia durante 3 horas.", "Unas 3 horas de marcha."])
     assert.equal(matchesSchedule(text, { start: null, turnaround: null }, date), true, text);
@@ -177,9 +180,11 @@ test("review variants are rejected through the whole briefing", async () => {
     "Volver a las veintiuno.",
   ])
     await assert.rejects(personalBriefing({ readAloud }), /ventana/i, readAloud);
+  await assert.rejects(personalBriefing({ readAloud: "Caminata de 3 horas, salir a las 08:00." }), /ventana/i);
   assert.equal(
-    (await personalBriefing({ readAloud: "Caminata de 3 horas, salir a las 08:00." })).readAloud,
-    "Caminata de 3 horas, salir a las 08:00.",
+    (await personalBriefing({ readAloud: "Caminata de 3 horas.", departure_time: null, return_time: null }))
+      .readAloud,
+    "Caminata de 3 horas.",
   );
   for (const readAloud of ["Tomar 1 comprimido cada 8 horas.", "Acetazolamida para la altura."])
     await assert.rejects(personalBriefing({ readAloud }), /contenido/i, readAloud);

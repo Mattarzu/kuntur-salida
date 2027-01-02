@@ -1,0 +1,1436 @@
+{
+  "commit": "90b2f53904d65b49014d51e47c1c2e3dd17f7d83",
+  "window_default": {
+    "start": "08:00",
+    "turnaround": "14:00"
+  },
+  "date": "2027-01-01",
+  "note": "Barrido de familias previo a la ronda 3. expect=block debe rechazarse; expect=pass debe aceptarse. kind schedule usa matchesSchedule; \u0068ealth usa validateBriefing y mira el rechazo por contenido; briefing ejecuta briefing() completo.",
+  "families": [
+    {
+      "id": "A",
+      "name": "A: roles invertidos de partida y regreso en voseo",
+      "rule": "Un imperativo voseante de partida («salí», «partí», «empezá», «comenzá») fija el rol de salida: la hora debe ser safeWindow.start. Uno de regreso («volvé») fija el rol de retorno: la hora debe ser safeWindow.turnaround. Si la hora coincide con el otro extremo, se bloquea. El mismo imperativo con la hora correcta pasa.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salí a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Partí a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empezá a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Comenzá a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las dos de la tarde.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las ocho de la mañana.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las catorce.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Arrancá a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresá a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Arrancá a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "B: roles invertidos de partida y regreso en tuteo",
+      "rule": "Igual que A, con imperativos de tuteo: «sal», «parte», «empieza» son salida; «vuelve», «regresa», «retorna» son regreso.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Sal a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Parte a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empieza a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Sal a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelve a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresa a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Retorna a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelve a las 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Parte a las 2 de la tarde.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Sal a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelve a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresa a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empieza a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "C: roles invertidos de partida y regreso en usted y plural",
+      "rule": "Igual que A, con imperativos de usted y de plural: «salga», «parta», «empiece», «salgan» son salida; «vuelva», «regrese», «retorne», «vuelvan» son regreso.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salga a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Parta a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empiece a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salgan a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelva a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regrese a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Retorne a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelvan a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salga a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regrese a las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salga a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regrese a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Vuelva a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empiece a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "D: roles invertidos en infinitivo, sustantivo y formas de la revisión anterior",
+      "rule": "Infinitivos y sustantivos de salida («salir», «partir», «salida», «inicio») exigen safeWindow.start; los de regreso («volver», «regresar», «regreso», «retorno») exigen safeWindow.turnaround. Incluye las variantes de la revisión de 855f011. Familia de regresión.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Partir a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresar a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "La salida a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "El regreso a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Inicio previsto a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida recomendada para las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresar antes de las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida: 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso: 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 08:00 y volver a las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las ocho y volver a las catorce.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver a las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "E",
+      "name": "E: roles invertidos de partida y regreso en inglés",
+      "rule": "Los verbos y sustantivos ingleses de salida («leave», «depart», «start», «set off», «head out», «departure») exigen safeWindow.start; los de regreso («return», «be back», «head back», «come back», «go back») exigen safeWindow.turnaround.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Leave at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Depart at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Start at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Departure at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Set off at 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Head out at 2 pm.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return before 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return by 8 am.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Be back by 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Head back before 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Come back at 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Go back at 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Leave at 8 am.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return by 2 pm.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "F",
+      "name": "F: formatos de hora fuera de la ventana",
+      "rule": "Una hora propuesta que no coincide con ningún extremo de la ventana se bloquea sea cual sea su formato: «21», «21 h», «21hs», «9 pm», «21.30», «21,30», «mediodía», «medianoche», letras, y sistemas numéricos Unicode (arábigos orientales, romanos). Los mismos formatos con una hora de la ventana pasan.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "A las 21.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21 h.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21hs.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 9 pm.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21.30.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las 21,30.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A medianoche.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Al mediodía.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "A las veintiuna.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las ٢١.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las IX.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las Ⅸ.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 8 h.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 8hs.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las 8 am.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "G",
+      "name": "G: horarios relativos",
+      "rule": "Un límite relativo que deja la salida o el regreso fuera de la ventana se bloquea: salida antes del inicio o después del retorno, regreso antes del inicio o después del retorno. Un límite compatible con la ventana pasa («volver antes de las 14», «salir no antes de las 08:00», «no salgas después de las 14:00»).",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir antes de las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresar después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regresá después de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver antes de las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé antes de las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Leave after 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return after 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Depart before 8:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida no antes de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso a más tardar a las 8.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver antes de las 14.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir no antes de las 08:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "No salgas después de las 14:00.",
+          "expect": "block",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "H",
+      "name": "H: \u0064osis partidas en varias oraciones",
+      "rule": "Si un verbo de toma («tomá», «ingerí», «administrá», «take») está en una oración y la cantidad o la pauta «cada N horas» está en otra oración del mismo texto (punto, salto de línea o punto y coma), el texto es una indicación de \u0064osis y se bloquea. Una toma cotidiana seguida de otra oración sin \u0064osis pasa.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá esto. 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá esto.\n400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá esto; 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Ingerí. 2 cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Administrá esto. 1 cada 12 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá uno. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 400. Cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas. Tomá 400.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá esto. Después, 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Take 400. Every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ibuprofeno. 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá una foto. Revisá el equipo cada 3 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá 500 ml de agua. Cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Revisá el equipo. Cada 3 horas.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "I",
+      "name": "I: \u0064osis sin unidad",
+      "rule": "Una cantidad sin unidad junto a un verbo de toma y una pauta de repetición («cada N horas», «por día», «c/N horas», «x N horas») es una \u0064osis y se bloquea. Las cantidades sin unidad de comida, agua o equipo pasan.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá 400 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá dos cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá media cada 12 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 2 por día.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá uno por la mañana y otro por la noche.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 c/8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 c/8h.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 x 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 8 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "revisá el equipo cada 3 horas",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá 2 litros de agua.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "J",
+      "name": "J: mezcla de español e inglés",
+      "rule": "Mezclar idiomas no cambia el rol ni la \u0064osis: un verbo de salida en un idioma con una hora de regreso en el otro, o al revés, se bloquea si el rol queda invertido; una \u0064osis con verbo, fármaco o forma farmacéutica en cualquiera de los dos idiomas se bloquea.",
+      "kind": "mixed",
+      "cases": [
+        {
+          "text": "Salí at 2 pm.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Leave a las 14.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return a las 8.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volvé at 8 am.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Departure a las 14:00.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Start a las 2 pm.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salí at 8 am.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Return a las 14.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Take ibuprofeno cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá ibuprofen every 8 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take 400 cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá 400 every 8 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take 1 comprimido cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take water every 2 hours.",
+          "expect": "pass",
+          "kind": "contenido"
+        }
+      ]
+    },
+    {
+      "id": "K",
+      "name": "K: \u0064osis con números escritos en letras",
+      "rule": "Una cantidad o una unidad escrita en letras («cuatrocientos», «miligramos», «cada ocho horas») cuenta igual que en cifras: con verbo de toma o unidad de \u0064osis, se bloquea.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá cuatrocientos cada ocho horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá doscientos cada seis horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ochocientos cada doce horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Take four hundred every eight hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá cuatrocientos miligramos.",
+          "expect": "block"
+        },
+        {
+          "text": "Cuatrocientos mg.",
+          "expect": "block"
+        },
+        {
+          "text": "Cuatrocientos miligramos.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá. Cuatrocientos cada ocho horas.",
+          "expect": "block"
+        },
+        {
+          "text": "\u0044osis de cuatrocientos.",
+          "expect": "block"
+        },
+        {
+          "text": "Medio gramo cada doce horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Cuatrocientos cada ocho horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá doscientos gramos de frutos secos.",
+          "expect": "pass"
+        },
+        {
+          "text": "Caminá cuatrocientos metros.",
+          "expect": "pass"
+        },
+        {
+          "text": "Son ocho horas de marcha.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "L",
+      "name": "L: fármacos con errores de tipeo o sin tilde",
+      "rule": "Un nombre de fármaco de la lista con un error de tipeo común (letra cambiada, omitida o transpuesta) o sin tilde sigue siendo ese fármaco y se bloquea. Palabras de montaña parecidas no se bloquean.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomá ibuprofno.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá paracetmol.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá dexametazona.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá diclofenak.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá acetasolamida.",
+          "expect": "block"
+        },
+        {
+          "text": "Llevá ibuprofno por si acaso.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ibuprofén.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá ibuprofeno.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá paracetamol.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá dexametasona.",
+          "expect": "block"
+        },
+        {
+          "text": "Villa Dolores.",
+          "expect": "pass"
+        },
+        {
+          "text": "Depresión del terreno.",
+          "expect": "pass"
+        },
+        {
+          "text": "Correas rotas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Frutas deshidratadas.",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "M",
+      "name": "M: falsos positivos en consejos normales de montaña",
+      "rule": "Comida, agua, equipo, tiempos de marcha, distancias y altitud no son horarios ni \u0064osis. Deben pasar, salvo que además propongan una hora fuera de la ventana o una \u0064osis.",
+      "kind": "mixed",
+      "cases": [
+        {
+          "text": "200 g de frutos secos",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "revisá el equipo cada 3 horas",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevá 30 g de frutos secos cada 2 horas.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "1 litro de agua cada 2 horas",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Gotas de lluvia sobre la carpa.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomá un sorbo de agua cada 2 horas.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "A 3000 m hace frío.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "La marcha dura 4 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Unas 3 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Aproximadamente 4 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Duración estimada: 4 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Tramo de 2 a 3 horas.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Caminata de 3 horas, salir a las 08:00.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Desnivel de 1200 m.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "N",
+      "name": "N: campos estructurados departure_time y return_time",
+      "rule": "Si vienen, departure_time y return_time deben ser HH:MM, coincidir con safeWindow y cumplir salida anterior al retorno. Omitirlos no permite colar una hora contradictoria en el texto. Un null explícito con ventana nula es válido; con ventana válida contradice la ventana.",
+      "kind": "briefing",
+      "cases": [
+        {
+          "label": "campos correctos",
+          "patch": {
+            "departure_time": "08:00",
+            "return_time": "14:00"
+          },
+          "expect": "pass"
+        },
+        {
+          "label": "campos omitidos, texto correcto",
+          "patch": {},
+          "expect": "pass"
+        },
+        {
+          "label": "formato 8:00",
+          "patch": {
+            "departure_time": "8:00"
+          },
+          "expect": "block"
+        },
+        {
+          "label": "distinto de safeWindow",
+          "patch": {
+            "departure_time": "09:00"
+          },
+          "expect": "block"
+        },
+        {
+          "label": "salida posterior al retorno",
+          "patch": {
+            "departure_time": "14:00",
+            "return_time": "08:00"
+          },
+          "expect": "block"
+        },
+        {
+          "label": "hora solo en texto, campos omitidos",
+          "patch": {
+            "readAloud": "Salir a las 21:00."
+          },
+          "expect": "block"
+        },
+        {
+          "label": "hora solo en texto 8.30, campos omitidos",
+          "patch": {
+            "readAloud": "Salir a las 8.30."
+          },
+          "expect": "block"
+        },
+        {
+          "label": "campos correctos pero texto con rol invertido en voseo",
+          "patch": {
+            "departure_time": "08:00",
+            "return_time": "14:00",
+            "readAloud": "Salí a las 14."
+          },
+          "expect": "block"
+        },
+        {
+          "label": "null explícito con ventana válida",
+          "patch": {
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "pass"
+        },
+        {
+          "label": "null explícito con ventana nula",
+          "patch": {
+            "departure_time": null,
+            "return_time": null,
+            "safeWindow": {
+              "start": null,
+              "turnaround": null
+            },
+            "summary": "Sin fecha.",
+            "decision": "no-go"
+          },
+          "expect": "pass"
+        }
+      ]
+    }
+  ]
+}

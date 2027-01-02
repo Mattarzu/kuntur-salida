@@ -81,8 +81,9 @@ export function validateBriefing(b) {
     const departure = Object.hasOwn(b, "departure_time") ? b.departure_time : b.safeWindow.start;
     const back = Object.hasOwn(b, "return_time") ? b.return_time : b.safeWindow.turnaround;
     if (
-      (Object.hasOwn(b, "departure_time") && departure !== b.safeWindow.start) ||
-      (Object.hasOwn(b, "return_time") && back !== b.safeWindow.turnaround) ||
+      // El esquema admite null: un campo nulo no propone hora y se acepta.
+      (Object.hasOwn(b, "departure_time") && departure !== null && departure !== b.safeWindow.start) ||
+      (Object.hasOwn(b, "return_time") && back !== null && back !== b.safeWindow.turnaround) ||
       (departure && back && !(departure < back))
     ) {
       throw new Error(
@@ -141,7 +142,7 @@ export async function briefing(run, router, instructions, results, photo) {
     instructions,
     "No incluyas contenido médico ni consejos de salud en ningún campo.",
     "Usá solo los datos meteorológicos, el terreno y el equipo. Incluí en summary únicamente la fecha local de la primera muestra en formato AAAA-MM-DD. Limitá safeWindow a ese día y al intervalo observado. Si no hay ventana verificable usá null en ambas horas. No asumas que el perfil es completo.",
-    "En los textos solo podés repetir las horas exactas de safeWindow. Con horas nulas no sugieras una ventana ni menciones horarios.",
+    "No escribas horas de reloj en summary, reasons, hazards, gearChecklist ni readAloud: ninguna hora, en cifras, letras, otro sistema de escritura ni números romanos, ni horas relativas como «antes de las» o «después de las», en español o inglés. Las duraciones como «4 horas» sí están permitidas. Con horas nulas no sugieras una ventana.",
     "Indicá la salida y el retorno en departure_time y return_time (HH:MM o null), iguales a safeWindow.start y safeWindow.turnaround, con departure_time anterior a return_time.",
     "Devolvé solo JSON con estos tipos: decision (go, caution o no-go), summary y readAloud (texto), reasons, hazards y gearChecklist (listas de texto), safeWindow con start y turnaround (HH:MM o null), disclaimer con el valor literal " +
       disclaimer,

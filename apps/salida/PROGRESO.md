@@ -16,7 +16,7 @@ Hasta cuatro rondas de revisión con hallazgos Medium+ bloqueantes. Entrega por 
 - La primera simulación de corte del CDN no interceptó la URL. Con interceptación HTTPS verificada, se mostró el error de Leaflet, el perfil siguió visible y el texto de la tarjeta llegó a la API de voz simulada.
 - Sin despliegue ni inferencia de pago. Versiones públicas de ejemplo pendientes de sustituir. El informe de entrega y las capturas quedan fuera del repositorio.
 
-## Enmienda C · QA de mattm2 · fix1
+## Enmienda C · primera revisión de QA · fix1
 
 Sobre dda05c9, solo apps/salida y apps/weather-peer. Aceptación en esta ronda del PR 4
 en borrador, con el límite Medium+ y cuatro rondas del contrato original. Distinguir
@@ -35,9 +35,9 @@ temporal y verificar diff, sumas y gitleaks. Sin tocar otras ramas ni desplegar.
   la ventana 03:00–04:00 con datos desde las 20:00. Los rechazos cortaron las consultas.
 - Las capturas revelaron que la guía de la cumbre coincidía con un corte. Se quitó
   para perfiles discontinuos y se separaron las áreas. Leaflet mostró dos subtrazados.
-  Evidencias en /tmp/ks-C-shots/ e informe de la revisión en /tmp/ks-C-fix1.md.
+  Las evidencias y el informe de la revisión quedan fuera del repositorio.
 
-## Enmienda C · segunda QA de msimatt · fix2
+## Enmienda C · segunda revisión de QA · fix2
 
 Sobre dee3ab4, conservar el contrato original y limitar los cambios propios a apps/**.
 Integrar main por merge y probar B en un worktree temporal. Rechazar el informe entero
@@ -61,10 +61,9 @@ apps/salida/*.test.js`, `node apps/salida/browser-check.cjs` con B, capturas a 1
   durante y después del éxito o error, incluso al cambiar de campo. Sin doble envío.
 - Node 17/17 en C, 25/25 en la raíz, 244/244 entre A, B y C. Chromium y axe a 1280 y
   390 px sin infracciones detectadas en las vistas probadas. Open-Meteo real entregó
-  24 horas al peer en una comprobación adicional. Capturas en /tmp/ks-C-shots/
-  e informe por SHA en /tmp/ks-C-fix2.md. Sin inferencia de pago ni despliegue.
+  24 horas al peer en una comprobación adicional. Las capturas y el informe por SHA quedan fuera del repositorio. Sin inferencia de pago ni despliegue.
 
-## Enmienda C · tercera QA de msimatt · fix3
+## Enmienda C · tercera revisión de QA · fix3
 
 Matt, PR 4 en borrador, sobre 93642f1. Sigue el contrato original de cuatro rondas
 y bloqueo Medium+. Cambios propios solo en apps/**. Integrar main e40b7f1 y validar
@@ -89,7 +88,6 @@ capturas, sumas, diff y Gitleaks. Entrega por SHA sin desplegar ni cambiar main.
 - Node pasó 20/20 en Salida, 227/227 en la raíz y 247/247 en conjunto.
   Chromium pasó la demo sin conexión y la integración con respuestas simuladas.
   Axe no detectó infracciones en las vistas revisadas a 1280 y 390 px. El peer
-  también recibió 24 filas en la consulta adicional a Open-Meteo. Capturas en
-  /tmp/ks-C-shots/ e informe por SHA en /tmp/ks-C-fix3.md.
+  también recibió 24 filas en la consulta adicional a Open-Meteo. Las capturas y el informe por SHA quedan fuera del repositorio.
 - La verificación adicional con D 0f3d782 en una copia temporal marcó el título
   de una prueba. Se corrigió el título y se repitió el control de terminología.
