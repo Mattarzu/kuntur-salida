@@ -35,15 +35,63 @@ const healthTerms = [
   /\b(?:amoxicil\w*|amoxicillin|azitromic\w*|penicil\w*|ibuprofeno|omeprazol\w*|loratad\w*|salbutamol|corticoide\w*|antibiotics?)\b/,
   /\b(?:tom[ae]|tomar|tome|tomen|take|taking)\s+(?:un[ao]?\s+|la\s+|el\s+|your\s+)?(?:medicacion|medicamento\w*|remedio\w*|pastilla\w*|antibiotico\w*|\w*(?:cilina|micina|ciclina))\b/,
   // Capa 1: pautas y formas farmacéuticas, sin nombrar el fármaco.
-  /\bcada\s+(?:\d{1,2}|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|veinticuatro)\s*(?:h|hs|hrs|horas?)\b/,
-  /\b(?:every|each)\s+(?:\d{1,2}|one|two|three|four|six|eight|twelve)\s*(?:h|hs|hrs|hours?)\b/,
-  /\d\s*(?:mg|mcg|ug|ml|cc|g|gr|gramos?|miligramos?|microgramos?|mililitros?)\b/,
+  /\d\s*(?:mg|mcg|ug|miligramos?|microgramos?)\b/,
   /\b(?:comprimidos?|capsulas?|tabletas?|grageas?|jarabes?|ampollas?|puffs?|inhalaci(?:on|ones)|supositorios?|posologia|dosificacion)\b/,
   /\b(?:tablets?|capsules?|syrups?|drops of medicine)\b/,
   /\b\d+\s+gotas?\b|\bgotas?\s+(?:cada|de\s+(?:solucion|medicamento|colirio))|\b(?:tomar|tome|toma|tomar)\s+(?:\w+\s+){0,2}gotas\b/,
   // Capa 2: fármacos frecuentes, incluidos los de montaña.
   /\b(?:acetazolamid[ae]|diamox|dexametasona|dexamethasone|diclofenac[oa]?|naproxen[oa]?|ketorolac[oa]?|dipirona|metamizol|cefalexina|cephalexin|ibuprofen[oa]?|paracetamol|acetaminofen|acetaminophen|aspirin[ae]?|acido acetilsalicilico|nifedipin[ae]|sildenafil[oa]?|tadalafil[oa]?|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadin[ae]|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicin[ae]|ciprofloxacina|eritromicina|doxiciclina|amoxicillin|penicillin|insulin[ae]?)\b/,
 ];
+
+const frequency =
+  /\b(?:cada|every|each)\s+(?:\d{1,2}|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|veinticuatro|one|two|three|four|five|six|eight|twelve)\s*(?:h|hs|hrs|horas?|hours?)\b/;
+const amount = /(?:\d|\b(?:un|uno|una|dos|tres|cuatro|cinco|medio)\b)\s*(?:ml|cc|g|gr|gramos?|mililitros?)\b/;
+// Las demás formas y los fármacos ya bloquean por sí solos.
+const pharmaceuticalContext = /\bgotas?\b/;
+const intakeVerb =
+  /\b(?:tom(?:ar|a|e|en|an|es|amos|alo|ala|arlo|arla|enlo|enla|elo|ela)|inger(?:ir|i|is|e|a|an|ilo|ila)|ingier\w*|administr(?:ar|a|e|en|an|arlo|arla|alo|ala)|take|taking|ingest|administer)\b/g;
+// Beber agua, comer o tomar un sendero son consejos habituales de montaña.
+const ordinaryObject =
+  /^\s+(?:(?:unos?|unas?|al|menos|aproximadamente|solo|cerca|entre|\d+[.,]?\d*|l|litros?|ml|cc|g|gr|gramos?|de|del|el|la|los|las|un|una|a|an|the|of)\s+){0,6}(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|sendero|camino|ruta|desvio|bifurcacion|foto\w*|precaucion\w*|descanso\w*|decision\w*|nota\w*|bateria\w*|energia|water|fluids?|food|trail|path|route|photo\w*|break)\b/;
+// Cantidad sin sustancia, seguida directamente de una frecuencia: «1 g cada 12 horas».
+const bareRepeated =
+  /(?:\d|\b(?:un|uno|una|medio)\b)\s*(?:ml|cc|g|gr|gramos?|mililitros?)\s+(?:cada|every)\s+(?:\d{1,2}|una?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|veinticuatro|one|two|three|four|five|six|eight|twelve)\s*(?:h|hs|hrs|horas?|hours?)\b(?!\s+(?:de\s+)?(?:agua|liquidos?|frutos?|frutas?|comida|bebida\w*|water|food)\b)/;
+
+const ordinaryFood =
+  /^\s*(?:de\s+)?(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|water|fluids?|food)\b/;
+
+function hasIntakeContext(sentence) {
+  const clean = sentence.replace(/\bgotas?\s+de\s+(?:lluvia|agua|rocio|condensacion)\b/g, " ");
+  if (pharmaceuticalContext.test(clean)) return true;
+  for (const verb of clean.matchAll(intakeVerb)) {
+    const rest = clean.slice(verb.index + verb[0].length);
+    const ordinary = rest.match(ordinaryObject);
+    if (!ordinary) return true;
+    const remaining = rest.slice(ordinary[0].length);
+    for (const found of remaining.matchAll(new RegExp(amount.source, "g"))) {
+      const after = remaining.slice(found.index + found[0].length);
+      if (!ordinaryFood.test(after)) return true;
+    }
+  }
+  return false;
+}
+
+function hasContextualIntake(value) {
+  const normalized = value
+    .replace(/[\r\n]+/g, ";")
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[\p{M}\p{Cf}]/gu, "")
+    .replace(/[\s\p{Pd}_]+/gu, " ");
+  if (bareRepeated.test(normalized)) return true;
+  return normalized
+    // Separar oraciones sin partir los decimales.
+    .split(/(?<!\d)[.!?;]+|[.!?;]+(?!\d)/)
+    .some(
+      (sentence) =>
+        (frequency.test(sentence) || amount.test(sentence)) && hasIntakeContext(sentence),
+    );
+}
 
 export function hasHealthContent(value) {
   // Excluir solo el topónimo. Revisar el resto de la frase sin alterar el original.
@@ -57,5 +105,5 @@ export function hasHealthContent(value) {
     .replace(/\bdehydrated (?:food|foods|meals?|fruit)\b/g, " ")
     .replace(/\btorn (?:straps?|seams?|fabric|clothing|clothes|gear|laces|soles?)\b/g, " ")
     .replace(/\b(?:correas?|costuras?|cordones|tela) (?:rot[oa]s?|desgarrad[oa]s?)\b/g, " ");
-  return healthTerms.some((pattern) => pattern.test(normalized));
+  return healthTerms.some((pattern) => pattern.test(normalized)) || hasContextualIntake(value);
 }

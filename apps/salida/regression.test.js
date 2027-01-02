@@ -96,6 +96,39 @@ test("intake patterns and common mountain drugs are screened", () => {
     assert.equal(screened(text), false, text);
 });
 
+test("quantities and intervals depend on context within the same sentence", () => {
+  for (const text of [
+    "200 g de frutos secos",
+    "1 litro de agua cada 2 horas",
+    "revisá el equipo cada 3 horas",
+    "llevá 500 ml de agua",
+    "controlá el equipo cada 3 horas",
+    "Tomá una foto. Revisá el equipo cada 3 horas.",
+    "Tomá 500 ml de agua cada 2 horas.",
+    "Llevá 30 g de frutos secos cada 2 horas.",
+  ])
+    assert.equal(screened(text), false, text);
+  for (const text of [
+    "1 comprimido cada 8 horas",
+    "1 g cada 12 horas",
+    "tomá 1 g cada 8 h",
+    "Ingerí 5 ml",
+    "Administrá 2 ml cada 4 horas",
+    "Tomá cada 6 horas",
+    "Tomá agua y 1 g",
+    "500 mg",
+    "10 mcg",
+    "acetazolamida",
+    "dexametasona",
+    "diclofenac",
+    "naproxeno",
+    "ketorolac",
+    "dipirona",
+    "cefalexina",
+  ])
+    assert.equal(screened(text), true, text);
+});
+
 const sample = {
   ...demo,
   summary: "2027-01-01. Cielo despejado por la mañana.",
