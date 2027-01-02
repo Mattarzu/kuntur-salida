@@ -132,7 +132,7 @@ const intakeVerb =
 // tomar una foto o un sendero. Si el verbo de toma tiene uno de estos
 // objetos, no cuenta como toma.
 const ordinaryObject =
-  /^\s+(?:(?:unos?|unas?|al|menos|aproximadamente|solo|cerca|entre|\d+[.,]?\d*|medio|media|l|litros?|ml|cc|g|gr|gramos?|sorbos?|tragos?|bocados?|puñados?|punados?|de|del|el|la|los|las|un|una|a|an|the|of|some)\s+){0,8}(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|nueces|chocolate|galletas?|barritas?|sendero|camino|ruta|desvio|bifurcacion|foto\w*|precaucion\w*|descanso\w*|decision\w*|nota\w*|bateria\w*|energia|abrigo|linterna|mapa|baston\w*|water|fluids?|drinks?|food|snacks?|trail|path|route|photo\w*|break|pictures?)\b/;
+  /^\s+(?:(?:unos?|unas?|al|menos|aproximadamente|solo|cerca|entre|\d+[.,]?\d*|medio|media|l|litros?|ml|cc|mililitros?|milliliters?|millilitres?|g|gr|gramos?|sorbos?|tragos?|bocados?|puñados?|punados?|de|del|el|la|los|las|un|una|a|an|the|of|some)\s+){0,8}(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|nueces|chocolate|galletas?|barritas?|sendero|camino|ruta|desvio|bifurcacion|foto\w*|precaucion\w*|descanso\w*|decision\w*|nota\w*|bateria\w*|energia|abrigo|linterna|mapa|baston\w*|water|fluids?|drinks?|food|snacks?|trail|path|route|photo\w*|break|pictures?)\b/;
 const ordinaryFood =
   /^\s*(?:de\s+)?(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|nueces|chocolate|water|fluids?|drinks?|food|snacks?)\b/;
 const amountUnit = /\d+(?:[.,]\d+)?\s*(?:ml|cc|g|gr|gramos?|mililitros?)\b/g;
