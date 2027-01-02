@@ -222,3 +222,32 @@ test("conservative repeated intake: food grams, small volumes and drink elsewher
   ])
     assert.equal(screened(text), false, text);
 });
+
+test("drink exception rejects any other quantity or added substance in the clause", () => {
+  for (const text of [
+    "500 ml de agua con media cucharadita cada 6 horas.",
+    "500 ml de agua con medio ml cada 8 horas.",
+    "500 ml de agua con medio sobre cada 8 horas.",
+    "500 ml de agua con medio sachet cada 8 horas.",
+    "500 ml de agua con media medida cada 8 horas.",
+    "500 ml de agua con medio cada 8 horas.",
+    "Drink 500 ml of water with half every 8 hours.",
+    "medio litro de agua con media cucharadita cada 6 horas.",
+    "Tomá 500 ml de agua con media cucharadita cada 6 horas.",
+    "500 ml de agua con media cucharadita c/8",
+    "500 ml de agua con media cucharadita x 6 horas",
+    "500 ml de agua con media cucharadita cada hora",
+    "500 ml de agua con media cucharadita 3 veces al día",
+    "Tomar 500 ml de agua con rivotril cada 8 horas.",
+    "500 ml de agua con polvo cada 8 horas.",
+  ])
+    assert.equal(screened(text), true, text);
+  for (const text of [
+    "Tomá 500 ml de agua cada 2 horas.",
+    "medio litro de agua cada hora",
+    "100 ml de agua cada hora",
+    "0,1 l de agua cada hora",
+    "Beber 250 ml de agua cada 1 hora de ascenso.",
+  ])
+    assert.equal(screened(text), false, text);
+});

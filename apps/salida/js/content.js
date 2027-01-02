@@ -222,17 +222,83 @@ function isLargeVolume(amountText) {
   return ml >= 100;
 }
 
-function clauseAllowsRepeat(unit, between, amount) {
+// Cualquier indicio de otra cantidad o de una porción dentro de la cláusula.
+const otherQuantity =
+  /\p{N}|\b(?:medi[oa]s?|half|halves|mitad(?:es)?|cuart[oa]s?|quarters?|terci[oa]s?|thirds?|fracci(?:on|ones)|portions?|porci(?:on|ones)|par(?:es)?|parts?|parte|pedaz[oa]s?|pizcas?|pinches?|poc[oa]s?|poquit[oa]s?|algun[oa]s?|algun|varios|varias|much[oa]s?|algo|some|few|several|couple|gotas?|gotitas?|drops?|cucharad(?:a|as|ita|itas)|cuchar(?:a|on|ones)|spoons?|teaspoons?|tablespoons?|sobres?|sachets?|medidas?|measures?|sorbos?|tragos?|punados?|bocados?|unidades?|units?|mg|mcg|ml|cc|gramos?|grams?|mililitros?|veces|doble|double|triple|twice|once|otra|otro|otras|otros|another|extra|segundo|segunda|primer[oa]?)\b/u;
+
+// «con polvo», «y sal», «más azúcar», «with powder», «and salt», «plus sugar».
+const addition =
+  /(?:\b(?:con|y|e|mas|junto|alongside|with|and|plus)\b\s+(?:(?:el|la|los|las|lo|the)\s+)?|[&+,/:]+\s*)([\p{L}\p{N}]+)/gu;
+
+const timeWords =
+  "durante|por|en|a|al|de|del|la|el|las|los|todo|toda|dia|dias|noche|manana|tarde|siempre|regularmente|aprox|aproximadamente|marcha|ascenso|descenso|subida|bajada|caminata|recorrido|jornada|salida|during|the|day|morning|night|evening|throughout|at|of|on|for|while|hiking|walking|ascent|descent";
+const allowedBetweenDrinkAndRepeat = new RegExp(
+  "^(?:[\\s,:]*(?:(?:" + timeWords + ")(?![\\p{L}\\p{N}])))*[\\s,:]*$",
+  "u",
+);
+
+// Verbos de hidratación: «caminá y tomá 500 ml de agua» no agrega otra sustancia.
+const hydrationVerb =
+  /^(?:tom(?:ar|a|e|en)|beb(?:er|e|an)|hidrat(?:ate|arse|ense)|drink|drinking|hydrate)$/u;
+const timeWord = new RegExp("^(?:" + timeWords + ")$", "u");
+
+const drinkHead = new RegExp(
+  "^(\\d+(?:[.,]\\d+)?|medio|media|half)\\s*(" + volumeUnit + ")\\b\\s*(?:(?:de|of)\\s+)?" +
+    drinkObject.source,
+);
+const anyRepeat = new RegExp("\\b" + repeatTail + "\\b", "g");
+
+// La excepción de bebida vale solo si el volumen de la bebida es la única
+// cantidad de toda la cláusula y no se le agrega ninguna otra sustancia.
+function isPlainDrinkClause(clause, m) {
+  const matched = m[0];
+  const head = matched.match(drinkHead);
+  if (!head) return false;
+  const tail = matched.slice(head[0].length);
+  const rep = new RegExp("\\b" + repeatTail + "\\b").exec(tail);
+  if (!rep) return false;
+  const between = tail.slice(0, rep.index);
+  if (!allowedBetweenDrinkAndRepeat.test(between)) return false;
+
+  const before = clause.slice(0, m.index);
+  // Quitar el volumen de la bebida antes de buscar otras cantidades.
+  const afterVolume = clause.slice(m.index + head[0].search(drinkObject));
+  const rest = (before + " " + afterVolume).replace(anyRepeat, " ");
+  if (otherQuantity.test(rest)) return false;
+
+  for (const add of rest.matchAll(addition)) {
+    const word = add[1];
+    const separator = add[0].slice(0, add[0].length - word.length).trim();
+    // Una coma puede separar una indicación de tiempo: «… cada 2 horas, durante la marcha».
+    if (/^[,:]$/.test(separator)) {
+      // Tras una coma solo se aceptan palabras de tiempo o la propia bebida.
+      if (timeWord.test(word) || drinkObject.test(word)) continue;
+      return false;
+    }
+    if (hydrationVerb.test(word) && /^(?:y|and)$/.test(separator)) continue;
+    return false;
+  }
+  return true;
+}
+
+function clauseAllowsRepeat(unit, between, amount, clause, m) {
   const u = unit ?? "";
   const context = between ?? "";
   if (new RegExp("^" + volumeUnit + "$", "i").test(u)) {
-    return isLargeVolume(amount + " " + u) && immediateDrink.test(context);
+    return (
+      isLargeVolume(amount + " " + u) &&
+      immediateDrink.test(context) &&
+      isPlainDrinkClause(clause, m)
+    );
   }
   if (u) return false;
   // Duraciones o medidas repetidas («20 minute break every 2 hours») no son tomas.
   if (/^\s*(?:minutos?|minutes?|mins?|horas?|hours?|dias?|days?|km|metros?|m)\b/.test(context)) return true;
   return false;
 }
+
+const repeatedAt = new RegExp(repeatedIntake.source, "y");
+const quantityStart = /\d+(?:[.,]\d+)?|\b(?:medio|media|half)\b/g;
 
 function hasRepeatedIntake(text) {
   for (const clause of text.split(clauseSplit)) {
@@ -242,7 +308,14 @@ function hasRepeatedIntake(text) {
       return true;
     }
     for (const m of clause.matchAll(repeatedIntake)) {
-      if (!clauseAllowsRepeat(m[2], m[3], m[1])) return true;
+      if (!clauseAllowsRepeat(m[2], m[3], m[1], clause, m)) return true;
+    }
+    // Revisar cada cantidad por separado: una coincidencia anterior pudo
+    // haber consumido texto que contiene otra pauta.
+    for (const start of clause.matchAll(quantityStart)) {
+      repeatedAt.lastIndex = start.index;
+      const m = repeatedAt.exec(clause);
+      if (m && !clauseAllowsRepeat(m[2], m[3], m[1], clause, m)) return true;
     }
   }
   return false;

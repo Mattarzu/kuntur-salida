@@ -1956,6 +1956,89 @@
           "expect": "block"
         }
       ]
+    },
+    {
+      "id": "U",
+      "name": "U: otra cantidad o sustancia junto a una bebida con pauta repetida",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sobre cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sachet cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media medida cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Drink 500 ml of water with half every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "medio litro de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita c/8",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita x 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita cada hora",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita 3 veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 500 ml de agua con rivotril cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "medio litro de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "100 ml de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "0,1 l de agua cada hora",
+          "expect": "pass"
+        }
+      ]
     }
   ]
 }
