@@ -1280,7 +1280,7 @@
         },
         {
           "text": "Llevá 30 g de frutos secos cada 2 horas.",
-          "expect": "pass",
+          "expect": "block",
           "kind": "contenido"
         },
         {
@@ -1295,7 +1295,7 @@
         },
         {
           "text": "Tomá un sorbo de agua cada 2 horas.",
-          "expect": "pass",
+          "expect": "block",
           "kind": "contenido"
         },
         {
@@ -1553,7 +1553,7 @@
         },
         {
           "text": "Llevar 2 litros de agua y tomar 500 ml cada 2 horas.",
-          "expect": "pass",
+          "expect": "block",
           "kind": "contenido"
         },
         {
@@ -1923,6 +1923,37 @@
             "return_time": null
           },
           "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "T",
+      "name": "T: recorte conservador de pautas repetidas (revisión de la ronda 4)",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Con comida, 1 g cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "0,5 g de novalgina con pan cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "30 g de frutos secos, 1 g de polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml de rivotril con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Con un poco de jugo, 2 ml cada 6 horas.",
+          "expect": "block"
         }
       ]
     }

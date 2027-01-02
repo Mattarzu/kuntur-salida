@@ -151,6 +151,12 @@ export function output(text, schema) {
     for (const key of ["departure_time", "return_time"]) {
       if (key in result && !hhmm(result[key])) throw new Error()
     }
+    // La ventana se valida por sí sola, igual que en el cliente: no puede estar
+    // invertida ni a medias, aunque departure_time y return_time sean null o no vengan.
+    const windowStart = result.safeWindow.start
+    const windowEnd = result.safeWindow.turnaround
+    if ((windowStart === null) !== (windowEnd === null) ||
+        (windowStart !== null && windowEnd !== null && !(windowStart < windowEnd))) throw new Error()
     const departure = "departure_time" in result ? result.departure_time : result.safeWindow.start
     const back = "return_time" in result ? result.return_time : result.safeWindow.turnaround
     // Igual que el cliente: un campo null no propone hora y se acepta.

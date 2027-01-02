@@ -68,7 +68,7 @@ const hundreds = {
   novecientos: 900, novecientas: 900,
 };
 const numberWord = new RegExp(
-  "\\b(?:(?:" + Object.keys(hundreds).join("|") + "|one hundred|two hundred|three hundred|four hundred|five hundred|six hundred|seven hundred|eight hundred|nine hundred|hundred)(?:\s+(?:y\s+|and\s+)?(?:uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty))?|mil|thousand|(?:" +
+  "\\b(?:(?:" + Object.keys(hundreds).join("|") + "|one hundred|two hundred|three hundred|four hundred|five hundred|six hundred|seven hundred|eight hundred|nine hundred|hundred)(?:\\s+(?:y\\s+|and\\s+)?(?:uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|veinte|treinta|cuarenta|cincuenta|one|two|three|four|five|six|seven|eight|nine|ten|twenty|thirty|forty|fifty))?|mil|thousand|(?:" +
     Object.keys(units).sort((a, b) => b.length - a.length).join("|") +
     ")(?:\\s+(?:y|and)\\s+(?:uno|una|un|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|one|two|three|four|five|six|seven|eight|nine))?)\\b",
   "g",
@@ -164,8 +164,11 @@ function intakeVerbsAreOrdinary(text) {
   for (const verb of text.matchAll(intakeVerb)) {
     found = true;
     const rest = text.slice(verb.index + verb[0].length);
-    // «tomar 500 ml cada 2 horas» junto a agua o bebida en la misma cláusula.
-    if (volumeAmount.test(rest) && drinkObject.test(clauseOf(text, verb.index))) continue;
+    // «tomar 500 ml de agua cada 2 horas»: la bebida tiene que ser el objeto
+    // inmediato de una cantidad de volumen de al menos 100 ml (o 0,1 l).
+    // «con agua» o una bebida en otro lugar de la cláusula no alcanzan.
+    const volume = rest.match(volumeAmount);
+    if (volume && isLargeVolume(volume[0]) && immediateDrink.test(rest.slice(volume[0].length))) continue;
     const ordinary = rest.match(ordinaryObject);
     if (!ordinary) return false;
     const remaining = rest.slice(ordinary[0].length);
@@ -182,19 +185,18 @@ function intakeVerbsAreOrdinary(text) {
 // Familia «pauta repetida»: una cantidad seguida de una repetición («2 cada 6
 // horas», «2 every 6 hours», «2 c/8», «2 x 8 horas», «2 veces al día», «2 por
 // día») se bloquea por sí sola, con o sin verbo y con o sin unidad. Única
-// excepción: en la MISMA cláusula, esa cantidad lleva unidad de volumen (ml,
-// cc, litros) o es un sorbo, y el objeto de la cláusula es agua o una bebida
-// común; o la cantidad es de comida (gramos de frutos secos, queso, etc.).
-// Que «agua» aparezca en otra cláusula nunca habilita la pauta.
+// excepción: la cantidad lleva unidad de volumen de al menos 100 ml (o 0,1 l
+// en adelante) y la bebida es su OBJETO INMEDIATO («500 ml de agua cada 2
+// horas», «medio litro de agua cada hora»). Una pauta repetida con comida en
+// gramos, con volúmenes chicos, con sorbos o con la bebida en otro lugar de la
+// cláusula («5 ml con agua cada 8 horas») se bloquea siempre.
 const clauseSplit = /[.;!?¡¿\n]+|\b(?:ademas|tambien|luego|despues|aparte|also|then)\b/;
 const volumeUnit = "(?:ml|cc|mililitros?|milliliters?|millilitres?|l|litros?|liters?|litres?)";
 const massUnit = "(?:g|gr|gramos?|grams?)";
 const drinkObject =
   /\b(?:agua|aguas|bebidas?|liquidos?|te|mate|jugos?|cafe|caldo|gaseosa|isotonic\w*|water|drinks?|fluids?|juice|coffee|tea)\b/;
-const foodObject =
-  /\b(?:frutos?|frutas?|comida|alimentos?|nueces|chocolate|galletas?|barritas?|quesos?|pan|cereales?|pasas|miel|food|snacks?|fruit|nuts|cheese|bread)\b/;
 const repeatTail =
-  "(?:(?:cada|every|each)\\s+(?:\\d{1,2}|dia)(?:\\s*(?:h|hs|hrs|horas?|hours?))?|\\d{1,2}\\s+veces\\s+(?:cada\\s+dia|por\\s+dia|al\\s+dia)|veces\\s+cada\\s+dia|cada\\s+dia)";
+  "(?:(?:cada|every|each)\\s+(?:\\d{1,2}|dia)(?:\\s*(?:h|hs|hrs|horas?|hours?))?|\\d{1,2}\\s+veces\\s+(?:cada\\s+dia|por\\s+dia|al\\s+dia)|veces\\s+cada\\s+dia|cada\\s+dia|cada\\s+hora|every\\s+hour|each\\s+hour)";
 const repeatedIntake = new RegExp(
   "(?:(\\d+(?:[.,]\\d+)?|medio|media|half)\\s*(" + volumeUnit + "|" + massUnit +
     "|unidades?|units?|gotas?|drops?|comprimidos?|capsulas?|tabletas?|sorbos?|tragos?)?\\b\\s*(?:(?:de|of)\\s+)?([^\\d]*?))\\b" +
@@ -203,31 +205,44 @@ const repeatedIntake = new RegExp(
 );
 const bareRepeat = /\bc\s*\/\s*\d|\bx\s+\d{1,2}\s*(?:h|hs|hrs|horas?|hours?)\b/;
 
-function clauseAllowsRepeat(clause, unit, between) {
+// Bebida como objeto inmediato de la cantidad: «de agua», «of water» o «agua».
+const immediateDrink = new RegExp(
+  "^\\s*(?:(?:de|of)\\s+)?(?:" + drinkObject.source.replace(/^\\b/, "").replace(/\\b$/, "") + ")\\b",
+);
+
+// Volumen grande: al menos 100 ml/cc o al menos 0,1 l. «medio litro» cuenta como 0,5 l.
+function isLargeVolume(amountText) {
+  const m = amountText
+    .trim()
+    .match(/^(\d+(?:[.,]\d+)?|medio|media|half)\s*(ml|cc|mililitros?|milliliters?|millilitres?|l|litros?|liters?|litres?)$/i);
+  if (!m) return false;
+  const value = /^(?:medio|media|half)$/i.test(m[1]) ? 0.5 : Number(m[1].replace(",", "."));
+  const unit = m[2].toLowerCase();
+  const ml = /^(?:l|litro|litros|liter|liters|litre|litres)$/.test(unit) ? value * 1000 : value;
+  return ml >= 100;
+}
+
+function clauseAllowsRepeat(unit, between, amount) {
   const u = unit ?? "";
   const context = between ?? "";
-  if (new RegExp("^" + volumeUnit + "$", "i").test(u) || /^(?:sorbos?|tragos?)$/.test(u)) {
-    return drinkObject.test(clause);
-  }
-  if (new RegExp("^" + massUnit + "$", "i").test(u)) {
-    return foodObject.test(context) || foodObject.test(clause);
+  if (new RegExp("^" + volumeUnit + "$", "i").test(u)) {
+    return isLargeVolume(amount + " " + u) && immediateDrink.test(context);
   }
   if (u) return false;
   // Duraciones o medidas repetidas («20 minute break every 2 hours») no son tomas.
   if (/^\s*(?:minutos?|minutes?|mins?|horas?|hours?|dias?|days?|km|metros?|m)\b/.test(context)) return true;
-  // Sin unidad: solo un sorbo o trago de bebida en la misma cláusula.
-  return /\b(?:sorbos?|tragos?)\b/.test(context) && drinkObject.test(clause);
+  return false;
 }
 
 function hasRepeatedIntake(text) {
   for (const clause of text.split(clauseSplit)) {
     if (!clause) continue;
     if (bareRepeat.test(clause)) {
-      // «c/N» y «x N horas» son pautas repetidas salvo hidratación explícita.
-      if (!(drinkObject.test(clause) && new RegExp("\\d\\s*" + volumeUnit + "\\b").test(clause))) return true;
+      // «c/N» y «x N horas» se normalizan antes; si quedan, se bloquean.
+      return true;
     }
     for (const m of clause.matchAll(repeatedIntake)) {
-      if (!clauseAllowsRepeat(clause, m[2], m[3])) return true;
+      if (!clauseAllowsRepeat(m[2], m[3], m[1])) return true;
     }
   }
   return false;
@@ -311,3 +326,4 @@ export function hasHealthContent(value) {
     .replace(/\b(?:rock|rocks|wall|stone) fractures?\b/g, " ");
   return healthTerms.some((pattern) => pattern.test(normalized)) || hasContextualIntake(value);
 }
+export { wordsToNumbers };

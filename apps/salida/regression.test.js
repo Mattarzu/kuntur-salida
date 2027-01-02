@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { matchesSchedule } from "./js/schedule.js";
+import { wordsToNumbers } from "./js/content.js";
 import { briefing, demo, validateBriefing } from "./js/model.js";
 
 const window = { start: "08:00", turnaround: "14:00" };
@@ -108,9 +109,10 @@ test("quantities and intervals depend on context within the same sentence", () =
     "controlá el equipo cada 3 horas",
     "Tomá una foto. Revisá el equipo cada 3 horas.",
     "Tomá 500 ml de agua cada 2 horas.",
-    "Llevá 30 g de frutos secos cada 2 horas.",
   ])
     assert.equal(screened(text), false, text);
+  // Recorte conservador: la comida en gramos con pauta repetida se bloquea.
+  assert.equal(screened("Llevá 30 g de frutos secos cada 2 horas."), true);
   for (const text of [
     "1 comprimido cada 8 horas",
     "1 g cada 12 horas",
@@ -188,4 +190,35 @@ test("review variants are rejected through the whole briefing", async () => {
   );
   for (const readAloud of ["Tomar 1 comprimido cada 8 horas.", "Acetazolamida para la altura."])
     await assert.rejects(personalBriefing({ readAloud }), /contenido/i, readAloud);
+});
+
+test("spelled-out hundreds join the following tens or units", () => {
+  assert.equal(wordsToNumbers("ciento cincuenta"), "150");
+  assert.equal(wordsToNumbers("ciento cincuenta miligramos"), "150 miligramos");
+  assert.equal(wordsToNumbers("two hundred fifty"), "250");
+});
+
+test("conservative repeated intake: food grams, small volumes and drink elsewhere block", () => {
+  for (const text of [
+    "Con comida, 1 g cada 8 horas.",
+    "0,5 g de novalgina con pan cada 8 horas.",
+    "30 g de frutos secos, 1 g de polvo cada 8 horas.",
+    "Tomar 5 ml con agua cada 8 horas.",
+    "Tomar 5 ml de rivotril con agua cada 8 horas.",
+    "Con un poco de jugo, 2 ml cada 6 horas.",
+    "Tomá un sorbo de agua cada 2 horas.",
+    "Tomá 50 ml de agua cada hora",
+    "Llevar 2 litros de agua y tomar 500 ml cada 2 horas.",
+    "Tomar 500 ml cada 2 horas con agua",
+  ])
+    assert.equal(screened(text), true, text);
+  for (const text of [
+    "Tomá 500 ml de agua cada 2 horas.",
+    "medio litro de agua cada hora",
+    "1 litro de agua cada 2 horas",
+    "Drink 500 ml of water every 2 hours",
+    "100 ml de agua cada hora",
+    "0,1 l de agua cada hora",
+  ])
+    assert.equal(screened(text), false, text);
 });
