@@ -43,7 +43,7 @@ const healthTerms = [
   /\b(?:acetazolamid[ae]|diamox|dexametasona|dexamethasone|diclofenac[oa]?|naproxen[oa]?|ketorolac[oa]?|dipirona|metamizol|cefalexina|cephalexin|ibuprofen[oa]?|paracetamol|acetaminofen|acetaminophen|aspirin[ae]?|acido acetilsalicilico|nifedipin[ae]|sildenafil[oa]?|tadalafil[oa]?|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadin[ae]|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicin[ae]|ciprofloxacina|eritromicina|doxiciclina|amoxicillin|penicillin|insulin[ae]?)\b/,
 ];
 
-import { normalizeIntake, wordsToNumbers, hasRepeatedIntake } from "./intake.js";
+import { normalizeIntake, wordsToNumbers, hasRepeatedIntake, isSafeOutingText } from "./intake.js";
 
 const repeat =
   /\b(?:cada|every|each)\s+(?:\d{1,2}|dia)\s*(?:h|hs|hrs|horas?|hours?)?\b|\bpor la (?:manana|tarde|noche)\b[^.]*\bpor la (?:manana|tarde|noche)\b|\b(?:morning|night)\b[^.]*\b(?:morning|night)\b/;
@@ -279,10 +279,12 @@ function hasContextualIntake(value) {
   if (unitStrength.test(text)) return true;
   if (dropsOrUnits.test(text)) return true;
   if (applyVerbsAreIntake(text)) return true;
-  if (hasRepeatedIntake(text)) return true;
+  const safeOuting = isSafeOutingText(value);
+  if (hasRepeatedIntake(text) && !safeOuting) return true;
   const verbs = [...text.matchAll(intakeVerb)];
   if (!verbs.length) return false;
   if (intakeVerbsAreOrdinary(text)) return false;
+  if (safeOuting) return false;
   return quantity.test(text) || repeat.test(text);
 }
 

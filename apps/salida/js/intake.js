@@ -285,7 +285,7 @@ function stripRepeats(text) {
   return text.replace(broadRepeat, " ");
 }
 
-function hasRepeatedIntake(value) {
+function hasOriginalIntakeSignal(value) {
   const text = normalizeIntake(value)
     .replace(
       /\bgotas?\s+de\s+(?:lluvia|agua|rocio|condensacion)\b/g,
@@ -310,4 +310,122 @@ function hasRepeatedIntake(value) {
   return false;
 }
 
-export { foldText, normalizeIntake, wordsToNumbers, hasRepeatedIntake };
+// Excepción cerrada para descripciones de montaña. Solo se consulta cuando el
+// filtro original rechaza el texto. Todas las partes deben ser descripciones
+// conocidas; cualquier palabra o número ajeno conserva el bloqueo.
+const weatherVocabulary = new Set((
+  "a al con de del el la las los en y o e se por para durante desde hasta entre sin sobre " +
+  "hay habra sera seran estara estaran es son puede pueden posible posibles espera esperan esperarse " +
+  "previsto prevista previstos previstas pronostico pronostica informe salida tiempo clima condiciones " +
+  "dia dias jornada manana tarde noche mediodia madrugada amanecer atardecer hoy " +
+  "sol soleado soleada soleados soleadas cielo cielos despejado despejada despejados despejadas " +
+  "nublado nublada nublados nubladas nubosidad nubes nube parcial parcialmente " +
+  "tormenta tormentas chaparron chaparrones lluvia lluvias llovizna lloviznas nieve nevada nevadas granizo " +
+  "brisa brisas viento vientos rafaga rafagas racha rachas calma " +
+  "frente frio fria frios frias calido calida calor caluroso calurosa fresco fresca " +
+  "suave suaves fuerte fuertes moderado moderada moderados moderadas leve leves intenso intensa " +
+  "niebla neblina humedad visibilidad buena bueno mala bajo baja altas alta alto " +
+  "temperatura temperaturas minima minimas maxima maximas probabilidad precipitacion " +
+  "zona altura cumbre cumbres filo valle sendero ruta montana terreno " +
+  "mejora mejorara empeora empeorara aumenta aumentara bajara cae caera " +
+  "tambien luego antes despues toda todo caminata recorrido marcha ascenso descenso subida descanso " +
+  "the on in at and with of for expected will be is are there it during " +
+  "morning night afternoon evening day today forecast sun sunny clear cloudy clouds cloud " +
+  "storm storms rain rainy wind winds windy breeze light strong mild cold warm hot calm fog snow"
+).split(" "));
+
+const outingNumber = "[-+]?\\d{1,4}(?:[.,]\\d{1,2})?";
+const outingWeatherUnit =
+  "(?:km\\s*\\/\\s*h|kmh|km|msnm|metros?|meters?|cm|mm|hpa|°\\s*c|°|grados?|degrees?|mph|m|%|horas?|hours?|minutos?|minutes?|personas?|people)";
+const outingMeasure = new RegExp(
+  "(?<![\\p{L}\\p{N}.,/+\\-])" + outingNumber +
+    "(?:\\s*(?:a|y|to|-)\\s*" + outingNumber + ")?" +
+    "\\s*" + outingWeatherUnit + "(?![\\p{L}\\p{N}/])",
+  "gu",
+);
+const outingDate =
+  /(?<![\p{L}\p{N}./+\-])(?:(?<y>20\d{2})-(?<m>\d{2})-(?<d>\d{2})|(?<d2>\d{1,2})\/(?<m2>\d{1,2})\/(?<y2>20\d{2}))(?![\p{L}\p{N}/\-]|\.\d)/gu;
+
+function isOutingForecast(sentence) {
+  let recognized = false;
+  let invalid = false;
+  let rest = sentence.replace(outingDate, (...args) => {
+    const groups = args[args.length - 1];
+    const y = Number(groups.y ?? groups.y2);
+    const m = Number(groups.m ?? groups.m2);
+    const d = Number(groups.d ?? groups.d2);
+    const date = new Date(Date.UTC(y, m - 1, d));
+    if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) invalid = true;
+    recognized = true;
+    return " ";
+  });
+  rest = rest.replace(outingMeasure, () => {
+    recognized = true;
+    return " ";
+  });
+  rest = rest.replace(
+    /\b(?:un|una) (?=(?:brisa|frente|tormenta|lluvia|llovizna|nevada|neblina|nube|rafaga|dia|jornada|viento|noche|manana|tarde)\b)/g,
+    "",
+  );
+  rest = rest.replace(/\ban? (?=(?:breeze|front|storm|rain|morning|night|cloudy|clear|cold)\b)/g, "");
+  rest = rest.replace(/[,:]/g, " ").trim();
+  const words = rest ? rest.split(/\s+/) : [];
+  if (!recognized && !words.length) return false;
+  return !invalid && words.every((word) => weatherVocabulary.has(word));
+}
+
+const outingLiters = "(?<qty>\\d{1,3}(?:[.,]\\d{1,3})?|un|una|dos|tres|cuatro|cinco|medio|one|two|three)\\s*(?:l|litros?|liters?|litres?)";
+const outingWater = "(?: (?:de|of) (?:agua|water)(?: (?:fria|fresca|potable|cold|fresh))?)?";
+const outingPerPerson = "(?: (?:por persona|para la salida|para la caminata|para la jornada|per person))?";
+const outingEquipment = [
+  ["^", "(?:lleva|lleven|llevar|carga|carguen|cargar|prepara|preparar|bring|carry) (?:(?:al menos|aproximadamente|unos|at least|about) )?", outingLiters, outingWater, outingPerPerson, "$"],
+  ["^", "(?:(?:lleva|lleven|llevar|usa|usen|usar|prepara|bring|carry|use) )?(?:(?:una|un|la|el|a|an|the) )?(?:mochila|mochilas|botella|botellas|termo|termos|cantimplora|cantimploras|bidon|bidones|reservorio|backpack|bottle) (?:de|es de|con capacidad de|tiene capacidad de|tiene|tiene una capacidad de|of) ", outingLiters, "(?: de capacidad| recomendad[oa]| con cubremochila)?", outingPerPerson, "$"],
+  ["^", "(?:capacidad|agua|water|capacity)(?: de|:) ", outingLiters, outingWater, "$"],
+].map((parts) => new RegExp(parts.join(""), "u"));
+const outingNamedLiters = { un: 1, una: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, medio: 0.5, one: 1, two: 2, three: 3 };
+
+const outingOtherGear = [
+  /^(?:tomar|toma|tomen) (?:(?:una|unas|las|algunas) )?medidas? de (?:precaucion|seguridad)(?: (?:antes de salir|antes de cruzar(?: el (?:arroyo|rio))?|al cruzar(?: el (?:arroyo|rio))?|durante la caminata|durante la salida|por el viento|por el frio))?$/,
+  /^(?:lleva|lleven|llevar) (?:una cuchara|(?:[1-9]|un|una|dos|tres) (?:sobres? de (?:te|sopa)|unidades? de la carpa))$/,
+  /^(?:[1-9]|un|una|dos|tres) sobres? de (?:te|sopa)$/,
+];
+
+function isOutingClause(clause) {
+  for (const pattern of outingEquipment) {
+    const match = clause.match(pattern);
+    if (match) {
+      const q = match.groups.qty;
+      const value = Object.hasOwn(outingNamedLiters, q) ? outingNamedLiters[q] : Number(q.replace(",", "."));
+      return value >= 0.1;
+    }
+  }
+  return outingOtherGear.some((pattern) => pattern.test(clause));
+}
+
+function isSafeOutingText(value) {
+  if (typeof value !== "string" || value.length > 1800) return false;
+  const text = foldText(value)
+    .normalize("NFKD")
+    .toLowerCase()
+    .replace(/[\p{M}\p{Cf}]/gu, "")
+    .replace(/−/g, "-");
+  const sentences = text.split(/(?<!\d)\.|\.(?!\d)|[!?;\r\n]+/u);
+  let count = 0;
+  for (const sentence of sentences) {
+    const s = sentence.trim().replace(/\s+/g, " ");
+    if (!s) continue;
+    count++;
+    if (isOutingClause(s) || isOutingForecast(s)) continue;
+    const clauses = s.split(/(?<!\d),|,(?!\d)|:/u).map((part) => part.trim()).filter(Boolean);
+    if (clauses.length < 2) return false;
+    if (!clauses.every((part) => isOutingClause(part) || isOutingForecast(part))) return false;
+  }
+  return count > 0;
+}
+
+function hasRepeatedIntake(value) {
+  if (!hasOriginalIntakeSignal(value)) return false;
+  return !isSafeOutingText(value);
+}
+
+export { foldText, normalizeIntake, wordsToNumbers, hasRepeatedIntake, isSafeOutingText };
