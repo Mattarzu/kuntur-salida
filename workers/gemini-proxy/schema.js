@@ -153,8 +153,9 @@ export function output(text, schema) {
     }
     const departure = "departure_time" in result ? result.departure_time : result.safeWindow.start
     const back = "return_time" in result ? result.return_time : result.safeWindow.turnaround
-    if (("departure_time" in result && departure !== result.safeWindow.start) ||
-        ("return_time" in result && back !== result.safeWindow.turnaround) ||
+    // Igual que el cliente: un campo null no propone hora y se acepta.
+    if (("departure_time" in result && departure !== null && departure !== result.safeWindow.start) ||
+        ("return_time" in result && back !== null && back !== result.safeWindow.turnaround) ||
         (("departure_time" in result || "return_time" in result) &&
           departure && back && !(departure < back))) throw new Error()
   }

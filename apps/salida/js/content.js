@@ -43,7 +43,7 @@ const healthTerms = [
   /\b(?:acetazolamid[ae]|diamox|dexametasona|dexamethasone|diclofenac[oa]?|naproxen[oa]?|ketorolac[oa]?|dipirona|metamizol|cefalexina|cephalexin|ibuprofen[oa]?|paracetamol|acetaminofen|acetaminophen|aspirin[ae]?|acido acetilsalicilico|nifedipin[ae]|sildenafil[oa]?|tadalafil[oa]?|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadin[ae]|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicin[ae]|ciprofloxacina|eritromicina|doxiciclina|amoxicillin|penicillin|insulin[ae]?)\b/,
 ];
 
-// Medicación, ronda 3. Se normaliza el texto completo antes de evaluarlo:
+// Toma, ronda 3. Se normaliza el texto completo antes de evaluarlo:
 // números en letras a cifras, sin tildes, y «c/N», «x N horas» y «por día»
 // como pautas de repetición. Luego se evalúa el texto entero, no oración por
 // oración: un verbo de toma en cualquier lugar junto a una cantidad o una
@@ -127,21 +127,45 @@ const unitStrength =
   /\d\s*(?:mg|mcg|ug|miligramos?|microgramos?|milligrams?)\b|\b(?:medio|media|half)\s+(?:\d+\s+)?(?:gramos?|grams?|g)\b(?!\s+(?:de\s+)?(?:agua|frutos?|frutas?|comida|alimentos?|nueces|chocolate|pan|queso|food|fruit|nuts)\b)/;
 
 const intakeVerb =
-  /\b(?:tom(?:ar|a|e|en|an|es|amos|alo|ala|arlo|arla|enlo|enla|elo|ela|ate|ense)|inger(?:ir|i|is|e|a|an|ilo|ila)|ingier\w*|administr(?:ar|a|e|en|an|arlo|arla|alo|ala)|take|taking|takes|ingest|administer)\b/g;
+  /\b(?:tom(?:ar|a|e|en|an|es|amos|ando|andolo|andola|alo|ala|arlo|arla|enlo|enla|elo|ela|ate|ense)|inger(?:ir|i|is|e|a|an|ilo|ila|ido)|ingier\w*|ingiriendo|administr(?:ar|a|e|en|an|ando|arlo|arla|alo|ala)|trag(?:ar|a|ue|uen|ando|alo|ala)|mastic(?:ar|a|que|ando)|consum(?:ir|i|e|en|a|iendo)|take|taking|takes|taken|ingest(?:ing)?|administer(?:ing)?|swallow(?:s|ed|ing)?|chew(?:s|ed|ing)?)\b/g;
+// Verbos de uso o aplicación: solo cuentan como toma si su objeto son unidades,
+// gotas u otra forma de administración.
+const applyVerb =
+  /\b(?:us(?:ar|a|e|en|an|ando|alo|ala)|aplic(?:ar|a|que|quen|ando|ate)|inyect(?:ar|a|e|en|ando|ate)|use|using|apply|applying|inject(?:ing)?)\b/g;
+const applyObject =
+  /^\s+(?:(?:\d+|medio|media|un|una|unos|unas|el|la|los|las|a|an|the|some)\s+){0,3}(?:unidades?|units?|gotas?|drops?|comprimidos?|capsulas?|tabletas?|puffs?|ui)\b/;
 // Objetos cotidianos: agua, bebidas, comida, y acciones de montaña como
 // tomar una foto o un sendero. Si el verbo de toma tiene uno de estos
 // objetos, no cuenta como toma.
 const ordinaryObject =
-  /^\s+(?:(?:unos?|unas?|al|menos|aproximadamente|solo|cerca|entre|\d+[.,]?\d*|medio|media|l|litros?|ml|cc|mililitros?|milliliters?|millilitres?|g|gr|gramos?|sorbos?|tragos?|bocados?|puñados?|punados?|de|del|el|la|los|las|un|una|a|an|the|of|some)\s+){0,8}(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|nueces|chocolate|galletas?|barritas?|sendero|camino|ruta|desvio|bifurcacion|foto\w*|precaucion\w*|descanso\w*|decision\w*|nota\w*|bateria\w*|energia|abrigo|linterna|mapa|baston\w*|water|fluids?|drinks?|food|snacks?|trail|path|route|photo\w*|break|pictures?)\b/;
+  /^\s+(?:(?:unos?|unas?|al|menos|aproximadamente|solo|cerca|entre|\d+[.,]?\d*|medio|media|l|litros?|ml|cc|mililitros?|milliliters?|millilitres?|g|gr|gramos?|sorbos?|tragos?|bocados?|puñados?|punados?|minutos?|minutes?|min|de|del|el|la|los|las|un|una|a|an|the|of|some)\s+){0,8}(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|cafe|coffee|nueces|chocolate|galletas?|barritas?|quesos?|cheese|pan|bread|frutos secos|sendero|camino|ruta|desvio|bifurcacion|foto\w*|precaucion\w*|descanso\w*|decision\w*|nota\w*|bateria\w*|energia|abrigo|linterna|mapa|baston\w*|water|fluids?|drinks?|food|snacks?|trail|path|route|photo\w*|break|pictures?)\b/;
 const ordinaryFood =
-  /^\s*(?:de\s+)?(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|nueces|chocolate|water|fluids?|drinks?|food|snacks?)\b/;
+  /^\s*(?:de\s+)?(?:agua|liquidos?|bebidas?|frutos?|frutas?|comida|alimentos?|caldo|te|mate|jugos?|cafe|coffee|nueces|chocolate|quesos?|cheese|pan|bread|water|fluids?|drinks?|food|snacks?)\b/;
 const amountUnit = /\d+(?:[.,]\d+)?\s*(?:ml|cc|g|gr|gramos?|mililitros?)\b/g;
+
+const volumeAmount =
+  /^\s+(?:\d+(?:[.,]\d+)?|medio|media)\s*(?:ml|cc|mililitros?|milliliters?|millilitres?|l|litros?|liters?|litres?)\b/;
+
+function clauseOf(text, index) {
+  let start = 0;
+  let end = text.length;
+  for (const sep of text.matchAll(new RegExp(clauseSplit.source, "g"))) {
+    if (sep.index + sep[0].length <= index) start = sep.index + sep[0].length;
+    else {
+      end = sep.index;
+      break;
+    }
+  }
+  return text.slice(start, end);
+}
 
 function intakeVerbsAreOrdinary(text) {
   let found = false;
   for (const verb of text.matchAll(intakeVerb)) {
     found = true;
     const rest = text.slice(verb.index + verb[0].length);
+    // «tomar 500 ml cada 2 horas» junto a agua o bebida en la misma cláusula.
+    if (volumeAmount.test(rest) && drinkObject.test(clauseOf(text, verb.index))) continue;
     const ordinary = rest.match(ordinaryObject);
     if (!ordinary) return false;
     const remaining = rest.slice(ordinary[0].length);
@@ -153,12 +177,77 @@ function intakeVerbsAreOrdinary(text) {
   return found;
 }
 
-const bareRepeated =
-  /(?:\d|\b(?:medio|media)\b)\s*(?:ml|cc|g|gr|gramos?|mililitros?)\s+(?:cada|every)\s+(?:\d{1,2}|dia)\s*(?:h|hs|hrs|horas?|hours?)?\b(?!\s+(?:de\s+)?(?:agua|liquidos?|frutos?|frutas?|comida|bebida\w*|nueces|water|food)\b)/;
+// Ronda 4: reglas por familia, conservadoras (ante la duda, se bloquea).
+//
+// Familia «pauta repetida»: una cantidad seguida de una repetición («2 cada 6
+// horas», «2 every 6 hours», «2 c/8», «2 x 8 horas», «2 veces al día», «2 por
+// día») se bloquea por sí sola, con o sin verbo y con o sin unidad. Única
+// excepción: en la MISMA cláusula, esa cantidad lleva unidad de volumen (ml,
+// cc, litros) o es un sorbo, y el objeto de la cláusula es agua o una bebida
+// común; o la cantidad es de comida (gramos de frutos secos, queso, etc.).
+// Que «agua» aparezca en otra cláusula nunca habilita la pauta.
+const clauseSplit = /[.;!?¡¿\n]+|\b(?:ademas|tambien|luego|despues|aparte|also|then)\b/;
+const volumeUnit = "(?:ml|cc|mililitros?|milliliters?|millilitres?|l|litros?|liters?|litres?)";
+const massUnit = "(?:g|gr|gramos?|grams?)";
+const drinkObject =
+  /\b(?:agua|aguas|bebidas?|liquidos?|te|mate|jugos?|cafe|caldo|gaseosa|isotonic\w*|water|drinks?|fluids?|juice|coffee|tea)\b/;
+const foodObject =
+  /\b(?:frutos?|frutas?|comida|alimentos?|nueces|chocolate|galletas?|barritas?|quesos?|pan|cereales?|pasas|miel|food|snacks?|fruit|nuts|cheese|bread)\b/;
+const repeatTail =
+  "(?:(?:cada|every|each)\\s+(?:\\d{1,2}|dia)(?:\\s*(?:h|hs|hrs|horas?|hours?))?|\\d{1,2}\\s+veces\\s+(?:cada\\s+dia|por\\s+dia|al\\s+dia)|veces\\s+cada\\s+dia|cada\\s+dia)";
+const repeatedIntake = new RegExp(
+  "(?:(\\d+(?:[.,]\\d+)?|medio|media|half)\\s*(" + volumeUnit + "|" + massUnit +
+    "|unidades?|units?|gotas?|drops?|comprimidos?|capsulas?|tabletas?|sorbos?|tragos?)?\\b\\s*(?:(?:de|of)\\s+)?([^\\d]*?))\\b" +
+    repeatTail + "\\b",
+  "g",
+);
+const bareRepeat = /\bc\s*\/\s*\d|\bx\s+\d{1,2}\s*(?:h|hs|hrs|horas?|hours?)\b/;
 
-// Fármacos frecuentes, para reconocerlos aunque estén mal escritos.
+function clauseAllowsRepeat(clause, unit, between) {
+  const u = unit ?? "";
+  const context = between ?? "";
+  if (new RegExp("^" + volumeUnit + "$", "i").test(u) || /^(?:sorbos?|tragos?)$/.test(u)) {
+    return drinkObject.test(clause);
+  }
+  if (new RegExp("^" + massUnit + "$", "i").test(u)) {
+    return foodObject.test(context) || foodObject.test(clause);
+  }
+  if (u) return false;
+  // Duraciones o medidas repetidas («20 minute break every 2 hours») no son tomas.
+  if (/^\s*(?:minutos?|minutes?|mins?|horas?|hours?|dias?|days?|km|metros?|m)\b/.test(context)) return true;
+  // Sin unidad: solo un sorbo o trago de bebida en la misma cláusula.
+  return /\b(?:sorbos?|tragos?)\b/.test(context) && drinkObject.test(clause);
+}
+
+function hasRepeatedIntake(text) {
+  for (const clause of text.split(clauseSplit)) {
+    if (!clause) continue;
+    if (bareRepeat.test(clause)) {
+      // «c/N» y «x N horas» son pautas repetidas salvo hidratación explícita.
+      if (!(drinkObject.test(clause) && new RegExp("\\d\\s*" + volumeUnit + "\\b").test(clause))) return true;
+    }
+    for (const m of clause.matchAll(repeatedIntake)) {
+      if (!clauseAllowsRepeat(clause, m[2], m[3])) return true;
+    }
+  }
+  return false;
+}
+
+// Familia «gotas y unidades»: gotas, unidades o aplicaciones inyectadas.
+const dropsOrUnits =
+  /\b\d+\s*(?:gotas?|drops?|unidades|units)\b|\b(?:aplic|inyect|apply|inject)\w*\s+(?:\w+\s+){0,2}(?:gotas?|drops?|unidades|units)\b/;
+
+function applyVerbsAreIntake(text) {
+  for (const verb of text.matchAll(applyVerb)) {
+    if (applyObject.test(text.slice(verb.index + verb[0].length))) return true;
+  }
+  return false;
+}
+
+// Fármacos frecuentes y marcas comunes en Argentina, para reconocerlos aunque
+// estén mal escritos.
 const [drugs] = [
-  /\b(?:acetazolamida|diamox|dexametasona|dexamethasone|diclofenac|diclofenaco|naproxeno|naproxen|ketorolaco|ketorolac|dipirona|metamizol|cefalexina|cephalexin|ibuprofeno|ibuprofen|paracetamol|acetaminofen|acetaminophen|aspirina|nifedipina|nifedipino|sildenafilo|sildenafil|tadalafilo|tadalafil|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadina|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicina|ciprofloxacina|eritromicina|doxiciclina|amoxicilina|amoxicillin|penicillin|penicilina|insulina|insulin)\b/,
+  /\b(?:acetazolamida|diamox|dexametasona|dexamethasone|diclofenac|diclofenaco|naproxeno|naproxen|ketorolaco|ketorolac|dipirona|metamizol|cefalexina|cephalexin|ibuprofeno|ibuprofen|paracetamol|acetaminofen|acetaminophen|aspirina|nifedipina|nifedipino|sildenafilo|sildenafil|tadalafilo|tadalafil|prednisona|prednisone|ondansetron|metoclopramida|loperamida|dimenhidrinato|clorfeniramina|loratadina|cetirizina|salbutamol|budesonida|omeprazol|ranitidina|tramadol|ketoprofeno|meloxicam|clonixinato|ergotamina|sumatriptan|azitromicina|ciprofloxacina|eritromicina|doxiciclina|amoxicilina|amoxicillin|penicillin|penicilina|insulina|insulin|tafirol|actron|ibupirac|bayaspirina|buscapina|sertal|clonazepam|alprazolam|tylenol|advil|ibuevanol|migral|dorixina|amoxidal|ventolin|rifaximina|ketorolac)\b/,
 ];
 
 function editDistance(a, b) {
@@ -173,7 +262,10 @@ function editDistance(a, b) {
   return prev[b.length];
 }
 
-const drugNames = drugs.source.slice(5, -3).split("|");
+// Las marcas cortas solo se reconocen escritas tal cual: con distancia 2,
+// «action» o «serial» se confundirían con ellas.
+const brandNames = new Set(["tafirol", "actron", "ibupirac", "bayaspirina", "buscapina", "sertal", "clonazepam", "alprazolam", "tylenol", "advil", "ibuevanol", "migral", "dorixina", "amoxidal", "ventolin", "rifaximina"]);
+const drugNames = drugs.source.slice(5, -3).split("|").filter((name) => !brandNames.has(name));
 
 function namesDrug(text) {
   if (drugs.test(text)) return true;
@@ -192,7 +284,9 @@ function hasContextualIntake(value) {
   );
   if (namesDrug(text)) return true;
   if (unitStrength.test(text)) return true;
-  if (bareRepeated.test(text)) return true;
+  if (dropsOrUnits.test(text)) return true;
+  if (applyVerbsAreIntake(text)) return true;
+  if (hasRepeatedIntake(text)) return true;
   const verbs = [...text.matchAll(intakeVerb)];
   if (!verbs.length) return false;
   if (intakeVerbsAreOrdinary(text)) return false;
@@ -210,6 +304,10 @@ export function hasHealthContent(value) {
     .replace(/\b(?:alimentos?|comida|frutas?|frutos) deshidratad[oa]s?\b/g, " ")
     .replace(/\bdehydrated (?:food|foods|meals?|fruit)\b/g, " ")
     .replace(/\btorn (?:straps?|seams?|fabric|clothing|clothes|gear|laces|soles?)\b/g, " ")
-    .replace(/\b(?:correas?|costuras?|cordones|tela) (?:rot[oa]s?|desgarrad[oa]s?)\b/g, " ");
+    .replace(/\b(?:correas?|costuras?|cordones|tela) (?:rot[oa]s?|desgarrad[oa]s?)\b/g, " ")
+    .replace(/\bfractur(?:as?|ad[oa]s?) (?:de |en |del |sobre )?(?:la |las |el |los )?(?:roca|rocas|pared|paredes|piedra|piedras|bloque|bloques)\b/g, " ")
+    .replace(/\b(?:roca|rocas|pared|paredes|piedra|piedras|bloque|bloques) (?:muy |muy )?fracturad[oa]s?\b/g, " ")
+    .replace(/\bfractured (?:rock|rocks|wall|walls|stone|boulder|boulders)\b/g, " ")
+    .replace(/\b(?:rock|rocks|wall|stone) fractures?\b/g, " ");
   return healthTerms.some((pattern) => pattern.test(normalized)) || hasContextualIntake(value);
 }

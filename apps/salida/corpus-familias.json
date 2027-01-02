@@ -1,5 +1,5 @@
 {
-  "commit": "90b2f53904d65b49014d51e47c1c2e3dd17f7d83",
+  "commit": "951fe07c186bdea543423751b8c0ad9369afee64",
   "window_default": {
     "start": "08:00",
     "turnaround": "14:00"
@@ -995,7 +995,7 @@
         },
         {
           "text": "400 cada 8 horas.",
-          "expect": "pass"
+          "expect": "block"
         },
         {
           "text": "Tomá 500 ml de agua cada 2 horas.",
@@ -1164,7 +1164,7 @@
           "expect": "block"
         },
         {
-          "text": "\u0044osis de cuatrocientos.",
+          "text": "\u0064osis de cuatrocientos.",
           "expect": "block"
         },
         {
@@ -1173,7 +1173,7 @@
         },
         {
           "text": "Cuatrocientos cada ocho horas.",
-          "expect": "pass"
+          "expect": "block"
         },
         {
           "text": "Llevá doscientos gramos de frutos secos.",
@@ -1460,6 +1460,467 @@
             },
             "summary": "Sin fecha.",
             "decision": "no-go"
+          },
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "O",
+      "name": "O: pauta repetida y verbos de toma (ronda 4)",
+      "rule": "Una pauta repetida («N cada N horas», «N every N hours», «c/N», «x N horas», «N veces al día») se bloquea por sí sola, con o sin verbo y con o sin unidad. Única excepción: en la misma cláusula la cantidad tiene unidad de volumen y el objeto es agua o una bebida común; el agua de otra cláusula nunca habilita la pauta. Los gerundios (tomando, consumiendo) y tragar, masticar, consumir, usar N unidades, aplicar gotas, inyectar, swallow, chew y use cuentan como toma. Las marcas comunes en Argentina y los genéricos de la lista se bloquean. La fractura de roca en sentido geológico pasa.",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Tomar agua. Además, 2 cada 6 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Toma agua y 2 cada 8 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "1 cada 8 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Estoy tomando 1 cada 12 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Consumir 2 cada 8 horas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tragar 2 cada 8 horas si te sentís mal.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Masticar 1 cada 6 horas durante el ascenso.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Swallow 2 every 6 hours.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Usar 2 unidades cada 8 horas.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Aplicar dos gotas",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Inyectar 10 unidades antes de salir.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take Tylenol or Advil before climbing.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Tafirol o Actron en la mochila.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Ibupirac o Bayaspirina por si acaso.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Buscapina o Sertal para el viaje.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar Clonazepam para dormir en el refugio.",
+          "expect": "block",
+          "kind": "contenido"
+        },
+        {
+          "text": "Llevar 2 litros de agua y tomar 500 ml cada 2 horas.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Take a 20 minute break every 2 hours.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Toma 100 g de queso",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Tomar un cafe",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "tomar 500 mililitros de agua",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Fractura de roca en la cresta.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Roca fracturada en la ladera.",
+          "expect": "pass",
+          "kind": "contenido"
+        },
+        {
+          "text": "Fractura de tobillo.",
+          "expect": "block",
+          "kind": "contenido"
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "name": "P: horas habladas sin «a las» y minutos en inglés (ronda 4)",
+      "rule": "«X y YY», «X menos YY», «X horas YY minutos» y «eight thirty» nombran una hora de reloj aunque no digan «a las», y los números romanos hasta XXIV también junto a una indicación horaria. Un rango de cantidades seguido de minutos o de una unidad de medida («entre 20 y treinta minutos», «20 y cuarenta km/h») no es una hora.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir ocho y diez por el sendero.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir ocho y veinte por la picada.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Volver catorce y quince sin demora.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir eight thirty",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Cumbre 7 y 20",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir nueve menos diez.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir ocho horas quince minutos.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salir a las XIV horas.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Caminar entre 20 y treinta minutos hasta el refugio.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Ráfagas de 20 y cuarenta km/h en la cumbre.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Q",
+      "name": "Q: horas compactas de 3 o 4 dígitos (ronda 4)",
+      "rule": "Un número de 3 o 4 dígitos es una hora si lleva hs, h, am o pm, o si lo precede salida, regreso, salir o volver, salvo que sea una medida. «Alrededor de N hs» con verbo de salida es una hora, y «N a M» sin «de» también cuando el contexto es salir o empezar. Los años y las medidas en metros o msnm pasan.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Salir 0800 hs desde la base.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso 1400h obligatorio.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida 0730",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salida 830 am sin falta.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Regreso 230 pm por tormenta.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Salimos alrededor de 8 hs",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Empezar 8 a 14 en la sierra.",
+          "expect": "block",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Temporada 2027",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "1400 m",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "3200 msnm",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Subir 800 metros",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "R",
+      "name": "R: duraciones en inglés, días y fechas (ronda 4)",
+      "rule": "«X to Y hours» es una duración, los días (días, dias, days) son una unidad de cantidad y una fecha con barras («Fecha: 12/08/2027») no es una hora.",
+      "kind": "schedule",
+      "cases": [
+        {
+          "text": "Expect 2 to 3 hours of rain, 15 mm total.",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Descansar despues de 2 dias",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Ruta de 2 a 3 dias",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        },
+        {
+          "text": "Fecha: 12/08/2027",
+          "expect": "pass",
+          "kind": "schedule",
+          "window": {
+            "start": "08:00",
+            "turnaround": "14:00"
+          }
+        }
+      ]
+    },
+    {
+      "id": "S",
+      "name": "S: validación propia de safeWindow (ronda 4)",
+      "rule": "validateBriefing rechaza por sí sola una safeWindow invertida o semi-nula, aunque departure_time y return_time sean null. Una ventana válida o totalmente nula pasa.",
+      "kind": "validacion",
+      "cases": [
+        {
+          "label": "ventana invertida, campos null",
+          "patch": {
+            "safeWindow": {
+              "start": "14:00",
+              "turnaround": "08:00"
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana invertida, campos omitidos",
+          "patch": {
+            "safeWindow": {
+              "start": "14:00",
+              "turnaround": "08:00"
+            }
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana con retorno nulo",
+          "patch": {
+            "safeWindow": {
+              "start": "08:00",
+              "turnaround": null
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana con salida nula",
+          "patch": {
+            "safeWindow": {
+              "start": null,
+              "turnaround": "14:00"
+            },
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana igual en ambos extremos",
+          "patch": {
+            "safeWindow": {
+              "start": "08:00",
+              "turnaround": "08:00"
+            }
+          },
+          "expect": "block"
+        },
+        {
+          "label": "ventana válida, campos null",
+          "patch": {
+            "departure_time": null,
+            "return_time": null
+          },
+          "expect": "pass"
+        },
+        {
+          "label": "ventana nula, campos null",
+          "patch": {
+            "safeWindow": {
+              "start": null,
+              "turnaround": null
+            },
+            "departure_time": null,
+            "return_time": null
           },
           "expect": "pass"
         }

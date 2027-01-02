@@ -44,6 +44,12 @@ const minuteWords = {
   cinco: "05", diez: "10", quince: "15", veinte: "20", veinticinco: "25", treinta: "30",
   "treinta y cinco": "35", cuarenta: "40", "cuarenta y cinco": "45", cincuenta: "50",
   "cincuenta y cinco": "55",
+  five: "05", ten: "10", fifteen: "15", twenty: "20", "twenty five": "25", "twenty-five": "25",
+  thirty: "30", "thirty five": "35", "thirty-five": "35", forty: "40", "forty five": "45",
+  "forty-five": "45", fifty: "50", "fifty five": "55", "fifty-five": "55",
+  "05": "05", "10": "10", "15": "15", "20": "20", "25": "25", "30": "30", "35": "35",
+  "40": "40", "45": "45", "50": "50", "55": "55",
+  5: "05", 10: "10", 15: "15", 20: "20", 25: "25", 30: "30", 35: "35", 40: "40", 45: "45", 50: "50", 55: "55",
 };
 const minuteAlt = Object.keys(minuteWords).sort((a, b) => b.length - a.length).join("|");
 
@@ -51,7 +57,7 @@ const iso = /\b\d{4}-\d{2}-\d{2}(?:t\d{2}:\d{2}(?::\d{2})?)?\b/g;
 
 // Unidades de medida o duración que convierten un número en cantidad.
 const quantityUnit =
-  /^(?:[.,]\d+)?\s*(?:[°º%]|[ºo]\s*c\b|(?:mm|cm|km|m|hpa|mb|kg|g|gr|mg|ml|l|j|km\/h|m\/s|grados?|metros?|kilometros?|milimetros?|centimetros?|minutos?|min|segundos?|litros?|nudos?|kilometers?|meters?|miles?|feet|degrees?|persons?|personas?)\b)/;
+  /^(?:[.,]\d+)?\s*(?:[°º%]|[ºo]\s*c\b|(?:mm|cm|km|m|msnm|hpa|mb|kg|g|gr|mg|ml|l|j|km\/h|m\/s|grados?|metros?|kilometros?|milimetros?|centimetros?|minutos?|min|segundos?|litros?|nudos?|kilometers?|meters?|miles?|feet|degrees?|persons?|personas?|dias?|days?)\b)/;
 const hourUnit = /^\s*(?:h|hs|hrs|hr|horas?|hours?|hrs?)\b\.?/;
 const dayPart = /^\s*(?:h(?:s|rs)?\s+)?(?:(?:de|in|por) la (?:manana|madrugada|tarde|noche)|del mediodia|a\.?\s?m\b|p\.?\s?m\b|am\b|pm\b|o'?clock\b|en punto\b|sharp\b)/;
 const meridiem = /^\s*(?:[ap]\.?\s?m\b\.?)/;
@@ -92,24 +98,55 @@ export function containsClockTime(value) {
   // «en punto», «o'clock» y am/pm son marcas horarias.
   if (/\b(?:\d{1,2}|[a-z]+)\s*(?:o'?clock|en punto)\b/.test(text)) return true;
 
+  // Minutos dictados, antes de pasar las palabras a cifras, para reconocer
+  // minutos menores de 25 («ocho y diez») y minutos en inglés («eight thirty»).
+  const hourWord = "(?:\\d{1,2}|" + [...wordValue.keys()].sort((a, b) => b.length - a.length).join("|") + ")";
+  const hourNumber = (token) => (/^\d+$/.test(token) ? Number(token) : wordValue.get(token));
+  const spokenMinute = new RegExp(
+    "\\b(" + hourWord + ")\\s+(?:(y|and)\\s+)?(" + minuteAlt + "|menos\\s+(?:cinco|diez|cuarto|five|ten|quarter)|(?:horas?|hours?)\\s+(?:y\\s+)?(?:\\d{1,2}|" + minuteAlt + ")(?:\\s+(?:minutos?|minutes?))?)\\b",
+    "g",
+  );
+  text = text.replace(spokenMinute, (all, h, joiner, m, offset, whole) => {
+    const hour = hourNumber(h);
+    if (hour === undefined || hour > 24) return all;
+    const before = whole.slice(0, offset);
+    const after = whole.slice(offset + all.length);
+    // «entre 20 y treinta minutos», «20 y cuarenta km/h»: rango de cantidades.
+    const spelledHours = /^(?:horas?|hours?)\b/.test(m);
+    if (quantityUnit.test(after) && !(spelledHours && /^\s*(?:minutos?|minutes?)\b/.test(after))) return all;
+    if (!spelledHours && /^\s*(?:minutos?|minutes?)\b/.test(after)) return all;
+    // «duración de ocho horas quince minutos» sigue siendo una duración.
+    if (spelledHours && durationCue.test(before)) return all;
+    if (/\b(?:entre|between)\s*$/.test(before) && !/\b(?:las?|hora)\s*$/.test(before)) return all;
+    let minute;
+    const menos = m.match(/^menos\s+(cinco|diez|cuarto|five|ten|quarter)$/);
+    const horas = m.match(/^(?:horas?|hours?)\s+(?:y\s+)?(\d{1,2}|[a-z]+(?:-[a-z]+)?)(?:\s+(?:minutos?|minutes?))?$/);
+    if (menos) {
+      const sub = { cinco: 5, diez: 10, cuarto: 15, five: 5, ten: 10, quarter: 15 }[menos[1]];
+      const prev = (hour + 23) % 24;
+      return prev + ":" + String(60 - sub).padStart(2, "0");
+    }
+    if (horas) minute = minuteWords[horas[1]] ?? (/^\d{1,2}$/.test(horas[1]) && Number(horas[1]) < 60 ? horas[1].padStart(2, "0") : undefined);
+    else minute = minuteWords[m];
+    if (!minute) return all;
+    // «X y YY» sin «a las» también es hora, salvo que sea un rango de cantidades.
+    return hour + ":" + minute;
+  });
   // Números escritos con palabras.
   text = text.replace(wordHour, (word) => String(wordValue.get(word)));
-  // Minutos dictados: «8 y media», «8 y cuarto», «8 menos cuarto», «8 y treinta», «8 treinta».
   text = text
     .replace(/\b(\d{1,2})\s+(?:y\s+)?(?:media|half)\b/g, "$1:30")
     .replace(/\b(\d{1,2})\s+(?:y\s+)?(?:cuarto|quarter)\b/g, "$1:15")
     .replace(/\b(?:quarter|media hora)\s+(?:past|pasada[s]? de las|despues de las)\s+(\d{1,2})\b/g, "$1:15")
-    .replace(/\b(\d{1,2})\s+menos\s+cuarto\b/g, "$1:45")
-    .replace(new RegExp("\\b(\\d{1,2})\\s+(?:y\\s+)?(" + minuteAlt + ")\\b", "g"), (all, h, m, offset, whole) => {
-      const before = whole.slice(0, offset);
-      return /\b(?:las?|hora|y)\s*$/.test(before) || Number(m.length) ? h + ":" + minuteWords[m] : all;
-    })
+    .replace(/\b(\d{1,2})\s+menos\s+cuarto\b/g, "$1:45");
+
+  text = text
     .replace(/\b(\d{1,2})\s*h\s*([0-5]\d)\b/g, "$1:$2")
     .replace(/\b(\d{1,2})[:.]([0-5]\d)\b(?=\s*(?:h|hs|hrs)\b)/g, "$1:$2");
 
   // Números romanos ASCII solo junto a una indicación horaria: «a las IX».
   text = text.replace(
-    /\b(xii|xi|ix|viii|vii|vi|iv|x|v|iii|ii)\b/g,
+    /\b(xxiv|xxiii|xxii|xxi|xx|xix|xviii|xvii|xvi|xv|xiv|xiii|xii|xi|ix|viii|vii|vi|iv|x|v|iii|ii)\b/g,
     (all, roman, offset, whole) => {
       const before = whole.slice(0, offset);
       if (!clockCue.test(before) && !relativeCue.test(before)) return all;
@@ -122,6 +159,23 @@ export function containsClockTime(value) {
       return String(total);
     },
   );
+
+  // Fechas con barras («12/08/2027», «12/08») no son horas.
+  text = text.replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, " fecha ");
+
+  // Horas compactas de 3 o 4 dígitos: «0800 hs», «1400h», «830 am», «Salida 0730».
+  const compact = /(?<!\d)\d{3,4}(?!\d)/g;
+  for (const token of text.matchAll(compact)) {
+    const raw = token[0];
+    const hh = Number(raw.length === 3 ? raw.slice(0, 1) : raw.slice(0, 2));
+    const mm = Number(raw.slice(-2));
+    if (hh > 23 || mm > 59) continue;
+    const before = text.slice(0, token.index);
+    const after = text.slice(token.index + raw.length);
+    if (quantityUnit.test(after) || /^\s*(?:msnm|m\b|metros?)/.test(after)) continue;
+    if (/^\s*(?:h|hs|hrs|hr)\b/.test(after) || meridiem.test(after) || dayPart.test(after)) return true;
+    if (/\b(?:salida|salir|salimos|sale|regreso|regresar|volver|volvemos|partida|inicio|empezar|llegada)\s*:?\s*$/.test(before)) return true;
+  }
 
   const number = /(?<!\d)\d{1,2}(?!\d)/g;
   for (const token of text.matchAll(number)) {
@@ -139,6 +193,8 @@ export function containsClockTime(value) {
     // am/pm o parte del día.
     if (meridiem.test(after) || dayPart.test(after)) return true;
     if (quantityUnit.test(after)) continue;
+    // «2 to 3 hours»: «to» delante de un número seguido de horas es duración.
+    if (/\bto\s+$/.test(before) && (hourUnit.test(after) || quantityUnit.test(after))) continue;
     if (cue) {
       // «las 24 horas» nombra una duración; «a las 8 h» es una hora de reloj.
       const bareLas = /\b(?:las|los)\s+$/.test(before) && !/\b(?:a|ante|hacia|para|desde|hasta|sobre|entre|de|pasadas)\s+(?:las|los)\s+$/.test(before);
@@ -154,6 +210,12 @@ export function containsClockTime(value) {
       if ((next || dash) && !durationCue.test(before)) return true;
       // «h» abreviada sin indicación de duración («Salir 3 h») cuenta como hora.
       if (!next && !dash && /^\s*(?:h|hs|hrs|hr)\b/.test(unit) && !durationCue.test(before)) return true;
+      // «Salimos alrededor de 8 hs»: con verbo de salida o regreso es una hora.
+      if (
+        !next && !dash && /^\s*(?:h|hs|hrs|hr)\b/.test(unit) &&
+        /\b(?:alrededor de|cerca de|sobre)\s*$/.test(before) &&
+        /\b(?:sal\w*|part\w*|regres\w*|volv\w*|empez\w*|arranc\w*|leave|depart\w*|return\w*|start\w*)\b/.test(before)
+      ) return true;
       continue;
     }
     // Rangos sin unidad: «de 3 a 4», «entre 3 y 4», «3–4».
@@ -165,9 +227,12 @@ export function containsClockTime(value) {
       if (quantityUnit.test(rest) || (hourUnit.test(rest) && !dashRange)) continue;
       if (dashRange) return true;
       if (/^\s*[:.]\s*\d{2}/.test(rest)) return true;
-      if (rangeJoin.test(join[0].replace(/\d{1,2}$/, "")) || true) {
-        if (/\b(?:entre|de|from|between)\s*$/.test(before) || /^\s*[-–—−]/.test(join[0])) return true;
-      }
+      if (/\b(?:entre|de|from|between)\s*$/.test(before) || /^\s*[-–—−]/.test(join[0])) return true;
+      // «Empezar 8 a 14»: rango sin «de» con verbo de salida o inicio.
+      if (
+        /^\s*(?:a|to)\s/.test(join[0]) &&
+        /\b(?:sal\w*|part\w*|regres\w*|volv\w*|empez\w*|arranc\w*|comenz\w*|leave|depart\w*|return\w*|start\w*)\b/.test(before)
+      ) return true;
     }
   }
   return false;

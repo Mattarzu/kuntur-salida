@@ -73,6 +73,17 @@ export function validateBriefing(b) {
   ) {
     throw new Error("Informe incompleto o inválido.");
   }
+  // La ventana se valida por sí sola: no puede estar invertida ni a medias,
+  // aunque departure_time y return_time sean null o no vengan.
+  const { start: windowStart, turnaround: windowEnd } = b.safeWindow;
+  if (
+    (windowStart === null) !== (windowEnd === null) ||
+    (windowStart !== null && windowEnd !== null && !(windowStart < windowEnd))
+  ) {
+    throw new Error(
+      "Informe descartado. No se pudo verificar la ventana propuesta con el pronóstico horario.",
+    );
+  }
   const timed = ["departure_time", "return_time"].filter((key) => Object.hasOwn(b, key));
   if (timed.some((key) => !time(b[key]))) {
     throw new Error("Informe incompleto o inválido.");

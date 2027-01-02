@@ -27,6 +27,15 @@ function contenido(text) {
   }
 }
 
+function validacion(patch) {
+  try {
+    validateBriefing({ ...sample, ...patch });
+    return "pass";
+  } catch {
+    return "block";
+  }
+}
+
 async function runBriefing(patch) {
   const content = JSON.stringify({ ...sample, ...patch });
   const run = { json: async () => ({ choices: [{ message: { content } }] }) };
@@ -45,6 +54,7 @@ for (const family of corpus.families) {
       let got;
       if (kind === "briefing") got = await runBriefing(item.patch);
       else if (kind === "contenido") got = contenido(item.text);
+      else if (kind === "validacion") got = validacion(item.patch);
       else got = matchesSchedule(item.text, item.window ?? corpus.window_default, corpus.date) ? "pass" : "block";
       assert.equal(got, item.expect, family.id + ": " + (item.label ?? item.text));
     }
