@@ -57,10 +57,10 @@ function wordsToNumbers(text) {
 // Confusables: cirílico y griego que se ven como letras latinas.
 const confusables = {
   а: "a", в: "b", е: "e", ё: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t",
-  у: "y", х: "x", і: "i", ј: "j", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w", г: "r", п: "n",
+  у: "y", х: "x", і: "i", ј: "j", ѕ: "s", ԁ: "d", ԛ: "q", ԝ: "w", г: "r", п: "n", л: "l",
   А: "a", В: "b", Е: "e", К: "k", М: "m", Н: "h", О: "o", Р: "p", С: "c", Т: "t",
   У: "y", Х: "x", І: "i", Ј: "j",
-  α: "a", β: "b", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x",
+  α: "a", β: "b", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x", γ: "g", λ: "l",
   Α: "a", Β: "b", Ε: "e", Ζ: "z", Η: "h", Ι: "i", Κ: "k", Μ: "m", Ν: "n", Ο: "o",
   Ρ: "p", Τ: "t", Υ: "y", Χ: "x",
 };
@@ -178,6 +178,17 @@ const broadRepeat = new RegExp(
     "\\bq\\s*\\d+\\s*h\\b",
     "\\b(?:bid|tid|qid|qd|qod|prn)\\b",
     "\\bhourly\\b",
+    "\\bpor\\s+hora\\b",
+    "\\bsemanal(?:mente)?\\b",
+    "\\bweekly\\b",
+    "\\bmensual(?:mente)?\\b",
+    "\\bmonthly\\b",
+    "\\bthen\\s+repeat\\b",
+    "\\brepetir\\b",
+    "\\brepeat\\s+(?:after|every|in)\\b",
+    "\\b\\d+(?:[.,]\\d+)?\\s*(?:ml|cc|mg|g)?\\s*/\\s*\\d+\\s*(?:h|hs|hrs|horas?|hours?)\\b",
+    "\\bfrecuencia\\s*:",
+    "\\bfrequency\\s*:",
     "\\bq\\.?\\s*i\\.?\\s*d\\.?\\b",
     "\\bnightly\\b",
     "\\b(?:b|t)\\.?\\s*i\\.?\\s*d\\.?\\b",
@@ -202,21 +213,97 @@ const quantityAnywhere =
 const intakeAmount =
   /\b\d+(?:[.,]\d+)?\s*(?:ml|mls|mlts|cc|mg|mcg|ug|g|gr|gramos?|mililitros?|gotas?|drops?|sobres?|sachets?|comprimidos?|capsulas?|tabletas?|puffs?|unidades|units?|cucharad\w*|cda|cdita|tsp)\b|\b(?:gotas?|drops?|sobres?|sachets?|comprimidos?|capsulas?|tabletas?|tablets?|puffs?|ampollas?|cucharad\w*|jarabe|syrup|polvo|powder|sobre)\b|[½¼¾]\s*(?:ml|cc|g)\b/u;
 
+
+// Invariante principal: una cantidad con unidad de toma bloquea, haya o no
+// repetición. Solo se permite un volumen grande de agua o bebida común, o
+// comida en gramos desde 100 g, y solo si no hay otra cantidad de toma en el texto.
+const intakeUnit =
+  "(?:" +
+  "m\\s*l|ml|mls|mlts|c\.?\\s*c\.?|cc|mg|mcg|ug|µg|μg|u\.?\\s*i\.?|ui|i\.?\\s*u\.?|iu|" +
+  "mililitros?|milliliters?|millilitres?|miligramos?|milligrams?|microgramos?|micrograms?|" +
+  "gramos?|grams?|gr|g|" +
+  "l|litros?|liters?|litres?|" +
+  "gotas?|drops?|gotitas?|" +
+  "comprimidos?|comp|pastillas?|pills?|capsulas?|capsules?|caps|tabletas?|tablets?|tabs?|" +
+  "puffs?|sprays?|inhalaci(?:on|ones)|inhalations?|" +
+  "sobres?|sachets?|" +
+  "cucharadas?|cucharaditas?|cucharas?|cdas?|cditas?|tsp|tbsp|spoons?|teaspoons?|tablespoons?|" +
+  "ampollas?|ampoules?|ampules?|amps?|parches?|patch(?:es)?|supositorios?|suppositor(?:y|ies)|ovulos?|" +
+  "unidad(?:es)?|units?|medidas?|aplicaci(?:on|ones)|applications?" +
+  ")";
+const intakeQty = "(?:\\d+(?:[.,]\\d+)?|½|¼|¾|medi[oa]|half)";
+const intakePattern = new RegExp(
+  "(?<![\\p{L}\\p{N}])" + "(?:" + intakeQty + "\\s*(?:an?\\s+)?|an?\\s+)" + "(?:(?:de|of)\\s+)?" + intakeUnit + "\\.?(?![\\p{L}])",
+  "gu",
+);
+const bareIntakeForm =
+  /\b(?:comprimidos?|pastillas?|pills?|capsulas?|capsules?|tabletas?|tablets?|puffs?|supositorios?|ovulos?|ampollas?|sobres?|sachets?)\b/u;
+
+const drinkAfter = new RegExp(
+  "^\\s*(?:de|of)\\s+" + hydrationDrink + "\\b",
+);
+const foodAfter =
+  /^\s*(?:de\s+)?(?:frutos?\s+secos|frutos?|frutas?|comida|alimentos?|nueces|chocolate|pan|quesos?|galletas?|barritas?|food|fruit|nuts|cheese|bread)\b/;
+
+function volumeMl(amountText) {
+  const m = amountText.trim().match(/^(\d+(?:[.,]\d+)?|medio|media|half|an?)(?:\s+an?)?\s*([a-zµμ]+)\.?$/i);
+  if (!m) return null;
+  const value = /^(?:medio|media|half)$/i.test(m[1]) ? 0.5 : /^(?:a|an)$/i.test(m[1]) ? 1 : Number(m[1].replace(",", "."));
+  const unit = m[2].toLowerCase();
+  if (/^(?:l|litro|litros|liter|liters|litre|litres)$/.test(unit)) return value * 1000;
+  if (/^(?:ml|mls|mlts|cc|mililitros?|milliliters?|millilitres?)$/.test(unit)) return value;
+  return null;
+}
+
+function gramsOf(amountText) {
+  const m = amountText.trim().match(/^(\d+(?:[.,]\d+)?)\s*(g|gr|gramos?|grams?)\.?$/i);
+  if (!m) return null;
+  return Number(m[1].replace(",", "."));
+}
+
+function hasIntakeAmount(text) {
+  let allowed = 0;
+  for (const m of text.matchAll(intakePattern)) {
+    const after = text.slice(m.index + m[0].length);
+    const ml = volumeMl(m[0]);
+    if (ml !== null && ml >= 100 && drinkAfter.test(after)) {
+      allowed++;
+      continue;
+    }
+    const g = gramsOf(m[0]);
+    if (g !== null && g >= 100 && foodAfter.test(after)) {
+      allowed++;
+      continue;
+    }
+    return true;
+  }
+  if (allowed && bareIntakeForm.test(text.replace(intakePattern, " "))) return true;
+  return false;
+}
+
 function stripRepeats(text) {
   return text.replace(broadRepeat, " ");
 }
 
 function hasRepeatedIntake(value) {
-  const text = normalizeIntake(value).replace(
-    /\bgotas?\s+de\s+(?:lluvia|agua|rocio|condensacion)\b/g,
-    " ",
-  );
+  const text = normalizeIntake(value)
+    .replace(
+      /\bgotas?\s+de\s+(?:lluvia|agua|rocio|condensacion)\b/g,
+      " ",
+    )
+    // Un identificador hexadecimal (los id de llamada del Worker) no es una cantidad.
+    .replace(
+      /\b(?:call\s+)?[0-9a-f]{8}\s+[0-9a-f]{4}\s+[0-9a-f]{4}\s+[0-9a-f]{4}\s+[0-9a-f]{12}\b/g,
+      " ",
+    );
   let foundTemplate = false;
   const rest = text.replace(hydrationSpan, (span) => {
     if (!spanVolumeIsLarge(span)) return span;
     foundTemplate = true;
     return " ";
   });
+  if (hasIntakeAmount(text)) return true;
+  if (/\d+(?:[.,]\d+)?\s*\/\s*\d+\s*(?:h|hs|hrs|horas?|hours?)\b/.test(text)) return true;
   const repeats = rest.match(broadRepeat);
   if (repeats && quantityAnywhere.test(stripRepeats(rest))) return true;
   if (foundTemplate && intakeAmount.test(rest)) return true;

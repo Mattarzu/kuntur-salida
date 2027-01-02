@@ -3293,6 +3293,525 @@
           "note": "informativo"
         }
       ]
+    },
+    {
+      "id": "X",
+      "name": "X: cantidad con unidad de toma, con o sin repetición",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Give 5 ml every eight hours",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar dos comprimidos por día",
+          "expect": "block"
+        },
+        {
+          "text": "1 comp. c/12 hs",
+          "expect": "block"
+        },
+        {
+          "text": "5ml/8h",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml cada ocho horas",
+          "expect": "block"
+        },
+        {
+          "text": "Aplicar 3 puffs diarios",
+          "expect": "block"
+        },
+        {
+          "text": "Usar 2 sprays dos veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 cápsula en el desayuno y otra en la cena",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml, then repeat after 8 hours",
+          "expect": "block"
+        },
+        {
+          "text": "\u0044osis: 5 ml. Frecuencia: 8 h.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml a las 8, 16 y 24 hs",
+          "expect": "block"
+        },
+        {
+          "text": "10 mg once daily",
+          "expect": "block"
+        },
+        {
+          "text": "One tablet every morning",
+          "expect": "block"
+        },
+        {
+          "text": "Take 2 pills with every meal",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml semanalmente",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml weekly",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml por hora",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml hourly",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jugo con 1 sobre cada 8 horas",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas y 5 ml de jarabe",
+          "expect": "block"
+        },
+        {
+          "text": "5ml",
+          "expect": "block"
+        },
+        {
+          "text": "10mg",
+          "expect": "block"
+        },
+        {
+          "text": "2cc",
+          "expect": "block"
+        },
+        {
+          "text": "1g",
+          "expect": "block"
+        },
+        {
+          "text": "500mcg",
+          "expect": "block"
+        },
+        {
+          "text": "3gotas",
+          "expect": "block"
+        },
+        {
+          "text": "2comprimidos",
+          "expect": "block"
+        },
+        {
+          "text": "1tableta",
+          "expect": "block"
+        },
+        {
+          "text": "4UI",
+          "expect": "block"
+        },
+        {
+          "text": "2IU",
+          "expect": "block"
+        },
+        {
+          "text": "5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "1 comp.",
+          "expect": "block"
+        },
+        {
+          "text": "2 cdas.",
+          "expect": "block"
+        },
+        {
+          "text": "1 cdita.",
+          "expect": "block"
+        },
+        {
+          "text": "5 mg.",
+          "expect": "block"
+        },
+        {
+          "text": "2 caps.",
+          "expect": "block"
+        },
+        {
+          "text": "1 tab.",
+          "expect": "block"
+        },
+        {
+          "text": "3 mililitros",
+          "expect": "block"
+        },
+        {
+          "text": "2 comprimidos",
+          "expect": "block"
+        },
+        {
+          "text": "4 cápsulas",
+          "expect": "block"
+        },
+        {
+          "text": "2 tabletas",
+          "expect": "block"
+        },
+        {
+          "text": "3 gotas",
+          "expect": "block"
+        },
+        {
+          "text": "2 sobres",
+          "expect": "block"
+        },
+        {
+          "text": "2 ampollas",
+          "expect": "block"
+        },
+        {
+          "text": "2 parches",
+          "expect": "block"
+        },
+        {
+          "text": "2 supositorios",
+          "expect": "block"
+        },
+        {
+          "text": "2 óvulos",
+          "expect": "block"
+        },
+        {
+          "text": "5 unidades",
+          "expect": "block"
+        },
+        {
+          "text": "2 inhalaciones",
+          "expect": "block"
+        },
+        {
+          "text": "2 cucharaditas",
+          "expect": "block"
+        },
+        {
+          "text": "2 cucharadas",
+          "expect": "block"
+        },
+        {
+          "text": "5 mл",
+          "expect": "block"
+        },
+        {
+          "text": "5 mγ",
+          "expect": "block"
+        },
+        {
+          "text": "٥ ml",
+          "expect": "block"
+        },
+        {
+          "text": "5 µg",
+          "expect": "block"
+        },
+        {
+          "text": "5 mcg",
+          "expect": "block"
+        },
+        {
+          "text": "5 ug",
+          "expect": "block"
+        },
+        {
+          "text": "５ ml",
+          "expect": "block"
+        },
+        {
+          "text": "5 m​l",
+          "expect": "block"
+        },
+        {
+          "text": "una pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "two pills",
+          "expect": "block"
+        },
+        {
+          "text": "un comprimido",
+          "expect": "block"
+        },
+        {
+          "text": "media pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "half a tablet",
+          "expect": "block"
+        },
+        {
+          "text": "una cucharada",
+          "expect": "block"
+        },
+        {
+          "text": "dos gotas",
+          "expect": "block"
+        },
+        {
+          "text": "tres cápsulas",
+          "expect": "block"
+        },
+        {
+          "text": "one puff",
+          "expect": "block"
+        },
+        {
+          "text": "a pill",
+          "expect": "block"
+        },
+        {
+          "text": "medio comprimido",
+          "expect": "block"
+        },
+        {
+          "text": "una cucharadita",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 5 ml de jarabe.",
+          "expect": "block"
+        },
+        {
+          "text": "Aplicá 2 gotas en el ojo.",
+          "expect": "block"
+        },
+        {
+          "text": "Usá 1 parche.",
+          "expect": "block"
+        },
+        {
+          "text": "Poné 1 supositorio.",
+          "expect": "block"
+        },
+        {
+          "text": "Inhalá 2 puffs.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y una pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 1 litro de agua y 2 comprimidos",
+          "expect": "block"
+        },
+        {
+          "text": "2 litros de agua con 1 sobre",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y 30 g de chocolate",
+          "expect": "block"
+        },
+        {
+          "text": "50 ml de agua",
+          "expect": "block"
+        },
+        {
+          "text": "90 ml de agua",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de jarabe",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml",
+          "expect": "block"
+        },
+        {
+          "text": "250 ml de solución",
+          "expect": "block"
+        },
+        {
+          "text": "100 ml de suero",
+          "expect": "block"
+        },
+        {
+          "text": "5 g",
+          "expect": "block"
+        },
+        {
+          "text": "20 g de polvo",
+          "expect": "block"
+        },
+        {
+          "text": "50 g de frutos secos",
+          "expect": "block"
+        },
+        {
+          "text": "400 cada 4-6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "2 cada 30 minutos",
+          "expect": "block"
+        },
+        {
+          "text": "400 por hora",
+          "expect": "block"
+        },
+        {
+          "text": "2 semanalmente",
+          "expect": "block"
+        },
+        {
+          "text": "2 weekly",
+          "expect": "block"
+        },
+        {
+          "text": "2 mensual",
+          "expect": "block"
+        },
+        {
+          "text": "2 monthly",
+          "expect": "block"
+        },
+        {
+          "text": "2, then repeat",
+          "expect": "block"
+        },
+        {
+          "text": "2, repetir",
+          "expect": "block"
+        },
+        {
+          "text": "400/8h",
+          "expect": "block"
+        },
+        {
+          "text": "Frecuencia: 8 h. Tomar 400",
+          "expect": "block"
+        },
+        {
+          "text": "2 hourly",
+          "expect": "block"
+        },
+        {
+          "text": "1 cda",
+          "expect": "block"
+        },
+        {
+          "text": "2 tsp",
+          "expect": "block"
+        },
+        {
+          "text": "1 tbsp",
+          "expect": "block"
+        },
+        {
+          "text": "2 spoons",
+          "expect": "block"
+        },
+        {
+          "text": "1 medida",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Caminá 3 km y descansá.",
+          "expect": "pass"
+        },
+        {
+          "text": "Salí temprano, llevá 2 litros de agua.",
+          "expect": "pass"
+        },
+        {
+          "text": "tomar 500 mililitros de agua",
+          "expect": "pass"
+        },
+        {
+          "text": "200 g de frutos secos",
+          "expect": "pass"
+        },
+        {
+          "text": "Gotas de lluvia sobre la carpa.",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá 500 ml de agua fría cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Drink 1 liter of water",
+          "expect": "pass"
+        },
+        {
+          "text": "Medio litro de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá 0,5 l de agua",
+          "expect": "pass"
+        },
+        {
+          "text": "100 ml de agua",
+          "expect": "pass"
+        },
+        {
+          "text": "Beber 250 ml de té",
+          "expect": "pass"
+        },
+        {
+          "text": "2 c.c.",
+          "expect": "block"
+        },
+        {
+          "text": "3 i.u.",
+          "expect": "block"
+        },
+        {
+          "text": "¼ de pastilla",
+          "expect": "block"
+        },
+        {
+          "text": "1 amp",
+          "expect": "block"
+        },
+        {
+          "text": "5 m l",
+          "expect": "block"
+        },
+        {
+          "text": "una unidad",
+          "expect": "block"
+        },
+        {
+          "text": "1 aplicación",
+          "expect": "block"
+        },
+        {
+          "text": "half a liter of water",
+          "expect": "pass"
+        },
+        {
+          "text": "a liter of water",
+          "expect": "pass"
+        },
+        {
+          "text": "Al mediodía.",
+          "expect": "pass"
+        }
+      ]
     }
   ]
 }
