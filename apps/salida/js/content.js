@@ -300,23 +300,78 @@ function clauseAllowsRepeat(unit, between, amount, clause, m) {
 const repeatedAt = new RegExp(repeatedIntake.source, "y");
 const quantityStart = /\d+(?:[.,]\d+)?|\b(?:medio|media|half)\b/g;
 
+// Lista blanca por oración completa. Hay pauta repetida cuando la misma
+// oración tiene una repetición y una cantidad, en cualquier orden. Esa pauta
+// bloquea salvo que la oración entera calce con una plantilla cerrada de
+// hidratación, sin ninguna otra palabra.
+const repeatPhrase =
+  "(?:" +
+  "(?:cada|every|each)\\s+\\d{1,2}\\s*(?:h|hs|hrs|horas?|hours?)" +
+  "|(?:cada|every|each)\\s+(?:hora|hour)" +
+  "|\\d{1,2}\\s+veces\\s+(?:cada\\s+dia|por\\s+dia|al\\s+dia)" +
+  "|veces\\s+cada\\s+dia" +
+  "|\\d{1,2}\\s+times\\s+(?:a|per)\\s+day" +
+  "|(?:cada|every|each)\\s+dia" +
+  "|c\\s*/\\s*\\d{1,2}" +
+  "|x\\s+\\d{1,2}\\s*(?:h|hs|hrs|horas?|hours?)" +
+  ")";
+const repeatAnywhere = new RegExp("\\b" + repeatPhrase + "\\b", "g");
+
+const quantityAnywhere =
+  /\p{N}|\b(?:medi[oa]s?|half|halves|mitad(?:es)?|cuart[oa]s?|quarters?|terci[oa]s?|thirds?|gotas?|drops?|sobres?|sachets?|cucharad(?:a|as|ita|itas)|cucharas?|spoons?|teaspoons?|tablespoons?|medidas?|unidades?|units?|comprimidos?|capsulas?|tabletas?|sorbos?|tragos?|puffs?|ampollas?|parches?)\b/u;
+
+const hydrationVerbPhrase = "(?:toma|tomar|tome|bebe|beber|drink|take)";
+const hydrationVolume =
+  "(?:\\d+(?:[.,]\\d+)?\\s*(?:ml|cc|mililitros?|milliliters?|millilitres?|l|litros?|liters?|litres?)|medio\\s+litro|media\\s+litro|half\\s+(?:a\\s+)?(?:liter|litre)|1\\s+(?:litro|liter|litre))";
+const hydrationDrink =
+  "(?:agua|water|bebida\\s+isotonica|jugo|te|mate|caldo|juice|tea|sports\\s+drink)";
+const hydrationAdjective = "(?:fria|frio|tibia|tibio|fresca|fresco|cold|warm)";
+
+const hydrationCore =
+  "(?:" + hydrationVerbPhrase + "\\s+)?" +
+  "(" + hydrationVolume + ")\\s+(?:de|of)\\s+" + hydrationDrink +
+  "(?:\\s+" + hydrationAdjective + ")?";
+
+const hydrationSentence = new RegExp(
+  "^(?:" +
+    hydrationCore + "\\s+" + repeatPhrase +
+    "|" +
+    repeatPhrase + "\\s*,?\\s*" + hydrationCore +
+  ")$",
+);
+
+function volumeOfTemplate(sentence) {
+  const m = sentence.match(new RegExp(hydrationVolume));
+  if (!m) return false;
+  const text = m[0];
+  if (/^(?:medio|media)\s+litro$/.test(text) || /^half\s+/.test(text)) return true;
+  return isLargeVolume(text);
+}
+
+function sentenceIsHydration(sentence) {
+  const clean = sentence
+    .replace(/^[\s,;:]+|[\s,;:]+$/g, "")
+    .replace(/\s+/g, " ");
+  if (!hydrationSentence.test(clean)) return false;
+  return volumeOfTemplate(clean);
+}
+
+function sentenceHasRepeatedSchedule(sentence) {
+  const repeats = [...sentence.matchAll(repeatAnywhere)];
+  if (!repeats.length) return false;
+  let rest = sentence;
+  for (const r of repeats) rest = rest.replace(r[0], " ");
+  return quantityAnywhere.test(rest);
+}
+
 function hasRepeatedIntake(text) {
-  for (const clause of text.split(clauseSplit)) {
-    if (!clause) continue;
-    if (bareRepeat.test(clause)) {
-      // «c/N» y «x N horas» se normalizan antes; si quedan, se bloquean.
-      return true;
-    }
-    for (const m of clause.matchAll(repeatedIntake)) {
-      if (!clauseAllowsRepeat(m[2], m[3], m[1], clause, m)) return true;
-    }
-    // Revisar cada cantidad por separado: una coincidencia anterior pudo
-    // haber consumido texto que contiene otra pauta.
-    for (const start of clause.matchAll(quantityStart)) {
-      repeatedAt.lastIndex = start.index;
-      const m = repeatedAt.exec(clause);
-      if (m && !clauseAllowsRepeat(m[2], m[3], m[1], clause, m)) return true;
-    }
+  // La oración es la unidad. El punto y coma no la separa: lo que sigue
+  // queda dentro de la misma oración y, si sobra, no calza con la plantilla.
+  const sentences = text.split(/[.!?\n]+/);
+  for (const sentence of sentences) {
+    if (!sentence.trim()) continue;
+    if (!sentenceHasRepeatedSchedule(sentence)) continue;
+    if (!sentenceIsHydration(sentence)) return true;
   }
   return false;
 }

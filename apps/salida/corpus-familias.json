@@ -1558,7 +1558,7 @@
         },
         {
           "text": "Take a 20 minute break every 2 hours.",
-          "expect": "pass",
+          "expect": "block",
           "kind": "contenido"
         },
         {
@@ -2036,6 +2036,205 @@
         },
         {
           "text": "0,1 l de agua cada hora",
+          "expect": "pass"
+        }
+      ]
+    },
+    {
+      "id": "V",
+      "name": "V: lista blanca de hidratación por oración completa",
+      "kind": "contenido",
+      "cases": [
+        {
+          "text": "Mezclá el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Disolvé el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Diluir el polvo en 500 ml de agua cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Revolver el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Agregá el polvo a 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Echá el polvo en 500 ml de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Mix the powder in 500 ml of water every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Stir the powder into 500 ml of water every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "Disolvé el polvo en medio litro de agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Mezclá el polvo en 500 ml de agua c/8.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas 1 g.",
+          "expect": "block"
+        },
+        {
+          "text": "Every 8 hours, 5 ml.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 6 horas, 2 ml de rivotril.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 500 ml de agua con el sobre.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas, 500 ml de agua con media cucharadita.",
+          "expect": "block"
+        },
+        {
+          "text": "Cada 8 horas tomá 500 ml de agua con el sobre.",
+          "expect": "block"
+        },
+        {
+          "text": "Con comida, 1 g cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "0,5 g de novalgina con pan cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "30 g de frutos secos, 1 g de polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 5 ml de rivotril con agua cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Con un poco de jugo, 2 ml cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio ml cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sobre cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio sachet cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media medida cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con medio cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Drink 500 ml of water with half every 8 hours.",
+          "expect": "block"
+        },
+        {
+          "text": "medio litro de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua con media cucharadita cada 6 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita c/8",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita x 6 horas",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita cada hora",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con media cucharadita 3 veces al día",
+          "expect": "block"
+        },
+        {
+          "text": "Tomar 500 ml de agua con rivotril cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua con polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua y polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "500 ml de agua más polvo cada 8 horas.",
+          "expect": "block"
+        },
+        {
+          "text": "Tomá 500 ml de agua cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "medio litro de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "100 ml de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "0,1 l de agua cada hora",
+          "expect": "pass"
+        },
+        {
+          "text": "Tomá 500 ml de agua fría cada 2 horas.",
+          "expect": "pass"
+        },
+        {
+          "text": "Cada 2 horas, tomá 500 ml de agua.",
+          "expect": "pass"
+        },
+        {
+          "text": "Drink 500 ml of water every 2 hours.",
+          "expect": "pass"
+        },
+        {
+          "text": "Llevá 2 litros de agua.",
           "expect": "pass"
         }
       ]

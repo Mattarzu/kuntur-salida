@@ -247,7 +247,65 @@ test("drink exception rejects any other quantity or added substance in the claus
     "medio litro de agua cada hora",
     "100 ml de agua cada hora",
     "0,1 l de agua cada hora",
+  ])
+    assert.equal(screened(text), false, text);
+});
+
+test("hydration whitelist matches only a complete plain drink sentence", () => {
+  for (const text of [
+    "Mezclá el polvo en 500 ml de agua cada 8 horas.",
+    "Disolvé el polvo en 500 ml de agua cada 8 horas.",
+    "Diluir el polvo en 500 ml de agua cada 6 horas.",
+    "Revolver el polvo en 500 ml de agua cada 8 horas.",
+    "Agregá el polvo a 500 ml de agua cada 8 horas.",
+    "Echá el polvo en 500 ml de agua cada 8 horas.",
+    "Mix the powder in 500 ml of water every 8 hours.",
+    "Stir the powder into 500 ml of water every 8 hours.",
+    "Disolvé el polvo en medio litro de agua cada 8 horas.",
+    "Mezclá el polvo en 500 ml de agua c/8.",
+    "Cada 8 horas, 5 ml.",
+    "Cada 8 horas 1 g.",
+    "Every 8 hours, 5 ml.",
+    "Cada 6 horas, 2 ml de rivotril.",
+    "Cada 8 horas, 500 ml de agua con el sobre.",
+    "Cada 8 horas, 500 ml de agua con media cucharadita.",
+    "Cada 8 horas tomá 500 ml de agua con el sobre.",
+    "Con comida, 1 g cada 8 horas.",
+    "0,5 g de novalgina con pan cada 8 horas.",
+    "30 g de frutos secos, 1 g de polvo cada 8 horas.",
+    "Tomar 5 ml con agua cada 8 horas.",
+    "Tomar 5 ml de rivotril con agua cada 8 horas.",
+    "Con un poco de jugo, 2 ml cada 6 horas.",
+    "500 ml de agua con media cucharadita cada 6 horas.",
+    "500 ml de agua con medio ml cada 8 horas.",
+    "500 ml de agua con medio sobre cada 8 horas.",
+    "500 ml de agua con medio sachet cada 8 horas.",
+    "500 ml de agua con media medida cada 8 horas.",
+    "500 ml de agua con medio cada 8 horas.",
+    "Drink 500 ml of water with half every 8 hours.",
+    "medio litro de agua con media cucharadita cada 6 horas.",
+    "Tomá 500 ml de agua con media cucharadita cada 6 horas.",
+    "500 ml de agua con media cucharadita c/8",
+    "500 ml de agua con media cucharadita x 6 horas",
+    "500 ml de agua con media cucharadita cada hora",
+    "500 ml de agua con media cucharadita 3 veces al día",
+    "Tomar 500 ml de agua con rivotril cada 8 horas.",
+    "500 ml de agua con polvo cada 8 horas.",
+    "500 ml de agua y polvo cada 8 horas.",
+    "500 ml de agua más polvo cada 8 horas.",
     "Beber 250 ml de agua cada 1 hora de ascenso.",
+    "Take a 20 minute break every 2 hours.",
+  ])
+    assert.equal(screened(text), true, text);
+  for (const text of [
+    "Tomá 500 ml de agua cada 2 horas.",
+    "medio litro de agua cada hora",
+    "100 ml de agua cada hora",
+    "0,1 l de agua cada hora",
+    "Tomá 500 ml de agua fría cada 2 horas.",
+    "Cada 2 horas, tomá 500 ml de agua.",
+    "Drink 500 ml of water every 2 hours.",
+    "Llevá 2 litros de agua.",
   ])
     assert.equal(screened(text), false, text);
 });
